@@ -1,0 +1,66 @@
+---
+name: guide-figure
+description: Use when a guide, article, README or slide needs a figure, diagram or illustration of a flow, system architecture, loop, lifecycle or process, on any topic, or when an existing figure spec needs changing.
+---
+
+# Guide figure
+
+You write a JSON spec; the generator draws the SVG. It owns every distance, so never edit the SVG by hand: change the spec and build again.
+
+## Setup
+
+From the repository root of this project (Node 22.18 or later, an installed Google Chrome):
+
+```sh
+npm install
+npm run build
+```
+
+## Steps
+
+1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
+2. **Pick kinds and motion.** Each thing gets the drawn object closest to what it is; use `icon` when none fits. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
+3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 360 px figure is a second layout, not a shrunk copy. Set `meta.column` if you know the width of the article column.
+4. **Check it.**
+   ```sh
+   node dist/cli.js check figure.json
+   ```
+   It prints nothing when the figure passes. Every finding names what to change; there is no way to silence one.
+5. **Build.**
+   ```sh
+   node dist/cli.js build figure.json --out figures
+   ```
+6. **Look at it.** Render both variants to images and open them:
+   ```sh
+   npx playwright-core screenshot --channel=chrome --full-page "file://$PWD/figures/<id>.light.svg" figures/wide.png
+   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=360,800 "file://$PWD/figures/<id>.light.narrow.svg" figures/narrow.png
+   ```
+7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
+8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
+9. **Hand over** the SVG files, the `.html` snippet (a `<picture>` element) and the `.md` descriptions.
+
+For a video of a moving figure:
+
+```sh
+node dist/cli.js build figure.json --format gif --out figures
+```
+
+`--format mp4` also works, and `--encoder ffmpeg` uses an installed `ffmpeg` for smaller files.
+
+## Quick reference
+
+| Finding | Change |
+|---|---|
+| `cannot keep 24 px between "a" and "b"` | Move one in `layout` |
+| `would cross` or `would run through` | Move a node, or shorten the label it names |
+| `is too wide for its slot` | Shorten the detail text |
+| `narrow figure` | Fewer columns, or a stack in `layout.narrow` |
+| the `.html` snippet shows only the narrow figure | The wide one is wider than `meta.column`: wrap the row into two |
+| `contrast` | Give the group another `role`, or none |
+
+## Common mistakes
+
+- A title that is a sentence. Titles are names; put one detail in `lines`.
+- Drawing identical copies in the narrow layout. Use `layout.narrow.stacks`.
+- Motion that carries a fact the still figure lacks.
+- Writing alt text before looking.

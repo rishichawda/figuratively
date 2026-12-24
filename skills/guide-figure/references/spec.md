@@ -1,0 +1,65 @@
+# Spec format
+
+The schema is `schema/figure.schema.json`. A working example is `examples/scale-out-lab.json`.
+
+## Top level
+
+| Field | Meaning |
+|---|---|
+| `meta` | `id`, `title`, `alt`, `themes`, and optionally `column`, `motion` |
+| `nodes` | The things drawn |
+| `edges` | Cables between them |
+| `groups` | Containers, optional |
+| `layout` | `wide`, and `narrow` |
+| `notes` | Numbered remarks, optional |
+| `steps` | Captions of a story, optional; not together with `notes` |
+
+## `meta`
+
+- `id`: file name stem; letters, digits, `-`, `_`.
+- `title`: the name of the figure. `alt`: what a reader who cannot see it needs.
+- `themes`: any of `light`, `dusk`, `mono`, each once.
+- `column`: width of the article column in px. A wide figure too big for it is left out of the snippet.
+- `motion`: `none`, `flow`, `story` (needs `steps`) or `ambient`.
+
+## `nodes`
+
+Each has `id`, `kind`, `title`, `lines` (short detail under the title) and `detail`:
+
+| `kind` | `detail` | Use for |
+|---|---|---|
+| `terminal` | `lines`: 1 to 3, the first is the command | a client, a script |
+| `switch` | `ports`: 1 to 3 | a load balancer, a router |
+| `app` | `rows`: 1 to 3 | a service, a web app |
+| `chip` | `label`, `value` | a cache, a processor |
+| `database` | `table` | storage |
+| `question` | `text` | a question, a prompt |
+| `checklist` | `rows`: 1 to 3 | scope, tasks |
+| `timer` | `value` | a measurement, a wait |
+| `chart` | `label` | results |
+| `icon` | `name` (a Lucide icon), optional `role` | anything else |
+
+Detail text sits inside the object and is short, about 6 to 14 characters.
+
+## `edges`
+
+`from` and `to` (a node or group id), `label` (read by screen readers, not drawn), and optionally `turn`: `across-down` or `down-across` for a corner cable between different rows and columns. One edge per direction between two things.
+
+## `groups`
+
+`id`, `title`, `members` (node or group ids), optionally `role` (`client`, `lb`, `app`, `cache`, `db`) and `container`:
+
+- `well` (default): a place that holds things.
+- `flat`: a quiet grouping.
+- `brackets`: an extent, such as a phase or a selection.
+- `platform`: things stand on it.
+
+## `layout`
+
+- `wide`: for every node, `col` and `row`. Fractions are allowed; empty rows and columns close up.
+- `narrow`: `at` (the same, for the 360 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind and the same cables. A cable that would cross something goes around it.
+
+## `notes` and `steps`
+
+- `notes`: `node` and `text`; one note per node.
+- `steps`: `node` and `caption`, in order.
