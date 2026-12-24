@@ -57,3 +57,14 @@ test('every outline the figure draws has a contrast pair', () => {
   assert.ok(pairs.some(p => p.id === 'outline-group-replicas'));
   assert.ok(pairs.some(p => p.id === 'outline-db'));
 });
+test('the browser check covers mono text and short labels', async t => {
+  if (!(await openBrowser().then(async b => (await b.close(), true), () => false))) return t.skip('no installed Chrome');
+  const svg = await renderSvg(parseSpec(spec()), 'light');
+  for (const rule of [/@font-face\{font-family:GFMono;font-weight:500[^}]*\}/, /@font-face\{font-family:GFSans;font-weight:600[^}]*\}/]) {
+    assert.match(svg, rule);
+    const found = await browserCheck(svg.replace(rule, ''), lab(), [360]);
+    assert.ok(found.some(f => f.gate === 'type' && /font/.test(f.message)), String(rule));
+  }
+  const long = svg.replace(/(<text id="node-redis\.detail-2"[^>]*>)[^<]*/, '$14821482148214821');
+  assert.ok((await browserCheck(long, lab(), [360])).some(f => /slot/.test(f.message)));
+});
