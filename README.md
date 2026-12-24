@@ -9,4 +9,11 @@ npm install
 npm run check
 ```
 
+Build the example figure:
+
+```sh
+npm run build
+node dist/cli.js build examples/scale-out-lab.json --out out
+```
+
 Contributions are signed off under the Developer Certificate of Origin (`git commit -s`).
