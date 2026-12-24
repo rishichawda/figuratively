@@ -19,7 +19,7 @@ test('the screenshot address works for a project folder with # % and spaces', ()
     const command = addresses[0]!.replace('<id>', 'a');
     writeFileSync(join(dir, 'figures/a.light.svg'), '<svg/>');
     const out = execFileSync('sh', ['-c', `printf %s "${command}"`], { cwd: dir, encoding: 'utf8' });
-    assert.equal(out, pathToFileURL(execFileSync('pwd', ['-P'], { cwd: dir, encoding: 'utf8' }).trim() + '/figures/a.light.svg').href);
+    assert.equal(out, pathToFileURL(execFileSync(process.execPath, ['-p', 'process.cwd()'], { cwd: dir, encoding: 'utf8' }).trim() + '/figures/a.light.svg').href);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

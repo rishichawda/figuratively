@@ -1,14 +1,14 @@
 /** Fails when the built files committed in the skill folder are not what the source builds now. */
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleSkill } from './bundle.ts';
 
 /** Every built file under the folder; SKILL.md, its references and the manifest are written by hand. */
 function built(dir: string): string[] {
   const under = (top: string) => existsSync(join(dir, top))
-    ? readdirSync(join(dir, top), { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => relative(dir, join(e.parentPath, e.name)))
+    ? readdirSync(join(dir, top), { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => relative(dir, join(e.parentPath, e.name)).replaceAll(sep, '/'))
     : [];
   return [...['scripts', 'assets', 'examples', 'schema'].flatMap(under), ...['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'].filter(f => existsSync(join(dir, f)))];
 }

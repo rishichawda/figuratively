@@ -1,6 +1,7 @@
 /** Builds the skill folder's code and files, so the skill runs with nothing to install. */
 import { build, type Plugin } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import licences from './licences.json' with { type: 'json' };
@@ -70,7 +71,8 @@ export async function bundleSkill(out: string): Promise<void> {
   )));
   for (const file of ['LICENSE', 'NOTICE']) cpSync(fromRoot(file), join(out, file));
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), notices(Object.keys(metafile.inputs)));
-  for (const dir of ['assets', 'examples', 'schema']) cpSync(join(root, dir), join(out, dir), { recursive: true });
+  // not cpSync: on Windows it mangles a destination with a non-ASCII letter when it copies a folder
+  for (const dir of ['assets', 'examples', 'schema']) await cp(join(root, dir), join(out, dir), { recursive: true });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await bundleSkill(join(root, 'skills/figuratively'));

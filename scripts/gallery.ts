@@ -1,4 +1,5 @@
 /** Draws every example into gallery/, which the README and the site show. Run after a change in how figures look. */
+import { fileURLToPath } from 'node:url';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { frames } from '../src/export/frames.ts';
 import { encodeGif } from '../src/export/gif.ts';
@@ -30,7 +31,7 @@ function draw(file: string, svg: string) {
   if (still) writeFileSync(new URL(`still-${file}`, gallery), still);
 }
 for (const name of readdirSync(new URL('examples/', root)).filter(n => n.endsWith('.json'))) {
-  const spec = loadSpec(new URL(`examples/${name}`, root).pathname);
+  const spec = loadSpec(fileURLToPath(new URL(`examples/${name}`, root)));
   for (const theme of new Set([...SITE_THEMES, ...spec.meta.themes, ...(spec.meta.id === ONE_COLOUR ? ['mono' as const] : [])])) {
     draw(`${spec.meta.id}.${theme}.svg`, await renderSvg(spec, theme, 'wide'));
     draw(`${spec.meta.id}.${theme}.narrow.svg`, await renderSvg(spec, theme, 'narrow'));

@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { loadSpec, parseSpec } from '../src/spec/load.ts';
 import { generateSchema } from '../scripts/gen-schema.ts';
 import { example, spec } from './helpers.ts';
 
-test('the example loads', () => assert.equal(loadSpec(example.pathname).nodes.length, 7));
+test('the example loads', () => assert.equal(loadSpec(fileURLToPath(example)).nodes.length, 7));
 const bad: [string, (s: any) => void, RegExp][] = [
   ['unknown edge end', s => (s.edges[0].to = 'nope'), /edge client->nope: unknown id "nope"/],
   ['duplicate id', s => (s.nodes[1].id = 'client'), /duplicate id "client"/],
@@ -24,6 +25,6 @@ for (const [name, mutate, message] of bad)
   test(name, () => { const s = spec(); mutate(s); assert.throws(() => parseSpec(s), { name: 'SpecError', message }); });
 test('a missing file and broken JSON are spec errors', () => {
   assert.throws(() => loadSpec('nope.json'), { name: 'SpecError', message: /nope\.json/ });
-  assert.throws(() => loadSpec(new URL('./spec.test.ts', import.meta.url).pathname), { name: 'SpecError', message: /not valid JSON/ });
+  assert.throws(() => loadSpec(fileURLToPath(import.meta.url)), { name: 'SpecError', message: /not valid JSON/ });
 });
 test('committed schema matches the types', () => assert.equal(generateSchema(), readFileSync(new URL('../schema/figure.schema.json', import.meta.url), 'utf8')));
