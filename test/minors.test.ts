@@ -27,3 +27,15 @@ test('edges that cannot be drawn say why', () => {
   assert.throws(bad('replicas', 'app1'), { message: /"app1" is inside "replicas"/ });
   assert.throws(bad('app1', 'network'), { message: /"app1" is inside "network"/ });
 });
+test('layout entries must match nodes', () => {
+  const missing = spec();
+  missing.nodes[0].id = 'constructor';
+  missing.edges[0].from = 'constructor';
+  delete missing.layout.wide.client;
+  assert.throws(() => parseSpec(missing), { message: /no position for "constructor"/ });
+  for (const id of ['ghost', 'replicas']) {
+    const s = spec();
+    s.layout.wide[id] = { col: 9, row: 9 };
+    assert.throws(() => parseSpec(s), { message: new RegExp(`layout: "${id}" is not a node`) });
+  }
+});

@@ -70,9 +70,13 @@ function checkReferences(spec: Spec): void {
     drawn.add(`${from}->${to}`);
   }
 
+  const placed = new Set(spec.nodes.map(n => n.id));
+  for (const id of Object.keys(spec.layout.wide))
+    if (!placed.has(id)) throw new SpecError(`layout: "${id}" is not a node`);
+
   const cells = new Map<string, string>();
   for (const { id } of spec.nodes) {
-    const cell = spec.layout.wide[id];
+    const cell = Object.hasOwn(spec.layout.wide, id) ? spec.layout.wide[id] : undefined;
     if (!cell) throw new SpecError(`layout: no position for "${id}"`);
     const key = `${cell.col},${cell.row}`;
     const other = cells.get(key);
