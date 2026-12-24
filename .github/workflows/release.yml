@@ -13,6 +13,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # the browser tests skip without Chrome; this step fails instead
+      - run: node src/cli.ts check examples/scale-out-lab.json
       - run: npm run check
       - run: npm run bundle
       - run: |
