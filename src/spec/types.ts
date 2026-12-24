@@ -57,7 +57,7 @@ export type StackMembers = string[];
 /** Identical nodes drawn as one deep object. */
 export interface StackSpec { id: Id; members: StackMembers; title: string; lines: string[] }
 
-/** The 360 px figure: the same nodes on their own grid. */
+/** The 320 px figure: the same nodes on their own grid. */
 export interface NarrowSpec { at: Grid; stacks?: StackSpec[] }
 
 /** A numbered remark tied to a node. */

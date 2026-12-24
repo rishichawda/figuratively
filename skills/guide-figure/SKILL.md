@@ -22,7 +22,7 @@ Keep the spec and the output outside this checkout, next to the article they bel
 
 1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
 2. **Pick kinds and motion.** Each thing gets the drawn object closest to what it is; use `icon` when none fits. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
-3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 360 px figure is a second layout, not a shrunk copy. At 720 px about two columns of objects fit side by side. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 8 replaces it.
+3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 320 px figure is a second layout, not a shrunk copy. At 720 px about two columns of objects fit side by side. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 8 replaces it.
 4. **Check it.**
    ```sh
    node dist/cli.js check ../figures/figure.json
@@ -36,7 +36,7 @@ Keep the spec and the output outside this checkout, next to the article they bel
 6. **Look at it.** Render both variants to images and open them:
    ```sh
    npx playwright-core screenshot --channel=chrome --full-page "file://$PWD/../figures/<id>.light.svg" ../figures/wide.png
-   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=360,800 "file://$PWD/../figures/<id>.light.narrow.svg" ../figures/narrow.png
+   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=320,800 "file://$PWD/../figures/<id>.light.narrow.svg" ../figures/narrow.png
    ```
 7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
 8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.

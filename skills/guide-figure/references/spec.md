@@ -57,7 +57,7 @@ Detail text sits inside the object and is short, about 6 to 14 characters.
 ## `layout`
 
 - `wide`: for every node, `col` and `row`. Fractions are allowed; empty rows and columns close up.
-- `narrow`: `at` (the same, for the 360 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind and the same cables. A cable that would cross something goes around it.
+- `narrow`: `at` (the same, for the 320 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind and the same cables. A cable that would cross something goes around it.
 
 ## `notes` and `steps`
 

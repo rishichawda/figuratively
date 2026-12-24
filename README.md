@@ -6,9 +6,9 @@ Turns a short JSON spec into a self-contained SVG figure for a guide or an artic
 
 <img src="gallery/parcel-journey.light.svg" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver.">
 
-Every spec also gives a 360 px figure. This one is a load balancer in front of three app replicas ([wide version](gallery/scale-out-lab.light.svg)):
+Every spec also gives a 320 px figure. This one is a load balancer in front of three app replicas ([wide version](gallery/scale-out-lab.light.svg)):
 
-<img src="gallery/scale-out-lab.light.narrow.svg" width="360" alt="A load generator, a load balancer, three app replicas drawn as a stack, a cache and a database, in one column.">
+<img src="gallery/scale-out-lab.light.narrow.svg" width="320" alt="A load generator, a load balancer, three app replicas drawn as a stack, a cache and a database, in one column.">
 
 ## What you get
 

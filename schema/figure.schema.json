@@ -670,7 +670,7 @@
         "at"
       ],
       "additionalProperties": false,
-      "description": "The 360 px figure: the same nodes on their own grid."
+      "description": "The 320 px figure: the same nodes on their own grid."
     },
     "StackSpec": {
       "type": "object",

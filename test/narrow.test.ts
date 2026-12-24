@@ -9,10 +9,10 @@ import { spec } from './helpers.ts';
 
 const lab = () => figureOf(parseSpec(spec()), 'light', 'narrow');
 
-test('the lab has a narrow figure, 360 wide, with readable type', () => {
+test('the lab has a narrow figure, 320 wide, with readable type', () => {
   const f = lab();
-  assert.equal(f.layout.width, 360);
-  assert.deepEqual(typeGate(f, 360), []);
+  assert.equal(f.layout.width, 320);
+  assert.deepEqual(typeGate(f, 320), []);
   assert.deepEqual(lint(parseSpec(spec())), []);
 });
 test('replicas become one stack and repeated cables one cable', () => {
@@ -32,7 +32,7 @@ test('a cable that skips an object goes around it', () => {
 });
 test('the stack is drawn three deep with one set of text', async () => {
   const svg = await renderSvg(parseSpec(spec()), 'light', 'narrow');
-  assert.match(svg, /width="360"/);
+  assert.match(svg, /width="320"/);
   assert.equal(svg.match(/fill="#F4FBF8"/g)!.length, 3);
   assert.equal(svg.match(/id="node-apps.detail-1"/g)!.length, 1);
 });

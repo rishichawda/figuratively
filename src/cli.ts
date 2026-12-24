@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import tokens from './theme/tokens.json' with { type: 'json' };
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -65,7 +66,7 @@ async function main(): Promise<number> {
       for (const theme of spec.meta.themes)
         for (const variant of VARIANTS) {
           const figure = figureOf(spec, theme, variant);
-          found.push(...await browserCheck(await renderSvg(spec, theme, variant), figure, [360, figure.layout.width]));
+          found.push(...await browserCheck(await renderSvg(spec, theme, variant), figure, [tokens.space.narrow.width, figure.layout.width]));
         }
     }
     if (found.length) {

@@ -1,3 +1,6 @@
+import tokens from '../src/theme/tokens.json' with { type: 'json' };
+import { route } from '../src/route/cable.ts';
+import { layout } from '../src/layout/layout.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureOf, lint } from '../src/lint/lint.ts';
@@ -16,17 +19,11 @@ function column(ids: string[], edges: string[], extra: object = {}, at?: Record<
   };
 }
 
-/** The same, with objects of different widths, which leaves fractions in the positions. */
-function mixed(edges: string[], at: Record<string, { col: number; row: number }>) {
-  const s: any = column(['c', 'q', 'w', 'k', 's'], edges, {}, at);
-  const kinds = [['terminal', { lines: ['$ run'] }], ['switch', { ports: ['a', 'b'] }], ['app', { rows: ['GET'] }], ['chip', { label: 'hits', value: '12' }]] as const;
-  kinds.forEach(([kind, detail], i) => Object.assign(s.nodes[i], { kind, detail }));
-  return s;
-}
-
-test('a gap widened to exactly the minimum cable run is accepted', () => {
-  const at = { c: { col: 0, row: 0 }, q: { col: 0, row: 1 }, w: { col: 0, row: 2 }, k: { col: 0, row: 3 }, s: { col: 1, row: 3 } };
-  assert.deepEqual(lint(parseSpec(mixed(['c>q', 'q>w', 'w>k', 'w>s'], at))), []);
+test('a cable run short of the minimum only by rounding is accepted', () => {
+  const l = layout(parseSpec(column(['c', 'q'], [], {}, { c: { col: 0, row: 0 }, q: { col: 1, row: 0 } })));
+  const [c, q] = [l.nodes.get('c')!.shape, l.nodes.get('q')!.shape];
+  q.x = c.x + c.w + tokens.space.minCableRun - 1e-9;
+  assert.equal(route([{ from: 'c', to: 'q', label: 'go' }], l).length, 1);
 });
 test('an empty step list does not drop the notes', () => {
   const s = parseSpec({ ...spec(), steps: [], notes: [{ node: 'redis', text: 'counts hits' }] });
