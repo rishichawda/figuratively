@@ -28,3 +28,8 @@ test('a gap widened to exactly the minimum cable run is accepted', () => {
   const at = { c: { col: 0, row: 0 }, q: { col: 0, row: 1 }, w: { col: 0, row: 2 }, k: { col: 0, row: 3 }, s: { col: 1, row: 3 } };
   assert.deepEqual(lint(parseSpec(mixed(['c>q', 'q>w', 'w>k', 'w>s'], at))), []);
 });
+test('an empty step list does not drop the notes', () => {
+  const s = parseSpec({ ...spec(), steps: [], notes: [{ node: 'redis', text: 'counts hits' }] });
+  assert.equal(figureOf(s).layout.notes.length, 1);
+  assert.equal(figureOf(s, 'light', 'narrow').layout.notes.length, 1);
+});

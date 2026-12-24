@@ -15,7 +15,7 @@ export interface Entry { node: string; text: string; number: number }
 
 /** A story's captions, or the notes. */
 export const listEntries = (spec: Spec): Entry[] =>
-  (spec.steps?.map(s => ({ node: s.node, text: s.caption })) ?? spec.notes ?? []).map((e, i) => ({ ...e, number: i + 1 }));
+  (spec.steps?.length ? spec.steps.map(s => ({ node: s.node, text: s.caption })) : spec.notes ?? []).map((e, i) => ({ ...e, number: i + 1 }));
 /** Distance from the note's left edge to its text. */
 const INDENT = 2 * radius + 8;
 

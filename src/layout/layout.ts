@@ -59,7 +59,7 @@ const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w 
 export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOptions = {}): Layout {
   const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n, p, options.stacks?.has(n.id))]));
   // captions are always a list; notes stand by their objects where there is room
-  const listed = spec.steps || options.listNotes ? listEntries(spec) : [];
+  const listed = spec.steps?.length || options.listNotes ? listEntries(spec) : [];
   const notes = new Map((listed.length ? [] : listEntries(spec)).map(n => [n.node, noteBlock(n, p, tokens.space.note.width)]));
   const noteRoom = (id: string) => (notes.has(id) ? notes.get(id)!.box.h + tokens.space.note.gap : 0);
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
