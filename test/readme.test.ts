@@ -58,8 +58,19 @@ test('the gallery holds what the pages show', () => {
 test('the README opens with the logo in both themes and shows the examples at full size', () => {
   const readme = read('README.md');
   assert.ok(readme.indexOf('brand/lockup-light.png') > -1 && readme.indexOf('brand/lockup-light.png') < readme.indexOf('Describe it.'));
-  assert.match(readme, /prefers-color-scheme: dark\)" srcset="brand\/lockup-dark\.png"/);
-  for (const id of ['study-loop', 'parcel-journey']) assert.match(readme, new RegExp(`src="gallery/${id}\\.light\\.narrow\\.svg"[^>]*width="320"`));
+  // GitHub hides one of each pair by its own theme setting; the link and the image both carry the fragment
+  const pairs = [
+    ['brand/lockup-dark.png', 'brand/lockup-light.png', 254],
+    ['gallery/scale-out-lab.dusk.svg', 'gallery/scale-out-lab.light.svg', 776],
+    ['gallery/study-loop.dusk.narrow.svg', 'gallery/study-loop.light.narrow.svg', 320],
+    ['gallery/parcel-journey.dusk.narrow.svg', 'gallery/parcel-journey.light.narrow.svg', 320],
+  ] as const;
+  for (const [dark, light, width] of pairs)
+    for (const [file, mode] of [[dark, 'dark'], [light, 'light']]) {
+      const src = `${file}#gh-${mode}-mode-only`;
+      assert.ok(readme.includes(`<a href="${src}"><img src="${src}"`), src);
+      assert.match(readme, new RegExp(`<img src="${src}"[^>]* width="${width}"`));
+    }
 });
 test('the README shows a figure, then install, then what to ask', () => {
   const readme = read('README.md');

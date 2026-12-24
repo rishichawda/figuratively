@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.png">
-    <img src="brand/lockup-light.png" alt="figuratively" width="254">
-  </picture>
+  <a href="brand/lockup-dark.png#gh-dark-mode-only"><img src="brand/lockup-dark.png#gh-dark-mode-only" alt="figuratively" width="254"></a><a href="brand/lockup-light.png#gh-light-mode-only"><img src="brand/lockup-light.png#gh-light-mode-only" alt="figuratively" width="254"></a>
 </p>
 
 <h1 align="center">Describe it. Your agent draws it.</h1>
@@ -19,7 +16,7 @@
 
 ---
 
-<p align="center"><img src="gallery/scale-out-lab.light.svg" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></p>
+<p align="center"><a href="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only"><img src="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></a><a href="gallery/scale-out-lab.light.svg#gh-light-mode-only"><img src="gallery/scale-out-lab.light.svg#gh-light-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></a></p>
 
 ## Install
 
@@ -42,8 +39,8 @@ The skill needs Node 22.18 or later and nothing installed beside it. Checking a 
 <td width="50%" valign="top">“Show where a parcel waits between payment and delivery, as a story.”</td>
 </tr>
 <tr>
-<td align="center"><img src="gallery/study-loop.light.narrow.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></td>
-<td align="center"><img src="gallery/parcel-journey.light.narrow.svg" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></td>
+<td align="center"><a href="gallery/study-loop.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/study-loop.dusk.narrow.svg#gh-dark-mode-only" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></a><a href="gallery/study-loop.light.narrow.svg#gh-light-mode-only"><img src="gallery/study-loop.light.narrow.svg#gh-light-mode-only" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></a></td>
+<td align="center"><a href="gallery/parcel-journey.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/parcel-journey.dusk.narrow.svg#gh-dark-mode-only" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></a><a href="gallery/parcel-journey.light.narrow.svg#gh-light-mode-only"><img src="gallery/parcel-journey.light.narrow.svg#gh-light-mode-only" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></a></td>
 </tr>
 </table>
 
