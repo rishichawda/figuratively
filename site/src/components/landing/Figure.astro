@@ -1,0 +1,14 @@
+---
+// One image per theme; the stylesheet shows the one the reader's toggle picked.
+import { asset, themes } from '../../lib/gallery';
+
+interface Props { name: string; alt: string; variant?: 'wide' | 'narrow'; max: number; ext?: 'svg' | 'gif' }
+const { name, alt, variant = 'wide', max, ext = 'svg' } = Astro.props;
+const narrow = variant === 'narrow' ? '.narrow' : '';
+---
+{themes.map(theme => (
+  <picture class={`fig ${theme.className}`} style={`max-width:${max}px`}>
+    {ext === 'gif' && <source media="(prefers-reduced-motion: reduce)" srcset={asset(`${name}.${theme.name}${narrow}.svg`)} />}
+    <img data-gallery src={asset(`${name}.${theme.name}${narrow}.${ext}`)} alt={alt} />
+  </picture>
+))}

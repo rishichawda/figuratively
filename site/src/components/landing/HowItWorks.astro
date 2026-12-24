@@ -1,0 +1,21 @@
+---
+import Backdrop from './Backdrop.astro';
+import data from '../../data/landing.json';
+import Terminal from './Terminal.astro';
+import Title from './Title.astro';
+---
+<section class="band zone">
+  <Backdrop band="how" />
+  <div class="inner">
+    <Title kicker={data.how.kicker} title={data.how.title} note={data.how.note} />
+    <div class="grid three">
+      {data.how.steps.map((step, i) => (
+        <div class="step">
+          <div class="head"><span class="number">{i + 1}</span><h3>{step.name}</h3><span class="rule" aria-hidden="true"></span></div>
+          <p>{step.note}</p>
+          <Terminal name={step.window} code={step.code} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

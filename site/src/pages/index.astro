@@ -1,6 +1,21 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Closing from '../components/landing/Closing.astro';
+import Examples from '../components/landing/Examples.astro';
+import Hero from '../components/landing/Hero.astro';
+import HowItWorks from '../components/landing/HowItWorks.astro';
+import Outputs from '../components/landing/Outputs.astro';
+import Phones from '../components/landing/Phones.astro';
+import data from '../data/landing.json';
+import '../styles/landing.css';
 ---
-<StarlightPage frontmatter={{ title: 'figuratively', template: 'splash' }}>
-  <p id="examples"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/quickstart/`}>Quickstart</a></p>
+<StarlightPage frontmatter={{ title: 'figuratively', description: data.subline, template: 'splash' }}>
+  <div class="landing not-content">
+    <Hero />
+    <HowItWorks />
+    <Outputs />
+    <Phones />
+    <Examples />
+    <Closing />
+  </div>
 </StarlightPage>

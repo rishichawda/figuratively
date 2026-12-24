@@ -11,7 +11,7 @@ const docs = path !== base;
 <div class="fig-header">
   <SiteTitle />
   <div class="search">{docs && <Search />}</div>
-  <div class="right">
+  <div class:list={['right', { docs }]}>
     <nav aria-label="Site">
       {nav.map(({ label, href, section }) => (
         <a href={href.startsWith('/') ? base + href : href} aria-current={section === 'docs' && docs ? 'true' : undefined}>{label}</a>
@@ -29,6 +29,21 @@ const docs = path !== base;
   nav { display: flex; gap: 1.375rem; font-size: 0.875rem; font-weight: 500; }
   nav a { color: var(--fig-sub); text-decoration: none; }
   nav a[aria-current], nav a:hover { color: var(--fig-accent); }
-  /* on small screens the menu carries the theme switch, and the name needs the room */
-  @media (max-width: 50rem) { .right { display: none; } .search { flex: none; } }
+  /* Small screens: docs pages have the menu, which carries the theme switch, so the name gets the room.
+     The landing page has no menu, so its links stay. */
+  @media (max-width: 50rem) {
+    .right.docs { display: none; }
+    .search { flex: none; }
+    .right :global(starlight-theme-select) { display: none; }
+    .fig-header { gap: 0.5rem; }
+    nav { gap: 0.875rem; }
+  }
+</style>
+<style is:global>
+  @media (max-width: 24rem) {
+    .fig-header nav { gap: 0.5rem; font-size: 0.8125rem; }
+    .fig-header { padding-inline: 0; }
+    .fig-header .site-title { font-size: 1rem; gap: 0.375rem; }
+    .fig-header .site-title img { height: 1.375rem; }
+  }
 </style>

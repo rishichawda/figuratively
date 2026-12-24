@@ -1,0 +1,11 @@
+---
+import data from '../../data/landing.json';
+---
+<div class="install">
+  <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{data.install.title}</span></div>
+  <div class="body">
+    {data.install.groups.map(group => (
+      <div><span class="comment"># {group.label}</span>{group.lines.map(line => <span>{line}</span>)}</div>
+    ))}
+  </div>
+</div>

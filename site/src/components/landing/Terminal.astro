@@ -1,0 +1,19 @@
+---
+interface Props { name: string; code: string }
+const { name, code } = Astro.props;
+
+/** Colours one line: prompts and comments, findings, JSON keys and strings. */
+const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const colour = (line: string) => {
+  if (line.startsWith('#')) return `<span class="c-dim">${esc(line.replace(/^# /, line.includes('Writing') ? '' : '# '))}</span>`;
+  if (line.startsWith('>')) return `<span class="c-key">&gt;</span>${esc(line.slice(1))}`;
+  if (line.startsWith('$')) return `<span class="c-dim">$</span>${esc(line.slice(1))}`;
+  const finding = /^(\w+:) (.*)$/.exec(line);
+  if (finding) return `<span class="c-bad">${finding[1]}</span> ${esc(finding[2]!)}`;
+  return esc(line).replace(/("[^"]*"?)(:?)/g, (_, text, colon) => `<span class="${colon ? 'c-key' : 'c-str'}">${text}</span>${colon}`);
+};
+---
+<div class="term">
+  <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>{name}</span></div>
+  <pre set:html={code.split('\n').map(colour).join('\n')} />
+</div>

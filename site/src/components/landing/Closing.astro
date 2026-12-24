@@ -1,0 +1,19 @@
+---
+import Backdrop from './Backdrop.astro';
+import data from '../../data/landing.json';
+import logo from '../../assets/logo-dark.svg?url';
+import Install from './Install.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section class="band closing">
+  <Backdrop band="closing" />
+  <div class="inner">
+    <div class="ask">
+      <h2>{data.closing.title}</h2>
+      <p>{data.closing.note}</p>
+      <a href={`${base}/quickstart/`}>{data.quickstart}</a>
+    </div>
+    <div class="command"><Install /></div>
+  </div>
+</section>
+<div class="foot"><div class="inner"><span class="brand"><img src={logo} alt="" width="28" height="28" />figuratively</span><span>{data.footer}</span></div></div>

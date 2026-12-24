@@ -1,0 +1,145 @@
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium, type Browser, type Page } from 'playwright-core';
+import { build, serve } from './serve.ts';
+
+const chrome: Browser | undefined = await chromium.launch({ channel: 'chrome' }).catch(() => undefined);
+
+describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, () => {
+  let site: Awaited<ReturnType<typeof serve>>;
+  before(async () => { site = await serve(build()); });
+  after(async () => { site?.close(); await chrome!.close(); });
+
+  const open = async (options: Parameters<Browser['newPage']>[0] = {}): Promise<Page> => {
+    const page = await chrome!.newPage({ viewport: { width: 1280, height: 800 }, ...options });
+    await page.goto(site.url, { waitUntil: 'networkidle' });
+    return page;
+  };
+  /** Gallery images the reader can see, by the address the browser chose. */
+  const shown = (page: Page) => page.$$eval('img[data-gallery]', images => images
+    .filter((image: any) => image.checkVisibility())
+    .map((image: any) => image.currentSrc as string));
+
+  test('says the headline and shows how to install on the first screen', async () => {
+    const page = await open();
+    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), 'Describe it. Your agent draws it.');
+    const box = await page.getByText('/plugin install figuratively@figuratively').first().boundingBox();
+    assert.ok(box!.y + box!.height <= 800, `the install command ends at ${box!.y + box!.height}`);
+    await page.close();
+  });
+
+  test('never scrolls sideways', async () => {
+    for (const width of [320, 390, 1280]) {
+      const page = await open({ viewport: { width, height: 800 } });
+      assert.ok(await page.evaluate(() => (globalThis as any).document.documentElement.scrollWidth) <= width, `${width} px`);
+      await page.close();
+    }
+  });
+
+  test('shows the whole site name on the narrowest screen', async () => {
+    const page = await open({ viewport: { width: 320, height: 800 } });
+    const cut = await page.locator('.site-title span').evaluate((name: any) => name.scrollWidth - name.clientWidth);
+    const box = await page.locator('.site-title span').boundingBox();
+    const link = await page.getByRole('navigation', { name: 'Site' }).boundingBox();
+    assert.ok(cut <= 1, `${cut} px of the name is cut off`);
+    assert.ok(box!.x + box!.width <= link!.x, 'the name runs into the links');
+    await page.close();
+  });
+
+  test('moves nothing by itself for a reader who asked for less motion', async () => {
+    const page = await open({ reducedMotion: 'reduce' });
+    assert.equal(await page.locator('video[autoplay]').count(), 0);
+    assert.ok(await page.$$eval('video', videos => videos.every((video: any) => video.paused)));
+    await page.locator('label[for="out-gif"]').click();
+    const gif = await page.locator('.pane-gif img[data-gallery]:visible').evaluate((image: any) => image.currentSrc);
+    assert.match(gif, /\.svg$/);
+    await page.close();
+  });
+
+  test('draws its figures in the theme the toggle picked, whatever the system says', async () => {
+    const page = await open({ colorScheme: 'light' });
+    await page.locator('starlight-theme-select select').first().selectOption('dark');
+    for (const tab of ['svg', 'phone', 'gif']) {
+      await page.locator(`label[for="out-${tab}"]`).click();
+      await page.waitForLoadState('networkidle');
+      const sources = await shown(page);
+      assert.ok(sources.length > 3, tab);
+      for (const source of sources) assert.match(source, /\.dusk\./, source);
+    }
+    await page.close();
+  });
+
+  test('has output tabs a keyboard can reach and switch', async () => {
+    const page = await open();
+    await page.locator('#out-svg').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => (globalThis as any).document.activeElement.id), 'out-phone');
+    assert.ok(await page.locator('.pane-phone').isVisible());
+    assert.notEqual(await page.locator('label[for="out-phone"]').evaluate(label => (globalThis as any).getComputedStyle(label).outlineStyle), 'none');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    assert.match(await page.evaluate(() => (globalThis as any).document.activeElement.id), /^out-/);
+    await page.close();
+  });
+
+  test('switches the hero figure from the pills under it', async () => {
+    const page = await open();
+    const demo = page.locator('.demo');
+    const seen = () => demo.locator('img[data-gallery]:visible, video:visible').evaluateAll(
+      (shown: any[]) => shown.map(element => (element.currentSrc || element.src).split('/').pop().replace(/\.[\w-]{8}(?=\.\w+$)/, '')));
+    for (const [key, file] of [['svg', 'request-path.light.svg'], ['phone', 'request-path.light.narrow.svg'], ['mp4', 'request-path.light.mp4'], ['gif', 'request-path.light.gif']]) {
+      const height = (await demo.boundingBox())!.height;
+      await demo.locator(`label[for="hero-${key}"]`).click();
+      await page.waitForLoadState('networkidle');
+      assert.deepEqual(await seen(), [file]);
+      assert.equal((await demo.boundingBox())!.height, height, `the card jumps at ${key}`);
+    }
+    await page.close();
+  });
+
+  const sideParts = (page: Page) => page.$$eval('.backdrop .part', parts => parts.filter((part: any) => part.checkVisibility()).length);
+
+  test('wires parts into the side margins of a wide screen, clear of the content', async () => {
+    const page = await open({ viewport: { width: 1440, height: 900 } });
+    assert.ok(await sideParts(page) > 20);
+    const covered = await page.evaluate(() => {
+      const doc = (globalThis as any).document;
+      const boxes = (selector: string) => [...doc.querySelectorAll(selector)].map((e: any) => e.getBoundingClientRect()).filter((r: any) => r.width);
+      const content = boxes('.landing .card, .landing .term, .landing .phone, .landing .install, .landing h2, .landing .title p');
+      return boxes('.backdrop .part').flatMap((p: any) => content
+        .filter((c: any) => p.left < c.right && p.right > c.left && p.top < c.bottom && p.bottom > c.top)
+        .map((c: any) => `${Math.round(p.left)},${Math.round(p.top)} over ${Math.round(c.left)},${Math.round(c.top)}`));
+    });
+    assert.deepEqual(covered, []);
+    await page.close();
+  });
+
+  test('keeps only the faint parts where there is no margin, and none on a phone', async () => {
+    for (const [width, faint] of [[1280, true], [390, false]] as const) {
+      const page = await open({ viewport: { width, height: 800 } });
+      assert.equal(await sideParts(page), 0, `${width} px`);
+      const shown = await page.$$eval('.backdrop .drift', parts => parts.filter((part: any) => part.checkVisibility()).length);
+      assert.equal(shown > 0, faint, `${width} px: ${shown}`);
+      await page.close();
+    }
+  });
+
+  test('holds the whole backdrop still for a reader who asked for less motion', async () => {
+    const running = async (reducedMotion: 'reduce' | 'no-preference') => {
+      const page = await open({ viewport: { width: 1440, height: 900 }, reducedMotion });
+      const count = await page.evaluate(() => (globalThis as any).document.getAnimations().filter((a: any) => a.effect.target.closest('.backdrop')).length);
+      await page.close();
+      return count;
+    };
+    assert.equal(await running('reduce'), 0);
+    assert.ok(await running('no-preference') > 20);
+  });
+
+  test('names every figure and gives every video controls', async () => {
+    const page = await open();
+    assert.ok(await page.locator('img[data-gallery]').count() > 8);
+    assert.equal(await page.locator('img[data-gallery]:not([alt]), img[data-gallery][alt=""]').count(), 0);
+    assert.equal(await page.locator('video:not([controls])').count(), 0);
+    await page.close();
+  });
+});

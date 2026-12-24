@@ -1,0 +1,81 @@
+{
+  "hero": {
+    "parts": [
+      {"name": "agent", "x": 4, "y": 80, "width": 160},
+      {"name": "lock", "x": 40, "y": 340, "width": 112},
+      {"name": "browser", "x": 1276, "y": 50, "width": 158},
+      {"name": "cloud", "x": 1276, "y": 430, "width": 156}
+    ],
+    "cables": [[0, 1], [2, 3]],
+    "faint": [
+      {"name": "queue", "x": 2, "y": 26, "width": 90},
+      {"name": "globe", "x": 83, "y": 356, "width": 127},
+      {"name": "function", "x": 34, "y": 686, "width": 164}
+    ]
+  },
+  "how": {
+    "parts": [
+      {"name": "mail", "x": 10, "y": 60, "width": 146},
+      {"name": "clock", "x": 24, "y": 340, "width": 124},
+      {"name": "function", "x": 1284, "y": 70, "width": 146},
+      {"name": "queue", "x": 1278, "y": 360, "width": 156}
+    ],
+    "cables": [[0, 1], [2, 3]],
+    "faint": [
+      {"name": "switch", "x": 62, "y": 219, "width": 111},
+      {"name": "chart", "x": 10, "y": 549, "width": 148}
+    ]
+  },
+  "outputs": {
+    "parts": [
+      {"name": "bucket", "x": 8, "y": 170, "width": 148},
+      {"name": "phone", "x": 14, "y": 520, "width": 140},
+      {"name": "globe", "x": 1282, "y": 150, "width": 150},
+      {"name": "database", "x": 1292, "y": 540, "width": 130}
+    ],
+    "cables": [[0, 1], [2, 3]],
+    "faint": [
+      {"name": "phone", "x": 91, "y": 178, "width": 95},
+      {"name": "mail", "x": 48, "y": 508, "width": 132},
+      {"name": "document", "x": 74, "y": 838, "width": 169}
+    ]
+  },
+  "phones": {
+    "parts": [
+      {"name": "browser", "x": 70, "y": 250, "width": 170},
+      {"name": "mail", "x": 270, "y": 420, "width": 130},
+      {"name": "globe", "x": 90, "y": 560, "width": 130},
+      {"name": "phone", "x": 1060, "y": 250, "width": 150},
+      {"name": "switch", "x": 1230, "y": 430, "width": 170},
+      {"name": "cloud", "x": 1070, "y": 570, "width": 150}
+    ],
+    "cables": [[0, 1], [1, 2], [3, 4], [4, 5]],
+    "faint": [
+      {"name": "database", "x": 22, "y": 304, "width": 116},
+      {"name": "cloud", "x": 2, "y": 634, "width": 153}
+    ]
+  },
+  "examples": {
+    "parts": [
+      {"name": "chip", "x": 16, "y": 200, "width": 128},
+      {"name": "lock", "x": 30, "y": 450, "width": 110},
+      {"name": "parcel", "x": 1288, "y": 160, "width": 140},
+      {"name": "agent", "x": 1284, "y": 430, "width": 148}
+    ],
+    "cables": [[0, 1], [2, 3]],
+    "faint": [
+      {"name": "lock", "x": 83, "y": 104, "width": 100},
+      {"name": "agent", "x": 34, "y": 434, "width": 137}
+    ]
+  },
+  "closing": {
+    "parts": [
+      {"name": "cloud", "x": 6, "y": 60, "width": 144},
+      {"name": "function", "x": 1292, "y": 60, "width": 136}
+    ],
+    "cables": [],
+    "faint": [
+      {"name": "app", "x": 62, "y": 101, "width": 174}
+    ]
+  }
+}

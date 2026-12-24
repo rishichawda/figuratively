@@ -1,0 +1,158 @@
+{
+  "badge": "alpha · open source · Apache-2.0",
+  "headline": {
+    "first": "Describe it.",
+    "second": "Your agent",
+    "accent": "draws it."
+  },
+  "subline": "Turn a sentence about a system, a loop or a process into a diagram that stays readable on phones and desktops. Animated ones also export as GIF or MP4, ready to post.",
+  "install": {
+    "title": "install",
+    "groups": [
+      {
+        "label": "Claude Code",
+        "lines": [
+          "/plugin marketplace add rishichawda/figuratively",
+          "/plugin install figuratively@figuratively"
+        ]
+      },
+      {
+        "label": "other agents",
+        "lines": [
+          "npx skills add rishichawda/figuratively --skill figuratively"
+        ]
+      }
+    ]
+  },
+  "quickstart": "Read the quickstart",
+  "examplesLink": "See examples",
+  "hero": {
+    "prompt": "Show one request: balancer, app, cache first, database on a miss.",
+    "figure": "request-path",
+    "alt": "A client request passes a load balancer to an app, which reads Redis, then Postgres on a miss.",
+    "outputs": [
+      { "key": "svg", "name": "SVG" },
+      { "key": "phone", "name": "Phone 320 px" },
+      { "key": "gif", "name": "GIF" },
+      { "key": "mp4", "name": "MP4" }
+    ],
+    "current": "gif"
+  },
+  "facts": [
+    "Claude Code and SKILL.md agents",
+    "Fonts embedded in SVG",
+    "Alt text included",
+    "Fails on overlaps and low contrast"
+  ],
+  "how": {
+    "kicker": "How it works",
+    "title": "From one sentence to a figure",
+    "note": "You only do the first step. Your agent does the other two.",
+    "steps": [
+      {
+        "name": "You describe it",
+        "note": "Plain words, in the agent you already use.",
+        "window": "agent",
+        "code": "> Show where a parcel waits between payment and delivery, as a story.\n\n# Writing parcel.json …"
+      },
+      {
+        "name": "The agent writes a spec",
+        "note": "It turns your sentence into a short JSON file. You can edit it later if you like.",
+        "window": "parcel.json",
+        "code": "{\n  \"meta\": { \"motion\": \"story\" },\n  \"nodes\": [\n    { \"id\": \"pack\", \"kind\": \"checklist\",\n      \"title\": \"Pack\" }, …\n  ],\n  \"edges\": [ … ],\n  \"steps\": [\n    { \"node\": \"pack\",\n      \"caption\": \"Packing waits\n        for the next shift.\" }\n  ]\n}"
+      },
+      {
+        "name": "The agent checks it",
+        "note": "It runs the check and fixes each finding before you see the figure.",
+        "window": "terminal",
+        "code": "$ figuratively lint parcel.json\ncues: meta.alt is empty\nnarrow: the figure is 618 px wide; it has to fit 320 px. \"pack\" is 160 px wide; shorten its text, or give it a row of its own\n\n# the agent edits the spec, then\n$ figuratively check parcel.json\n# no output: it passes"
+      }
+    ]
+  },
+  "outputs": {
+    "kicker": "Outputs",
+    "title": "One spec, every place you publish",
+    "tabs": [
+      {
+        "key": "svg",
+        "name": "SVG",
+        "note": "Self-contained, fonts embedded. Drops into an article or a README.",
+        "figure": "scale-out-lab",
+        "alt": "A load balancer in front of three app replicas, with a cache and a database."
+      },
+      {
+        "key": "phone",
+        "name": "Phone",
+        "note": "A second layout at 320 px, in the same snippet as the wide one.",
+        "figure": "scale-out-lab",
+        "alt": "The same system in one column."
+      },
+      {
+        "key": "gif",
+        "name": "GIF",
+        "note": "Flow, step story or ambient motion. Loops in posts and chat.",
+        "figure": "study-loop",
+        "alt": "The learning loop, moving."
+      },
+      {
+        "key": "mp4",
+        "name": "MP4",
+        "note": "The same motion as video, for slides and talks.",
+        "figure": "parcel-journey",
+        "alt": "A parcel waiting between payment and delivery."
+      },
+      {
+        "key": "mono",
+        "name": "Mono",
+        "note": "Three themes: light, dusk and mono.",
+        "figure": "scale-out-lab",
+        "alt": "The scale-out figure in the mono theme."
+      }
+    ]
+  },
+  "phones": {
+    "kicker": "Phones",
+    "title": "Your figure stays readable on a phone",
+    "note": "Most diagrams are one wide image, and the browser shrinks it to fit. figuratively also builds a phone layout and serves it on narrow screens.",
+    "figure": "scale-out-lab",
+    "without": {
+      "name": "Without figuratively",
+      "note": "A wide image, shrunk to fit. Nobody can read this.",
+      "alt": "For comparison: the wide figure shrunk to phone width, labels unreadable."
+    },
+    "with": {
+      "name": "With figuratively",
+      "note": "What a phone gets: one column, 13 px or larger.",
+      "alt": "The phone layout: the same system in one column with readable labels."
+    }
+  },
+  "examples": {
+    "kicker": "Examples",
+    "title": "Ask for what you want to explain",
+    "items": [
+      {
+        "figure": "study-loop",
+        "kind": "Loop",
+        "prompt": "Draw the loop I learn by: ask, scope, run, explain, and again.",
+        "max": 270
+      },
+      {
+        "figure": "parcel-journey",
+        "kind": "Story",
+        "prompt": "Show where a parcel waits between payment and delivery.",
+        "max": 270
+      },
+      {
+        "figure": "scale-out-lab",
+        "kind": "Architecture",
+        "prompt": "Three app replicas behind a load balancer, with cache and database.",
+        "max": 340
+      }
+    ]
+  },
+  "closing": {
+    "title": "Draw your first figure",
+    "note": "Parts and connections only: no sequence, class, entity or Gantt diagrams. GIF, MP4 and the browser check need Google Chrome."
+  },
+  "footer": "Apache-2.0 · Icons by Lucide · Inter and JetBrains Mono"
+}

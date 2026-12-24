@@ -1,0 +1,26 @@
+---
+import Backdrop from './Backdrop.astro';
+import data from '../../data/landing.json';
+import Figure from './Figure.astro';
+import Title from './Title.astro';
+const { figure } = data.phones;
+const sides = [
+  { ...data.phones.without, ok: false, variant: 'wide' as const, path: 'M3 3l8 8M11 3l-8 8' },
+  { ...data.phones.with, ok: true, variant: 'narrow' as const, path: 'M2 7.5l3.2 3L12 3.5' },
+];
+---
+<section class="band zone">
+  <Backdrop band="phones" />
+  <div class="inner">
+    <Title kicker={data.phones.kicker} title={data.phones.title} note={data.phones.note} />
+    <div class="compare">
+      {sides.map(side => (
+        <figure class:list={[side.ok ? 'good' : 'bad']}>
+          <span class="verdict"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d={side.path} /></svg>{side.name}</span>
+          <div class="phone"><div><Figure name={figure} alt={side.alt} variant={side.variant} max={232} /></div></div>
+          <figcaption>{side.note}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

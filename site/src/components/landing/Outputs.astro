@@ -1,0 +1,27 @@
+---
+import Backdrop from './Backdrop.astro';
+import data from '../../data/landing.json';
+import Output from './Output.astro';
+import Title from './Title.astro';
+const { tabs } = data.outputs;
+---
+<section class="band">
+  <Backdrop band="outputs" />
+  <div class="inner">
+    <Title kicker={data.outputs.kicker} title={data.outputs.title} />
+    <div class="tabs">
+      {tabs.map((tab, i) => <input type="radio" name="out" id={`out-${tab.key}`} checked={i === 0} />)}
+      <div class="tab-bar">{tabs.map(tab => <label for={`out-${tab.key}`}>{tab.name}</label>)}</div>
+      <div class="panes">{tabs.map(tab => (
+        <div class={`pane pane-${tab.key}`}>
+          <div class="card">
+            <div class="stage dots-bg">
+              <Output kind={tab.key} figure={tab.figure} alt={tab.alt} max={{ svg: 760, gif: 400, mono: 760 }[tab.key] ?? 232} video={380} />
+            </div>
+            <p class="note">{tab.note}</p>
+          </div>
+        </div>
+      ))}</div>
+    </div>
+  </div>
+</section>

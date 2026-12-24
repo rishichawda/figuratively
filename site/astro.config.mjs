@@ -4,6 +4,8 @@ import starlight from '@astrojs/starlight';
 export default defineConfig({
   site: 'https://rishichawda.github.io',
   base: '/figuratively',
+  // The pages show the repository's gallery, which is outside this folder.
+  vite: { server: { fs: { allow: ['.', '../gallery'] } } },
   integrations: [starlight({
     title: 'figuratively',
     logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg' },

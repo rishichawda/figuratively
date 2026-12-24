@@ -1,0 +1,16 @@
+---
+// One output of a figure, as the hero and the output tabs both show it.
+import { asset, themes } from '../../lib/gallery';
+import Figure from './Figure.astro';
+
+interface Props { kind: string; figure: string; alt: string; max: number; video?: number }
+const { kind, figure, alt, max, video = max } = Astro.props;
+---
+{kind === 'svg' && <Figure name={figure} alt={alt} max={max} />}
+{kind === 'phone' && <div class="phone"><div><Figure name={figure} alt={alt} variant="narrow" max={232} /></div></div>}
+{kind === 'gif' && <Figure name={figure} alt={alt} ext="gif" max={max} />}
+{kind === 'mp4' && themes.map(theme => (
+  <video class={`fig ${theme.className}`} style={`max-width:${video}px`} controls muted loop playsinline preload="none"
+    aria-label={alt} poster={asset(`${figure}.${theme.name}.svg`)} src={asset(`${figure}.${theme.name}.mp4`)}></video>
+))}
+{kind === 'mono' && <img data-gallery class="fig" style={`max-width:${max}px`} src={asset(`${figure}.mono.svg`)} alt={alt} />}

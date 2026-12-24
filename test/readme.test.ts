@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { partSvg } from '../scripts/site-parts.ts';
+import { themePalette } from '../src/theme/theme.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
 
@@ -25,6 +27,10 @@ test('the gallery shows what the generator draws now', async () => {
   assert.ok(names.length >= 6);
   for (const name of names) {
     const [id, theme, narrow] = name.split('.');
+    if (id!.startsWith('part-')) {
+      assert.equal(read(`gallery/${name}`), await partSvg(id!.slice(5), themePalette(theme as 'light')), `${name}: run node scripts/gallery.ts`);
+      continue;
+    }
     const spec = parseSpec(JSON.parse(read(`examples/${id}.json`)));
     assert.equal(read(`gallery/${name}`), await renderSvg(spec, theme as 'light', narrow === 'narrow' ? 'narrow' : 'wide'), `${name}: run node scripts/gallery.ts`);
   }
@@ -34,8 +40,9 @@ test('the gallery holds what the pages show', () => {
   for (const id of ['request-path', 'scale-out-lab', 'study-loop', 'parcel-journey'])
     for (const theme of ['light', 'dusk'])
       for (const end of ['svg', 'narrow.svg']) assert.ok(names.has(`${id}.${theme}.${end}`), `${id}.${theme}.${end}`);
-  for (const end of ['light.gif', 'dusk.gif', 'light.mp4', 'dusk.mp4']) assert.ok(names.has(`request-path.${end}`), end);
-  assert.ok(names.has('request-path.mono.svg'));
+  for (const theme of ['light', 'dusk'])
+    for (const file of [`request-path.${theme}.gif`, `study-loop.${theme}.gif`, `parcel-journey.${theme}.mp4`, `request-path.${theme}.mp4`]) assert.ok(names.has(file), file);
+  assert.ok(names.has('scale-out-lab.mono.svg'));
 });
 test('the README opens with the logo in both themes and shows the examples at full size', () => {
   const readme = read('README.md');
