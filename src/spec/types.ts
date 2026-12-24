@@ -8,7 +8,10 @@ export type Container = 'well' | 'flat' | 'brackets' | 'platform';
  */
 export type UpToThree = string[];
 
-type Base = { id: string; title: string; lines: string[] };
+/** @pattern ^[A-Za-z0-9_-]+$ */
+export type Id = string;
+
+type Base = { id: Id; title: string; lines: string[] };
 
 export type NodeSpec = Base & (
   /** The first line is the command. */
@@ -23,10 +26,10 @@ export type NodeSpec = Base & (
 export type AtLeastOne = string[];
 
 export interface EdgeSpec { from: string; to: string; label: string }
-export interface GroupSpec { id: string; title: string; members: AtLeastOne; container?: Container; role?: Role }
+export interface GroupSpec { id: Id; title: string; members: AtLeastOne; container?: Container; role?: Role }
 
 export interface Spec {
-  meta: { id: string; title: string; alt: string; themes: Theme[] };
+  meta: { id: Id; title: string; alt: string; themes: Theme[] };
   nodes: NodeSpec[];
   edges: EdgeSpec[];
   groups?: GroupSpec[];

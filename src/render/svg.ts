@@ -1,0 +1,75 @@
+import tokens from '../theme/tokens.json' with { type: 'json' };
+import { softEdge } from '../theme/color.ts';
+import { layout, type Layout, type PlacedGroup } from '../layout/layout.ts';
+import { route, type Cable } from '../route/cable.ts';
+import { detailRuns, drawObject, type Box, type TextRun } from '../objects/index.ts';
+import type { NodeSpec, Spec, Theme } from '../spec/types.ts';
+import { FAMILY, fontFaces } from './fonts.ts';
+import { objectShadow, wellShadow } from './filters.ts';
+import { esc, fmt } from './xml.ts';
+
+const theme = tokens.light;
+
+const rect = (b: Box, radius: number, attrs: string): string =>
+  `<rect x="${fmt(b.x)}" y="${fmt(b.y)}" width="${fmt(b.w)}" height="${fmt(b.h)}" rx="${radius}" ${attrs}/>`;
+
+const text = (run: TextRun): string => {
+  const { family, weight } = FAMILY[run.face];
+  return `<text x="${fmt(run.x)}" y="${fmt(run.y)}" text-anchor="middle" font-family="${family}" font-size="${run.size}" font-weight="${weight}" fill="${run.fill}">${esc(run.text)}</text>`;
+};
+
+const groupHue = (g: PlacedGroup): string => (g.role ? (theme.roles[g.role][1] as string) : theme.neutralHue);
+
+function brackets(b: Box, stroke: string): string {
+  const [arm, r] = [26, 12];
+  const corner = (x: number, y: number, sx: number, sy: number) =>
+    `<path d="M${fmt(x)} ${fmt(y + sy * arm)}V${fmt(y + sy * r)}Q${fmt(x)} ${fmt(y)} ${fmt(x + sx * r)} ${fmt(y)}H${fmt(x + sx * arm)}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>`;
+  return corner(b.x, b.y, 1, 1) + corner(b.x + b.w, b.y, -1, 1) + corner(b.x, b.y + b.h, 1, -1) + corner(b.x + b.w, b.y + b.h, -1, -1);
+}
+
+function container(g: PlacedGroup): string {
+  const radius = g.depth === 0 ? tokens.containerRadius.outer : tokens.containerRadius.nested;
+  const fill = `fill="${(theme.groupFill as Record<string, string>)[g.role ?? 'default'] ?? theme.groupFill.default}"`;
+  const edge = `stroke="${softEdge(groupHue(g), theme.zone)}" stroke-width="${tokens.stroke.outline}"`;
+  switch (g.container) {
+    case 'well': return rect(g.box, radius, `${fill}${g.role ? ` ${edge}` : ''} filter="url(#well-${g.id})"`);
+    case 'flat': return rect(g.box, radius, fill);
+    case 'platform': return rect(g.box, radius, `${fill} ${edge} filter="url(#object-shadow)"`);
+    case 'brackets': return brackets(g.box, softEdge(groupHue(g), theme.zone));
+  }
+}
+
+const cable = (c: Cable): string =>
+  `<g id="${c.id}" aria-label="${esc(c.label)}"><path d="${c.d}" fill="none" stroke="${theme.cable}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"/>`
+  + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
+
+function object(node: NodeSpec, l: Layout): string {
+  const { art, labels } = l.nodes.get(node.id)!;
+  const place = `translate(${fmt(art.x)} ${fmt(art.y)}) scale(${tokens.objects[node.kind].scale})`;
+  return `<g id="node-${node.id}"><g filter="url(#object-shadow)"><g transform="${place}">${drawObject(node)}</g></g>${labels.map(text).join('')}</g>`;
+}
+
+export async function renderSvg(spec: Spec, _theme: Theme): Promise<string> {
+  const l = layout(spec);
+  const cables = route(spec.edges, l);
+  const groups = [...l.groups.values()].sort((a, b) => a.depth - b.depth);
+  const runs = [
+    ...[...l.nodes.values()].flatMap(n => n.labels),
+    ...groups.map(g => g.title),
+    ...spec.nodes.flatMap(detailRuns),
+  ];
+  const [w, h] = [fmt(l.width), fmt(l.height)];
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">`,
+    `<title>${esc(spec.meta.title)}</title>`,
+    `<desc>${esc(spec.meta.alt)}</desc>`,
+    '<!-- Fonts: Inter and JetBrains Mono, SIL Open Font License 1.1 -->',
+    `<style>${await fontFaces(runs)}</style>`,
+    `<defs>${objectShadow()}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g))).join('')}</defs>`,
+    `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
+    ...groups.map(g => `<g id="group-${g.id}">${container(g)}${text(g.title)}</g>`),
+    ...cables.map(cable),
+    ...spec.nodes.map(n => object(n, l)),
+    '</svg>\n',
+  ].join('\n');
+}

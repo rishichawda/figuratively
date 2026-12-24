@@ -9,7 +9,7 @@
           "type": "object",
           "properties": {
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -87,6 +87,10 @@
       ],
       "additionalProperties": false
     },
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
     "Theme": {
       "type": "string",
       "const": "light"
@@ -114,7 +118,7 @@
               "additionalProperties": false
             },
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -155,7 +159,7 @@
               "additionalProperties": false
             },
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -196,7 +200,7 @@
               "additionalProperties": false
             },
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -241,7 +245,7 @@
               "additionalProperties": false
             },
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -282,7 +286,7 @@
               "additionalProperties": false
             },
             "id": {
-              "type": "string"
+              "$ref": "#/definitions/Id"
             },
             "title": {
               "type": "string"
@@ -336,7 +340,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "$ref": "#/definitions/Id"
         },
         "title": {
           "type": "string"

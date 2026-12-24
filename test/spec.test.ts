@@ -16,6 +16,8 @@ const bad: [string, (s: any) => void, RegExp][] = [
   ['extra property', s => (s.groups[0].width = 10), /width/],
   ['unknown kind', s => (s.nodes[0].kind = 'blob'), /kind/],
   ['unknown group member', s => s.groups[0].members.push('ghost'), /group "replicas": unknown id "ghost"/],
+  ['an id that could leave the folder', s => (s.meta.id = '../x'), /meta\/id/],
+  ['an id with spaces', s => (s.nodes[0].id = 'a b'), /nodes\/0\/id/],
   ['the same edge twice', s => s.edges.push({ ...s.edges[0] }), /edge client->lb appears twice/],
 ];
 for (const [name, mutate, message] of bad)
