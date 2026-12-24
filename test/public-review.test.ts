@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const skill = () => read('skills/guide-figure/SKILL.md');
 
 test('the skill asks for a draft alt before the first check', () => {
-  assert.match(skill(), /draft `meta\.alt`[\s\S]*node dist\/cli\.js check/);
+  assert.match(skill(), /draft `meta\.alt`[\s\S]*figure\.mjs" check/);
 });
 
 test('the skill says what happens to a wide figure that does not fit', () => {
@@ -36,9 +36,11 @@ test('the example alt text reads as a sentence', () => {
   assert.match(read('examples/parcel-journey.json'), /slower than the step before it\./);
 });
 
-test('following the README or the skill writes nothing into the checkout', () => {
-  for (const page of [read('README.md'), skill()]) {
-    for (const [, out] of page.matchAll(/--out (\S+)/g)) assert.ok(out!.startsWith('../'), out);
-    assert.doesNotMatch(page, /(check|build) figure\.json/);
-  }
+test('following the README writes nothing into the checkout', () => {
+  for (const [, out] of read('README.md').matchAll(/--out (\S+)/g)) assert.ok(out!.startsWith('../'), out);
+  assert.doesNotMatch(read('README.md'), /(check|build) figure\.json/);
+});
+
+test('the skill never writes into its own folder', () => {
+  for (const [, out] of skill().matchAll(/--out (\S+)/g)) assert.equal(out, 'figures');
 });

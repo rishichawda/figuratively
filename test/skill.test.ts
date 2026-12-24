@@ -23,12 +23,18 @@ test('every spec field and node kind is in the reference', () => {
 });
 test('every figure command in the skill exists', () => {
   const usage = read('src/cli.ts');
-  const commands = [...read('skills/guide-figure/SKILL.md').matchAll(/node dist\/cli\.js (\w+)([^\n]*)/g)];
+  const commands = [...read('skills/guide-figure/SKILL.md').matchAll(/^ *node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/bin\/figure\.mjs" (\w+)([^\n]*)/gm)];
   assert.ok(commands.length >= 2);
   for (const [, command, rest] of commands) {
     assert.match(usage, new RegExp(`figure ${command} <spec\\.json>`), command);
     for (const flag of rest!.match(/--[a-z]+/g) ?? []) assert.ok(usage.includes(`[${flag} `), flag);
   }
+});
+test('the skill needs nothing installed and no checkout', () => {
+  const skill = read('skills/guide-figure/SKILL.md');
+  assert.doesNotMatch(skill, /npm (install|run)|dist\/cli|repository root|checkout/);
+  assert.match(skill, /`scripts\/bin\/figure\.mjs` beside this file/);
+  assert.match(skill, /downloads `playwright-core` the first time/);
 });
 test('the plugin manifest names the plugin', () => {
   assert.equal(JSON.parse(read('.claude-plugin/plugin.json')).name, 'guide-figure');
