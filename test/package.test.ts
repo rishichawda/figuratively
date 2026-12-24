@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+test('the packed package installs and runs as guide-figure', () => {
+  const temp = mkdtempSync(join(tmpdir(), 'pack-'));
+  try {
+    const run = (command: string, args: string[], cwd: string) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    // npm 12 keys this by package name, older versions list it
+    const [packed] = Object.values<any>(JSON.parse(run('npm', ['pack', '--json', '--pack-destination', temp], root)));
+    const tops = new Set(packed.files.map((f: { path: string }) => f.path.split('/')[0]));
+    assert.deepEqual([...tops].sort(), ['LICENSE', 'NOTICE', 'README.md', 'assets', 'dist', 'package.json', 'schema']);
+    assert.ok(!JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).private);
+    run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', join(temp, packed.filename)], temp);
+    copyFileSync(join(root, 'examples/study-loop.json'), join(temp, 's.json'));
+    run('npx', ['--no-install', 'guide-figure', 'build', 's.json', '--out', 'made'], temp);
+    assert.equal(readFileSync(join(temp, 'made', 'study-loop.light.svg'), 'utf8'), readFileSync(join(root, 'gallery/study-loop.light.svg'), 'utf8'));
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});

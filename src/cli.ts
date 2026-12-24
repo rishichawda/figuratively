@@ -19,9 +19,9 @@ import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
 const VARIANTS = ['wide', 'narrow'] as const;
-const USAGE = `usage: figure build <spec.json> [--out <dir>] [--format svg|gif|mp4] [--encoder builtin|ffmpeg]
-       figure lint <spec.json>
-       figure check <spec.json>`;
+const USAGE = `usage: guide-figure build <spec.json> [--out <dir>] [--format svg|gif|mp4] [--encoder builtin|ffmpeg]
+       guide-figure lint <spec.json>
+       guide-figure check <spec.json>`;
 
 function arguments_() {
   try {
