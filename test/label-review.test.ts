@@ -71,3 +71,14 @@ test('the type and contrast gates see a drawn label', () => {
   assert.ok(typeSizes(f).some(t => t.id === 'edge-a.b.text'));
   assert.ok(contrastPairs(f).some(p => p.id === 'edge-a.b.text'));
 });
+
+test('a stack keeps a label any of its edges draws, and refuses two', () => {
+  const at: At = { x: [0, 0], m1: [1, 0], m2: [1, 1] };
+  const narrow = { stacks: [{ id: 'm', members: ['m1', 'm2'] }], at: { x: { col: 0, row: 0 }, m: { col: 0, row: 1 } } };
+  const of = (a: string, b: string) => {
+    const s = spec(at, [edge('x', 'm1', { label: a }), edge('x', 'm2', { label: b, show: true })]);
+    return narrowSpec({ ...s, layout: { ...s.layout, narrow } });
+  };
+  assert.equal(of('go', 'go').spec.edges[0]!.show, true);
+  assert.throws(() => of('one', 'two'), /show different labels/);
+});

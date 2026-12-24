@@ -56,7 +56,14 @@ export function narrowSpec(spec: Spec): Narrowed {
     // one column has no corners to turn
     const { turn: _turn, ...rest } = e;
     const edge = { ...rest, from: to(e.from), to: to(e.to) };
-    if (!edges.has(`${edge.from}>${edge.to}`)) edges.set(`${edge.from}>${edge.to}`, edge);
+    const key = `${edge.from}>${edge.to}`;
+    const first = edges.get(key);
+    if (!first) edges.set(key, edge);
+    else if (first.show || edge.show) {
+      // one cable stands for all of them, so it can only carry one text
+      if (first.label !== edge.label) throw new SpecError(`layout.narrow: the edges ${edge.from}->${edge.to} of a stack show different labels; give them one`);
+      first.show = true;
+    }
   }
 
   const placed = new Set(nodes.map(n => n.id));
