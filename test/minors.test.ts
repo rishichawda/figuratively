@@ -77,3 +77,13 @@ test('a cable on a wall that is not drawn gets a piece of wall', async () => {
   };
   assert.deepEqual([await count('flat'), await count('brackets'), await count('well')], [2, 2, 0]);
 });
+test('an unwritable output is a message, not a stack', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'figure-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  writeFileSync(join(tmp, 'taken'), '');
+  const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+  const r = spawnSync(process.execPath, [cli, 'build', fileURLToPath(example), '--out', join(tmp, 'taken')], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /taken/);
+  assert.doesNotMatch(r.stderr, /\n\s+at /);
+});

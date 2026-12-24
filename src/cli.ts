@@ -34,7 +34,8 @@ async function main(): Promise<number> {
     }
     return 0;
   } catch (e) {
-    if (!(e instanceof SpecError || e instanceof SpacingError)) throw e;
+    // system errors carry `syscall`: an unwritable --out, a full disk
+    if (!(e instanceof SpecError || e instanceof SpacingError || (e instanceof Error && 'syscall' in e))) throw e;
     console.error(e.message);
     return 1;
   }
