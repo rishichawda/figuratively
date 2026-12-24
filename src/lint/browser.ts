@@ -8,12 +8,18 @@ export class BrowserError extends Error {
   override name = 'BrowserError';
 }
 
+/** Chrome's own first line, which tells a missing browser from one that crashes. */
+export function chromeError(cause: unknown): BrowserError {
+  const reason = String((cause as Error)?.message ?? cause).split('\n')[0];
+  return new BrowserError(`Chrome is needed for this and did not start: ${reason}\nInstall Google Chrome, or run "npx playwright-core install chrome". Building SVG and lint work without it.`);
+}
+
 /** The installed Chrome; nothing is downloaded. */
 export async function openBrowser(): Promise<Browser> {
   try {
     return await chromium.launch({ channel: 'chrome' });
-  } catch {
-    throw new BrowserError('Chrome is needed: install Google Chrome, or run "npx playwright-core install chrome"');
+  } catch (e) {
+    throw chromeError(e);
   }
 }
 
