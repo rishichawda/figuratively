@@ -1,7 +1,6 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { contrast, softEdge } from '../theme/color.ts';
-import { slotsOf } from '../objects/index.ts';
-import type { Role } from '../spec/types.ts';
+import { roleOf, slotsOf } from '../objects/index.ts';
 import type { Palette } from '../theme/theme.ts';
 import type { Figure, Finding } from './lint.ts';
 
@@ -25,7 +24,7 @@ export function contrastPairs(figure: Figure): Pair[] {
   const grounds = new Set([palette.page, ...groups.map(g => fill(palette, g.role))]);
   const marks = [
     { id: 'cable', fg: palette.cable },
-    ...[...new Set(spec.nodes.filter(n => n.kind !== 'terminal').map(n => tokens.objects[n.kind].role as Role))]
+    ...[...new Set(spec.nodes.filter(n => n.kind !== 'terminal').map(n => roleOf(n)))]
       .map(role => ({ id: `outline-${role}`, fg: softEdge(palette.roles[role][1]!, palette.zone, palette.edgeFloor) })),
   ];
   return [

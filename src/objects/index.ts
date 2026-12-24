@@ -1,6 +1,6 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textWidth, type Face } from '../text/measure.ts';
-import type { NodeSpec } from '../spec/types.ts';
+import type { NodeSpec, Role } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import { checkText, slotSvg, type Drawing, type Slot } from './shared.ts';
 import { terminal } from './terminal.ts';
@@ -8,6 +8,11 @@ import { networkSwitch } from './switch.ts';
 import { app } from './app.ts';
 import { chip } from './chip.ts';
 import { database } from './database.ts';
+import { icon } from './icon.ts';
+import { chart } from './chart.ts';
+import { timer } from './timer.ts';
+import { checklist } from './checklist.ts';
+import { question } from './question.ts';
 
 export interface Box { x: number; y: number; w: number; h: number }
 /** x is the centre of the run, y its baseline. */
@@ -28,8 +33,16 @@ function drawing(node: NodeSpec, p: Palette): Drawing {
     case 'app': return app(node, p);
     case 'chip': return chip(node, p);
     case 'database': return database(node, p);
+    case 'icon': return icon(node, p);
+    case 'chart': return chart(node, p);
+    case 'timer': return timer(node, p);
+    case 'checklist': return checklist(node, p);
+    case 'question': return question(node, p);
   }
 }
+
+/** The role whose hue the node takes. */
+export const roleOf = (node: NodeSpec): Role => (node.kind === 'icon' && node.detail.role) || (tokens.objects[node.kind].role as Role);
 
 /** The text drawn inside the object, in its own coordinates. */
 export const slotsOf = (node: NodeSpec, p: Palette = tokens.light): Slot[] => drawing(node, p).slots;

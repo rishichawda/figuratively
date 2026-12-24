@@ -20,6 +20,12 @@ export type NodeSpec = Base & (
   | { kind: 'app'; detail: { rows: UpToThree } }
   | { kind: 'chip'; detail: { label: string; value: string } }
   | { kind: 'database'; detail: { table: string } }
+  | { kind: 'question'; detail: { text: string } }
+  | { kind: 'checklist'; detail: { rows: UpToThree } }
+  | { kind: 'timer'; detail: { value: string } }
+  | { kind: 'chart'; detail: { label: string } }
+  /** A concept with no drawn object: a Lucide icon on a shape. */
+  | { kind: 'icon'; detail: { name: string; role?: Role } }
 );
 
 /** @minItems 1 */
