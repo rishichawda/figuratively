@@ -2,7 +2,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
+import { ExportError, frames } from './export/frames.ts';
+import { encodeGif } from './export/gif.ts';
+import { encodeMp4 } from './export/mp4.ts';
+import { place } from './layout/variant.ts';
 import { SpacingError } from './layout/spacing.ts';
+import { timeline } from './motion/timeline.ts';
+import { themePalette } from './theme/theme.ts';
+import type { Spec } from './spec/types.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
 import { description, pictureSnippet } from './render/describe.ts';
@@ -10,18 +18,38 @@ import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
 const VARIANTS = ['wide', 'narrow'] as const;
-const USAGE = `usage: figure build <spec.json> [--out <dir>]
+const USAGE = `usage: figure build <spec.json> [--out <dir>] [--format svg|gif|mp4] [--encoder builtin|ffmpeg]
        figure lint <spec.json>
        figure check <spec.json>`;
 
 function arguments_() {
   try {
-    const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string', default: 'out' } } });
+    const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+      out: { type: 'string', default: 'out' }, format: { type: 'string', default: 'svg' }, encoder: { type: 'string', default: 'builtin' },
+    } });
+    const { format, encoder } = values;
+    if (!(format === 'svg' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return undefined;
     const [command, path, ...rest] = positionals;
-    return (command === 'build' || command === 'lint' || command === 'check') && path && rest.length === 0 ? { command, path, out: values.out } : undefined;
+    return (command === 'build' || command === 'lint' || command === 'check') && path && rest.length === 0 ? { command, path, out: values.out, format: format as 'svg' | VideoFormat, encoder: encoder as 'builtin' | 'ffmpeg' } : undefined;
   } catch {
     return undefined;
   }
+}
+
+/** One video per theme and variant, from the moving SVG. */
+async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpeg', out: string): Promise<void> {
+  const fps = 20;
+  for (const theme of spec.meta.themes)
+    for (const variant of VARIANTS) {
+      const { seconds } = timeline(place(spec, themePalette(theme), variant).spec);
+      const shot = await frames(await renderSvg(spec, theme, variant), seconds, fps);
+      const bytes = encoder === 'ffmpeg' ? encodeFfmpeg(shot, fps, format)
+        : format === 'gif' ? encodeGif(shot, fps) : await encodeMp4(shot, fps);
+      mkdirSync(out, { recursive: true });
+      const file = join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`);
+      writeFileSync(file, bytes);
+      console.log(file);
+    }
 }
 
 async function main(): Promise<number> {
@@ -45,6 +73,10 @@ async function main(): Promise<number> {
       return 1;
     }
     if (args.command !== 'build') return 0;
+    if (args.format !== 'svg') {
+      await film(spec, args.format, args.encoder, args.out);
+      return 0;
+    }
     mkdirSync(args.out, { recursive: true });
     for (const theme of spec.meta.themes) {
       for (const variant of VARIANTS) {
@@ -62,7 +94,7 @@ async function main(): Promise<number> {
     return 0;
   } catch (e) {
     // system errors carry `syscall`: an unwritable --out, a full disk
-    if (!(e instanceof SpecError || e instanceof SpacingError || e instanceof BrowserError || (e instanceof Error && 'syscall' in e))) throw e;
+    if (!(e instanceof SpecError || e instanceof SpacingError || e instanceof BrowserError || e instanceof ExportError || (e instanceof Error && 'syscall' in e))) throw e;
     console.error(e.message);
     return 1;
   }

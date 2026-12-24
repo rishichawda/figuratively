@@ -24,15 +24,15 @@ export async function encodeMp4({ width, height, pngs }: Frames, fps: number): P
     const page = await browser.newPage();
     await page.route(`${ORIGIN}/**`, route => {
       const { pathname } = new URL(route.request().url());
-      if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<body>' });
+      // loaded by the page itself: an import() written here would be rewritten by the compiler
+      if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<script type="module">import * as library from "/mediabunny.mjs"; globalThis.mediabunny = library;</script>' });
       if (pathname === '/mediabunny.mjs') return route.fulfill({ contentType: 'text/javascript', body: library });
       return route.fulfill({ contentType: 'image/png', body: pngs[Number(pathname.slice(1))]! });
     });
     await page.goto(`${ORIGIN}/`);
     const out = await page.evaluate(async ({ width, height, count, fps, bitrate }) => {
       const page = globalThis as any;
-      const source = '/mediabunny.mjs';
-      const M = await import(source);
+      const M = page.mediabunny;
       // the library picks the H.264 level from the size
       if (!(await M.canEncodeVideo('avc', { width, height, bitrate }))) return undefined;
       const canvas = new page.OffscreenCanvas(width, height);

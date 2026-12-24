@@ -16,6 +16,15 @@ npm run build
 node dist/cli.js build examples/scale-out-lab.json --out out
 ```
 
+A figure with `meta.motion` can also be filmed. This needs an installed Chrome:
+
+```sh
+node dist/cli.js build figure.json --format gif            # or mp4
+node dist/cli.js build figure.json --format mp4 --encoder ffmpeg
+```
+
+The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files.
+
 Or from code:
 
 ```js
