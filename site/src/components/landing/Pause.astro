@@ -1,0 +1,31 @@
+---
+// Stops everything on the page that moves by itself (WCAG 2.2.2). A reader who asked the system for
+// less motion gets a still page already, so they see no button.
+import data from '../../data/landing.json';
+import { stills } from '../../lib/gallery';
+const { pause, play } = data.motion;
+---
+<button type="button" class="motion" data-play={play} data-pause={pause} data-stills={JSON.stringify(stills())}>{pause}</button>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.landing .motion')!;
+  const page = button.closest('.landing')!;
+  const stills: Record<string, string> = JSON.parse(button.dataset.stills!);
+  const REDUCED = '(prefers-reduced-motion: reduce)';
+
+  button.addEventListener('click', () => {
+    const still = page.toggleAttribute('data-still');
+    button.textContent = (still ? button.dataset.play : button.dataset.pause)!;
+    // a paused animation is swapped for the still drawing the reduced-motion source already names
+    for (const source of page.querySelectorAll('source')) {
+      const media = (source.dataset.media ??= source.media);
+      if (!media.includes(REDUCED)) continue;
+      source.media = still ? media.replace(` and ${REDUCED}`, '').replace(REDUCED, 'all') : media;
+    }
+    // a drawing animates inside its own file, so it is swapped for its still copy, and back
+    for (const element of page.querySelectorAll<HTMLElement>('img, source')) {
+      const attribute = element.tagName === 'IMG' ? 'src' : 'srcset';
+      const moving = (element.dataset.moving ??= element.getAttribute(attribute)!);
+      element.setAttribute(attribute, (still && stills[moving]) || moving);
+    }
+  });
+</script>

@@ -62,3 +62,7 @@ export async function partSvg(name: string, p: Palette): Promise<string> {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${art.w + 24}" height="${art.h + 24}" viewBox="-12 -8 ${art.w + 24} ${art.h + 24}">`
     + `<style>${await fontFaces(runs)}${still}</style><defs>${objectShadow(p)}</defs><g filter="url(#object-shadow)">${body}</g></svg>\n`;
 }
+
+/** The same drawing held still, for the page's pause button; null when nothing in it moves. */
+export const unmoving = (svg: string): string | null =>
+  svg.includes('@keyframes') ? svg.replace('</svg>', '<style>*{animation:none!important}</style></svg>') : null;

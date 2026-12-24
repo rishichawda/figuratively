@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { partSvg } from '../scripts/site-parts.ts';
+import { partSvg, unmoving } from '../scripts/site-parts.ts';
 import { themePalette } from '../src/theme/theme.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
@@ -23,7 +23,7 @@ test('credits and licences are listed', () => {
     assert.ok(text.includes(name), name);
 });
 test('the gallery shows what the generator draws now', async () => {
-  const names = readdirSync(at('gallery')).filter(n => n.endsWith('.svg'));
+  const names = readdirSync(at('gallery')).filter(n => n.endsWith('.svg') && !n.startsWith('still-'));
   assert.ok(names.length >= 6);
   for (const name of names) {
     const [id, theme, narrow] = name.split('.');
@@ -35,6 +35,17 @@ test('the gallery shows what the generator draws now', async () => {
     assert.equal(read(`gallery/${name}`), await renderSvg(spec, theme as 'light', narrow === 'narrow' ? 'narrow' : 'wide'), `${name}: run node scripts/gallery.ts`);
   }
 });
+test('every moving drawing has a still copy for the pause button, and no other', () => {
+  const names = readdirSync(at('gallery')).filter(n => n.endsWith('.svg'));
+  const moving = names.filter(n => !n.startsWith('still-'));
+  for (const name of moving) {
+    const still = unmoving(read(`gallery/${name}`));
+    assert.equal(names.includes(`still-${name}`), still !== null, name);
+    if (still) assert.equal(read(`gallery/still-${name}`), still, `still-${name}: run node scripts/gallery.ts`);
+  }
+  assert.equal(names.filter(n => n.startsWith('still-')).every(n => moving.includes(n.slice(6))), true);
+});
+
 test('the gallery holds what the pages show', () => {
   const names = new Set(readdirSync(at('gallery')));
   for (const id of ['request-path', 'scale-out-lab', 'study-loop', 'parcel-journey'])

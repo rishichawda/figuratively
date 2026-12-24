@@ -8,7 +8,7 @@ import { timeline } from '../src/motion/timeline.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { loadSpec } from '../src/spec/load.ts';
 import { themePalette } from '../src/theme/theme.ts';
-import { PART_NAMES, partSvg } from './site-parts.ts';
+import { PART_NAMES, partSvg, unmoving } from './site-parts.ts';
 import data from './gallery.json' with { type: 'json' };
 
 /** The site follows the reader's theme, so every example is drawn in both. */
@@ -23,11 +23,17 @@ const root = new URL('../', import.meta.url);
 const gallery = new URL('gallery/', root);
 rmSync(gallery, { recursive: true, force: true });
 mkdirSync(gallery);
+/** Writes a drawing and, if it moves, its still copy. */
+function draw(file: string, svg: string) {
+  writeFileSync(new URL(file, gallery), svg);
+  const still = unmoving(svg);
+  if (still) writeFileSync(new URL(`still-${file}`, gallery), still);
+}
 for (const name of readdirSync(new URL('examples/', root)).filter(n => n.endsWith('.json'))) {
   const spec = loadSpec(new URL(`examples/${name}`, root).pathname);
   for (const theme of new Set([...SITE_THEMES, ...spec.meta.themes, ...(spec.meta.id === ONE_COLOUR ? ['mono' as const] : [])])) {
-    writeFileSync(new URL(`${spec.meta.id}.${theme}.svg`, gallery), await renderSvg(spec, theme, 'wide'));
-    writeFileSync(new URL(`${spec.meta.id}.${theme}.narrow.svg`, gallery), await renderSvg(spec, theme, 'narrow'));
+    draw(`${spec.meta.id}.${theme}.svg`, await renderSvg(spec, theme, 'wide'));
+    draw(`${spec.meta.id}.${theme}.narrow.svg`, await renderSvg(spec, theme, 'narrow'));
   }
   const films = FILMED[spec.meta.id];
   if (!films) continue;
@@ -42,4 +48,4 @@ for (const name of readdirSync(new URL('examples/', root)).filter(n => n.endsWit
       }
 }
 for (const name of PART_NAMES)
-  for (const theme of SITE_THEMES) writeFileSync(new URL(`part-${name}.${theme}.svg`, gallery), await partSvg(name, themePalette(theme)));
+  for (const theme of SITE_THEMES) draw(`part-${name}.${theme}.svg`, await partSvg(name, themePalette(theme)));

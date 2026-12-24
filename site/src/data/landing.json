@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "Pause motion", "play": "Play motion" },
   "cableHues": ["#B7A3FB", "#F6C453", "#5FD3A2", "#FF8FA3", "#7DB7FB"],
   "badge": "alpha · open source · Apache-2.0",
   "headline": {

@@ -9,7 +9,7 @@ test('the preview server serves every gallery file the landing page asks for', a
   try {
     const origin = `http://localhost:${server.address.port}`;
     const html = await (await fetch(`${origin}/figuratively/`)).text();
-    const files = [...new Set(html.match(/\/@fs\/[^"' >]*\/gallery\/[^"' >]+/g))];
+    const files = [...new Set(html.match(/\/@fs\/[^"' >&]*\/gallery\/[^"' >&]+/g))];
     assert.ok(files.length > 8, `${files.length} gallery files on the page`);
     const refused: string[] = [];
     for (const file of files) {

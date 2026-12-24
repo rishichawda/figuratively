@@ -188,6 +188,39 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await context.close();
   });
 
+  test('stops everything that moves when the reader presses pause, and starts it again', async () => {
+    const page = await open({ viewport: { width: 1600, height: 900 } });
+    const moving = () => page.evaluate(() => {
+      const doc = (globalThis as any).document;
+      const images = [...doc.querySelectorAll('.landing img')].filter((i: any) => i.checkVisibility());
+      return {
+        running: doc.getAnimations().filter((a: any) => a.playState === 'running').length,
+        gifs: images.filter((i: any) => /\.gif$/.test(i.currentSrc)).length,
+        live: images.filter((i: any) => /\/(part-|request-path\.)[^/]*\.svg$/.test(i.currentSrc || i.src)).length,
+      };
+    });
+    await loaded(page);
+    const before = await moving();
+    assert.ok(before.running > 0 && before.gifs > 0 && before.live > 0, JSON.stringify(before));
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await moving(), { running: 0, gifs: 0, live: 0 });
+    // and the screen itself holds still
+    const frame = await page.screenshot();
+    await page.waitForTimeout(1500);
+    assert.ok(frame.equals(await page.screenshot()), 'something still moves');
+    await page.getByRole('button', { name: 'Play motion' }).click();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await moving(), before);
+    await page.close();
+  });
+
+  test('has no pause button for a reader who already asked for less motion', async () => {
+    const page = await open({ reducedMotion: 'reduce' });
+    assert.equal(await page.locator('.landing .motion:visible').count(), 0);
+    await page.close();
+  });
+
   test('offers the theme switch on a phone', async () => {
     const page = await open({ viewport: { width: 320, height: 800 } });
     assert.ok(await page.locator('starlight-theme-select select:visible').count() === 1);

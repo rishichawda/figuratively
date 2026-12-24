@@ -151,6 +151,10 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
   .landing .part { animation: bob 7s ease-in-out infinite alternate; }
   .landing .drift { animation: drift 16s ease-in-out infinite alternate; }
 }
+/* the pause button holds the page's own animations where they are */
+.landing[data-still] .packet, .landing[data-still] .part, .landing[data-still] .drift { animation-play-state: paused; }
+.landing .motion { position: fixed; right: 16px; bottom: 16px; z-index: 5; padding: 8px 14px; border: 1px solid var(--fig-line, #C9D1E3); border-radius: 999px; background: var(--sl-color-bg); color: var(--sl-color-text); font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer; box-shadow: 0 2px 10px rgb(12 16 27 / .18); }
+@media (prefers-reduced-motion: reduce) { .landing .motion { display: none; } }
 @keyframes run { from { stroke-dashoffset: 426; } to { stroke-dashoffset: 0; } }
 @keyframes bob { from { transform: translateY(-9px) rotate(-3deg); } to { transform: translateY(9px) rotate(3deg); } }
 @keyframes drift { from { transform: translate(-22px, -26px) rotate(-9deg); } to { transform: translate(22px, 26px) rotate(9deg); } }
