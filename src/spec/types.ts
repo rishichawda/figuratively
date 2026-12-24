@@ -2,15 +2,19 @@ export type Theme = 'light';
 export type Role = 'client' | 'lb' | 'app' | 'cache' | 'db';
 export type Container = 'well' | 'flat' | 'brackets' | 'platform';
 
+/**
+ * @minItems 1
+ * @maxItems 3
+ */
+export type UpToThree = string[];
+
 type Base = { id: string; title: string; lines: string[] };
 
 export type NodeSpec = Base & (
-  /** 1 to 3 lines; the first is the command. */
-  | { kind: 'terminal'; detail: { lines: string[] } }
-  /** 1 to 3 port names. */
-  | { kind: 'switch'; detail: { ports: string[] } }
-  /** 1 to 3 request methods. */
-  | { kind: 'app'; detail: { rows: string[] } }
+  /** The first line is the command. */
+  | { kind: 'terminal'; detail: { lines: UpToThree } }
+  | { kind: 'switch'; detail: { ports: UpToThree } }
+  | { kind: 'app'; detail: { rows: UpToThree } }
   | { kind: 'chip'; detail: { label: string; value: string } }
   | { kind: 'database'; detail: { table: string } }
 );

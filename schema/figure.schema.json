@@ -105,10 +105,7 @@
               "type": "object",
               "properties": {
                 "lines": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
+                  "$ref": "#/definitions/UpToThree"
                 }
               },
               "required": [
@@ -149,10 +146,7 @@
               "type": "object",
               "properties": {
                 "ports": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
+                  "$ref": "#/definitions/UpToThree"
                 }
               },
               "required": [
@@ -193,10 +187,7 @@
               "type": "object",
               "properties": {
                 "rows": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
+                  "$ref": "#/definitions/UpToThree"
                 }
               },
               "required": [
@@ -312,6 +303,14 @@
           ]
         }
       ]
+    },
+    "UpToThree": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 3
     },
     "EdgeSpec": {
       "type": "object",

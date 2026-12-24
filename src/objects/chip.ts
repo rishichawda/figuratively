@@ -1,0 +1,18 @@
+import tokens from '../theme/tokens.json' with { type: 'json' };
+import type { NodeSpec } from '../spec/types.ts';
+import { outline, palette, type Drawing } from './shared.ts';
+
+export function chip(node: Extract<NodeSpec, { kind: 'chip' }>): Drawing {
+  const { deep, tint, edge } = palette('cache');
+  const four = [0, 1, 2, 3];
+  const pins = four.flatMap(i => [0, 90].map(y => `<rect x="${22 + i * 20}" y="${y}" width="6" height="10" rx="2" fill="${deep}"/>`)).join('')
+    + four.flatMap(i => [0, 90].map(x => `<rect x="${x}" y="${22 + i * 20}" width="10" height="6" rx="2" fill="${deep}"/>`)).join('');
+  const ink = tokens.light.ink;
+  return {
+    shapes: pins + `<rect x="11" y="11" width="78" height="78" rx="14" fill="${tint}" ${outline(edge)}/>`,
+    slots: [
+      { text: node.detail.label, face: 'mono500', x: 50, y: 44, anchor: 'middle', fill: ink, max: 70 },
+      { text: node.detail.value, face: 'mono700', x: 50, y: 66, anchor: 'middle', fill: ink, max: 70, size: 16 },
+    ],
+  };
+}

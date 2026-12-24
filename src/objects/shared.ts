@@ -1,0 +1,38 @@
+import tokens from '../theme/tokens.json' with { type: 'json' };
+import { hsl, softEdge } from '../theme/color.ts';
+import { textWidth, missingGlyphs, type Face } from '../text/measure.ts';
+import { clean, esc, fmt } from '../render/xml.ts';
+import { SpecError } from '../spec/load.ts';
+import type { Role } from '../spec/types.ts';
+
+/** A piece of text inside an object, in the object's own coordinates. */
+export interface Slot { text: string; face: Face; x: number; y: number; fill: string; max: number; size?: number; anchor?: 'middle' }
+
+export interface Drawing { shapes: string; slots: Slot[] }
+
+export function palette(role: Role) {
+  const [hue, deep] = tokens.light.roles[role] as [string, string];
+  const { lightness, saturation } = tokens.light.tint;
+  return { hue, deep, tint: hsl(hue, lightness, saturation), edge: softEdge(deep, tokens.light.zone) };
+}
+
+export const outline = (edge: string): string => `stroke="${edge}" stroke-width="${tokens.stroke.outline}"`;
+
+export const dots = (x: number, y: number, colors: string[], r: number, gap: number): string =>
+  colors.map((c, i) => `<circle cx="${fmt(x + i * gap)}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+
+export function checkText(nodeId: string, text: string, face: Face): string {
+  const shown = clean(text);
+  const missing = missingGlyphs(shown, face);
+  if (missing.length) throw new SpecError(`node "${nodeId}": the font has no glyph for ${missing.map(c => `"${c}"`).join(', ')}`);
+  return shown;
+}
+
+export function slotSvg(nodeId: string, s: Slot): string {
+  const size = s.size ?? tokens.type.mono.size;
+  const text = checkText(nodeId, s.text, s.face);
+  if (textWidth(text, s.face, size) > s.max) throw new SpecError(`node "${nodeId}": "${text}" is too wide for its slot`);
+  const anchor = s.anchor ? ` text-anchor="${s.anchor}"` : '';
+  const weight = s.face === 'mono700' ? 700 : 500;
+  return `<text x="${s.x}" y="${s.y}"${anchor} font-family="GFMono" font-size="${size}" font-weight="${weight}" fill="${s.fill}">${esc(text)}</text>`;
+}
