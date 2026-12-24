@@ -39,3 +39,8 @@ test('layout entries must match nodes', () => {
     assert.throws(() => parseSpec(s), { message: new RegExp(`layout: "${id}" is not a node`) });
   }
 });
+test('schema errors name the node and skip the noise', () => {
+  const fail = (change: (s: any) => void) => { const s = spec(); change(s); try { parseSpec(s); } catch (e) { return (e as Error).message; } return ''; };
+  assert.equal(fail(s => delete s.nodes[1].detail.ports), 'node "lb" (switch): /detail must have required property \'ports\'');
+  assert.match(fail(s => (s.nodes[1].kind = 'nope')), /^node "lb": unknown kind "nope" \(use terminal, switch, app, chip, database\)$/);
+});

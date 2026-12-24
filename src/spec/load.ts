@@ -7,13 +7,30 @@ export class SpecError extends Error {
   override name = 'SpecError';
 }
 
-const validate = new Ajv({ allErrors: false, strict: false }).compile(schema);
+const ajv = new Ajv({ allErrors: false, strict: false });
+const validate = ajv.compile(schema);
 
 const describe = (e: ErrorObject): string =>
   `${e.instancePath || '/'} ${e.message}${e.params.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`;
 
+/** A node is checked against its own kind, so the message is not buried under the other kinds. */
+function nodeProblem(json: unknown, path: string): string | undefined {
+  const index = /^\/nodes\/(\d+)/.exec(path)?.[1];
+  if (index === undefined) return undefined;
+  const node = (json as { nodes: { id?: unknown; kind?: unknown }[] }).nodes[Number(index)];
+  const name = typeof node?.id === 'string' ? `node "${node.id}"` : `/nodes/${index}`;
+  const kinds = schema.definitions.NodeSpec.anyOf;
+  const branch = kinds.find(k => k.properties.kind.const === node?.kind);
+  if (!branch) return `${name}: unknown kind "${node?.kind}" (use ${kinds.map(k => k.properties.kind.const).join(', ')})`;
+  const check = ajv.compile({ ...branch, definitions: schema.definitions });
+  return check(node) ? undefined : `${name} (${node.kind}): ${describe(check.errors![0]!)}`;
+}
+
 export function parseSpec(json: unknown): Spec {
-  if (!validate(json)) throw new SpecError([...new Set((validate.errors ?? []).map(describe))].join('; '));
+  if (!validate(json)) {
+    const errors = validate.errors ?? [];
+    throw new SpecError(nodeProblem(json, errors[0]?.instancePath ?? '') ?? [...new Set(errors.map(describe))].join('; '));
+  }
   const spec = json as Spec;
   checkReferences(spec);
   return spec;
