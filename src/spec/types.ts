@@ -25,12 +25,18 @@ export type NodeSpec = Base & (
 /** @minItems 1 */
 export type AtLeastOne = string[];
 
+/** @minItems 1 */
+export type Themes = Theme[];
+
+/** @minItems 1 */
+export type Nodes = NodeSpec[];
+
 export interface EdgeSpec { from: string; to: string; label: string }
 export interface GroupSpec { id: Id; title: string; members: AtLeastOne; container?: Container; role?: Role }
 
 export interface Spec {
-  meta: { id: Id; title: string; alt: string; themes: Theme[] };
-  nodes: NodeSpec[];
+  meta: { id: Id; title: string; alt: string; themes: Themes };
+  nodes: Nodes;
   edges: EdgeSpec[];
   groups?: GroupSpec[];
   layout: { wide: Record<string, { col: number; row: number }> };

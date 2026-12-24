@@ -13,9 +13,9 @@ const theme = tokens.light;
 const rect = (b: Box, radius: number, attrs: string): string =>
   `<rect x="${fmt(b.x)}" y="${fmt(b.y)}" width="${fmt(b.w)}" height="${fmt(b.h)}" rx="${radius}" ${attrs}/>`;
 
-const text = (run: TextRun): string => {
+const text = (run: TextRun, id: string): string => {
   const { family, weight } = FAMILY[run.face];
-  return `<text x="${fmt(run.x)}" y="${fmt(run.y)}" text-anchor="middle" font-family="${family}" font-size="${run.size}" font-weight="${weight}" fill="${run.fill}">${esc(run.text)}</text>`;
+  return `<text id="${id}" x="${fmt(run.x)}" y="${fmt(run.y)}" text-anchor="middle" font-family="${family}" font-size="${run.size}" font-weight="${weight}" fill="${run.fill}">${esc(run.text)}</text>`;
 };
 
 const groupHue = (g: PlacedGroup): string => (g.role ? (theme.roles[g.role][1] as string) : theme.neutralHue);
@@ -46,7 +46,7 @@ const cable = (c: Cable): string =>
 function object(node: NodeSpec, l: Layout): string {
   const { art, labels } = l.nodes.get(node.id)!;
   const place = `translate(${fmt(art.x)} ${fmt(art.y)}) scale(${tokens.objects[node.kind].scale})`;
-  return `<g id="node-${node.id}"><g filter="url(#object-shadow)"><g transform="${place}">${drawObject(node)}</g></g>${labels.map(text).join('')}</g>`;
+  return `<g id="node-${node.id}"><g filter="url(#object-shadow)"><g transform="${place}">${drawObject(node)}</g></g>${labels.map((label, i) => text(label, `node-${node.id}.${i ? `line-${i}` : 'title'}`)).join('')}</g>`;
 }
 
 export async function renderSvg(spec: Spec, _theme: Theme): Promise<string> {
@@ -67,7 +67,7 @@ export async function renderSvg(spec: Spec, _theme: Theme): Promise<string> {
     `<style>${await fontFaces(runs)}</style>`,
     `<defs>${objectShadow()}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
-    ...groups.map(g => `<g id="group-${g.id}">${container(g)}${text(g.title)}</g>`),
+    ...groups.map(g => `<g id="group-${g.id}">${container(g)}${text(g.title, `group-${g.id}.title`)}</g>`),
     ...cables.map(cable),
     ...spec.nodes.map(n => object(n, l)),
     '</svg>\n',

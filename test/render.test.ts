@@ -14,12 +14,12 @@ test('self-contained', async () => {
 });
 test('every element has its id', async () => {
   const s = await svg();
-  for (const id of ['node-app1', 'edge-lb-app1', 'group-replicas', 'group-network']) assert.match(s, new RegExp(`id="${id}"`));
+  for (const id of ['node-app1', 'edge-lb.app1', 'group-replicas', 'group-network']) assert.match(s, new RegExp(`id="${id}"`));
 });
 test('outer containers are drawn before what they hold', async () => {
   const s = await svg();
   const at = (id: string) => s.indexOf(`id="${id}"`);
-  assert.ok(at('group-network') < at('group-replicas') && at('group-replicas') < at('edge-client-lb') && at('edge-client-lb') < at('node-client'));
+  assert.ok(at('group-network') < at('group-replicas') && at('group-replicas') < at('edge-client.lb') && at('edge-client.lb') < at('node-client'));
 });
 test('each container style', async () => {
   const group = async (container: string) => {

@@ -12,9 +12,12 @@ export interface PlacedGroup {
 /** Canvas coordinates. */
 export interface Layout { width: number; height: number; nodes: Map<string, PlacedNode>; groups: Map<string, PlacedGroup> }
 
-const ROUNDS = 20;
+/** Each round settles one shortfall, so the limit grows with the figure. */
+const SPARE_ROUNDS = 20;
 /** Distance of a left-aligned container title from its wall. */
 const TITLE_LEFT = 24;
+/** Distance a container title keeps from a cable coming down past it. */
+const TITLE_CLEAR = 12;
 
 interface Gaps { columns: number[]; pitch: number }
 
@@ -33,11 +36,12 @@ export function layout(spec: Spec): Layout {
     columns: columns.slice(1).map(() => tokens.space.columnGap),
     pitch: Math.max(...[...boxes.values()].map(b => b.h)) + tokens.space.rowGap,
   };
+  const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
     const placed = place(spec, boxes, columns, gaps);
-    const first = violations(placed)[0];
+    const first = violations(placed, spec.edges)[0];
     if (!first) return placed;
-    if (round === ROUNDS || !widen(spec, columns, gaps, first))
+    if (round === rounds || !widen(spec, columns, gaps, first))
       throw new SpacingError(`cannot keep ${first.required} px between "${first.a}" and "${first.b}"; move one of them in the layout`);
   }
 }
@@ -70,17 +74,25 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], gaps:
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
 
   const nodes = new Map<string, PlacedNode>();
+  const rowArt = new Map<number, number>();
+  for (const { id } of spec.nodes) {
+    const { row } = spec.layout.wide[id]!;
+    rowArt.set(row, Math.max(rowArt.get(row) ?? 0, boxes.get(id)!.art.h));
+  }
   for (const { id } of spec.nodes) {
     const b = boxes.get(id)!;
     const i = col(id);
     const x = lefts[i]! + (widths[i]! - b.w) / 2;
     // rows align on the middle of the drawn object, so cables along a row stay level
-    const y = spec.layout.wide[id]!.row * gaps.pitch - b.art.h / 2;
+    const { row } = spec.layout.wide[id]!;
+    const y = row * gaps.pitch - b.art.h / 2;
+    // labels hang below the tallest object of the row
+    const drop = (rowArt.get(row)! - b.art.h) / 2;
     nodes.set(id, {
       id,
-      box: { x, y, w: b.w, h: b.h },
+      box: { x, y, w: b.w, h: b.h + drop },
       art: { x: x + b.art.x, y, w: b.art.w, h: b.art.h },
-      labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y })),
+      labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y + drop })),
     });
   }
 
@@ -90,7 +102,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], gaps:
     const done = groups.get(g.id);
     if (done) return done;
     const children = g.members.map(m => (specs.has(m) ? build(specs.get(m)!) : nodes.get(m)!).box);
-    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)));
+    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g));
     groups.set(g.id, group);
     return group;
   };
@@ -109,17 +121,40 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], gaps:
 const contains = (groups: Map<string, PlacedGroup>, outer: PlacedGroup, id: string): boolean =>
   outer.members.some(m => m === id || (groups.has(m) && contains(groups, groups.get(m)!, id)));
 
+/** Where cables come down into the group's top wall from nodes above it. */
+function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: GroupSpec): number[] {
+  const others = spec.edges.flatMap(e => (e.from === g.id ? [e.to] : e.to === g.id ? [e.from] : []));
+  const inside = (id: string): boolean => {
+    const walk = (m: string): boolean => m === id || (spec.groups?.find(x => x.id === m)?.members.some(walk) ?? false);
+    return g.members.some(walk);
+  };
+  const targets = spec.edges.flatMap(e => [[e.from, e.to], [e.to, e.from]] as const)
+    .filter(([end, other]) => inside(end) && !inside(other))
+    .map(([end, other]) => ({ end: nodes.get(end), other: nodes.get(other) }));
+  const above = (b: Box) => b.y + b.h <= content.y && b.x < content.x + content.w && b.x + b.w > content.x;
+  const viaMember = targets.filter(t => t.end && t.other && above(t.other.box)).map(t => t.end!.art.x + t.end!.art.w / 2);
+  const viaWall = others.map(id => nodes.get(id)).filter(n => n && above(n.box)).map(() => content.x + content.w / 2);
+  return [...viaMember, ...viaWall];
+}
+
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[]): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
   const titleWidth = textWidth(text, 'sans600', size);
   const x = content.x - wallToChild;
-  const w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT);
-  const spare = w - content.w - 2 * wallToChild;
-  const left = x - spare / 2;
-  const titleX = centred ? left + (w - titleWidth) / 2 : left + TITLE_LEFT;
+  let w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT);
+  let left = x - (w - content.w - 2 * wallToChild) / 2;
+  let titleX = centred ? left + (w - titleWidth) / 2 : left + TITLE_LEFT;
+  const blocked = incoming.filter(cx => cx > titleX - TITLE_CLEAR && cx < titleX + titleWidth + TITLE_CLEAR);
+  if (blocked.length) {
+    // move the title left of the cable, widening both sides so the insets stay even
+    const extra = Math.max(0, TITLE_LEFT + titleWidth + TITLE_CLEAR - (Math.min(...incoming) - left));
+    left -= extra;
+    w += 2 * extra;
+    titleX = left + TITLE_LEFT;
+  }
   const titleAt = (pad: number): Box => ({ x: titleX, y: content.y - pad + titleInset, w: titleWidth, h: line });
   const grown = (b: Box): Box => ({ x: b.x - titleInset, y: b.y - titleInset, w: b.w + 2 * titleInset, h: b.h + 2 * titleInset });
   // the same padding top and bottom, so the gaps around a nested container match

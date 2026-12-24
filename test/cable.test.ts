@@ -14,13 +14,13 @@ const cable = (id: string) => lab().cables.find(c => c.id === id)!;
 test('cables end on the member or on the group wall', () => {
   const { l, cables } = lab();
   const wall = l.groups.get('replicas')!.box;
-  assert.equal(cables.find(c => c.id === 'edge-lb-app1')!.to.x, l.nodes.get('app1')!.art.x);
-  const out = cables.filter(c => c.id.startsWith('edge-replicas-'));
+  assert.equal(cables.find(c => c.id === 'edge-lb.app1')!.to.x, l.nodes.get('app1')!.art.x);
+  const out = cables.filter(c => c.id.startsWith('edge-replicas.'));
   assert.ok(out.every(c => c.from.x === wall.x + wall.w));
   assert.ok(out[0]!.from.y < out[1]!.from.y);
 });
 test('the plug ends on the target', () => {
-  const c = cable('edge-lb-app2');
+  const c = cable('edge-lb.app2');
   assert.deepEqual([c.plug.x + c.plug.w, c.plug.y + c.plug.h / 2, c.plug.w, c.plug.h], [c.to.x, c.to.y, 12, 22]);
 });
 test('a right-to-left cable leaves the left side', () => {
@@ -33,8 +33,9 @@ test('a right-to-left cable leaves the left side', () => {
 });
 test('objects in one column are joined top to bottom', () => {
   const s = spec();
+  s.edges = [{ from: 'redis', to: 'postgres', label: 'x' }];
   const l = layout(s);
-  const [c] = route([{ from: 'redis', to: 'postgres', label: 'x' }], l);
+  const [c] = route(s.edges, l);
   assert.equal(c!.to.y, l.nodes.get('postgres')!.art.y);
   assert.deepEqual([c!.plug.w, c!.plug.h], [22, 12]);
 });

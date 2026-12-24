@@ -14,6 +14,12 @@ export interface TextRun { text: string; face: Face; size: number; x: number; y:
 /** Art plus labels, origin at the box's top left. */
 export interface NodeBox { w: number; h: number; art: Box; labels: TextRun[] }
 
+/** The area a centred label covers. */
+export function textBox(run: TextRun): Box {
+  const w = textWidth(run.text, run.face, run.size);
+  return { x: run.x - w / 2, y: run.y - run.size * 0.8, w, h: run.size };
+}
+
 function drawing(node: NodeSpec): Drawing {
   switch (node.kind) {
     case 'terminal': return terminal(node);
@@ -27,7 +33,7 @@ function drawing(node: NodeSpec): Drawing {
 /** SVG children in the object's own coordinates. */
 export function drawObject(node: NodeSpec): string {
   const { shapes, slots } = drawing(node);
-  return shapes + slots.map(s => slotSvg(node.id, s)).join('');
+  return shapes + slots.map((s, i) => slotSvg(node.id, s, i)).join('');
 }
 
 /** The text drawn inside the object, for font subsetting. */

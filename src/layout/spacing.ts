@@ -1,6 +1,8 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import type { Box } from '../objects/index.ts';
 import type { Layout } from './layout.ts';
+import { attach } from '../route/ports.ts';
+import type { EdgeSpec } from '../spec/types.ts';
 
 export class SpacingError extends Error {
   override name = 'SpacingError';
@@ -23,7 +25,7 @@ function siblings(l: Layout): Map<string, string[]> {
   return families;
 }
 
-export function violations(l: Layout): Violation[] {
+export function violations(l: Layout, edges: EdgeSpec[] = []): Violation[] {
   const found: Violation[] = [];
   const box = (id: string): Box => (l.nodes.get(id) ?? l.groups.get(id))!.box;
   const { sibling, wallToChild } = tokens.space;
@@ -52,6 +54,17 @@ export function violations(l: Layout): Violation[] {
       for (const [axis, actual] of insets)
         if (actual < wallToChild - EPSILON) found.push({ a: parentId, b: id, required: wallToChild, actual, axis });
     }
+  }
+  const { minCableRun } = tokens.space;
+  for (const { from, to } of edges) {
+    const { fromSide, a, b } = attach(l, from, to);
+    const forward = fromSide === 'right' || fromSide === 'bottom';
+    const axis = fromSide === 'left' || fromSide === 'right' ? 'x' : 'y';
+    const [first, second] = forward ? [a, b] : [b, a];
+    const actual = second[axis] - first[axis] - first[axis === 'x' ? 'w' : 'h'];
+    // overlapping ends cannot be moved apart; the router reports those
+    if (actual >= 0 && actual < minCableRun - EPSILON)
+      found.push({ a: forward ? from : to, b: forward ? to : from, required: minCableRun, actual, axis });
   }
   return found;
 }

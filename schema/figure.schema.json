@@ -18,10 +18,7 @@
               "type": "string"
             },
             "themes": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/Theme"
-              }
+              "$ref": "#/definitions/Themes"
             }
           },
           "required": [
@@ -33,10 +30,7 @@
           "additionalProperties": false
         },
         "nodes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/NodeSpec"
-          }
+          "$ref": "#/definitions/Nodes"
         },
         "edges": {
           "type": "array",
@@ -91,9 +85,23 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]+$"
     },
+    "Themes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Theme"
+      },
+      "minItems": 1
+    },
     "Theme": {
       "type": "string",
       "const": "light"
+    },
+    "Nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/NodeSpec"
+      },
+      "minItems": 1
     },
     "NodeSpec": {
       "anyOf": [

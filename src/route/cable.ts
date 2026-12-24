@@ -1,27 +1,17 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
-import type { Box } from '../objects/index.ts';
+import { textBox, type Box } from '../objects/index.ts';
+import { attach, target, type Side } from './ports.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
 interface Point { x: number; y: number }
 export interface Cable { id: string; label: string; d: string; from: Point; to: Point; plug: Box }
 
-type Side = 'left' | 'right' | 'top' | 'bottom';
-
 const SAMPLES = 50;
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-
-/** The box a cable attaches to: the drawn object of a node, or a group's wall. */
-const target = (l: Layout, id: string): Box => l.nodes.get(id)?.art ?? l.groups.get(id)!.box;
-
-function sides(a: Box, b: Box): [Side, Side] {
-  if (a.x + a.w <= b.x) return ['right', 'left'];
-  if (b.x + b.w <= a.x) return ['left', 'right'];
-  return a.y < b.y ? ['bottom', 'top'] : ['top', 'bottom'];
-}
 
 /** `fraction` is how far along the side the port sits. */
 function port(b: Box, side: Side, fraction: number): Point {
@@ -33,7 +23,7 @@ function port(b: Box, side: Side, fraction: number): Point {
 function fractions(edges: EdgeSpec[], l: Layout): Map<string, number> {
   const walls = new Map<string, { key: string; order: number }[]>();
   for (const [i, e] of edges.entries()) {
-    const [fromSide, toSide] = sides(target(l, e.from), target(l, e.to));
+    const { fromSide, toSide } = attach(l, e.from, e.to);
     for (const [end, other, side, key] of [[e.from, e.to, fromSide, `${i}:from`], [e.to, e.from, toSide, `${i}:to`]] as const) {
       if (!l.groups.has(end)) continue;
       const at = centre(target(l, other));
@@ -62,8 +52,7 @@ export function route(edges: EdgeSpec[], l: Layout): Cable[] {
 
   return edges.map((edge, i) => {
     const name = `edge ${edge.from}->${edge.to}`;
-    const [a, b] = [target(l, edge.from), target(l, edge.to)];
-    const [fromSide, toSide] = sides(a, b);
+    const { fromSide, toSide, a, b } = attach(l, edge.from, edge.to);
     const from = port(a, fromSide, spread.get(`${i}:from`) ?? 0.5);
     const to = port(b, toSide, spread.get(`${i}:to`) ?? 0.5);
     const level = fromSide === 'left' || fromSide === 'right';
@@ -76,24 +65,29 @@ export function route(edges: EdgeSpec[], l: Layout): Cable[] {
     const c2 = level ? { x: mid, y: to.y } : { x: to.x, y: mid };
 
     const ends = new Set([...within(l, edge.from), ...within(l, edge.to)]);
+    const curve = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
+      x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
+      y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
+    }));
+    const crosses = (n: Box) => curve.some(p => p.x > n.x - half && p.x < n.x + n.w + half && p.y > n.y - half && p.y < n.y + n.h + half);
+
     for (const node of l.nodes.values()) {
-      if (ends.has(node.id)) continue;
-      const n = node.box;
-      for (let step = 0; step <= SAMPLES; step++) {
-        const t = step / SAMPLES;
-        const x = bezier([from.x, c1.x, c2.x, to.x], t);
-        const y = bezier([from.y, c1.y, c2.y, to.y], t);
-        if (x > n.x - half && x < n.x + n.w + half && y > n.y - half && y < n.y + n.h + half)
-          throw new SpacingError(`${name} would run through "${node.id}"; move one of them in the layout`);
+      if (!ends.has(node.id)) {
+        if (crosses(node.box)) throw new SpacingError(`${name} would run through "${node.id}"; move one of them in the layout`);
+      } else if (node.labels.some(label => crosses(textBox(label)))) {
+        throw new SpacingError(`${name} would cross the label of "${node.id}"; shorten it or move one of them in the layout`);
       }
     }
+    for (const group of l.groups.values())
+      if (crosses(group.titleBox))
+        throw new SpacingError(`${name} would cross the title of "${group.id}"; shorten it or move one of them in the layout`);
 
     const point = (p: Point) => `${fmt(p.x)} ${fmt(p.y)}`;
     const plug: Box = level
       ? { x: forward ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
       : { x: to.x - width / 2, y: forward ? to.y - length : to.y, w: width, h: length };
     return {
-      id: `edge-${edge.from}-${edge.to}`,
+      id: `edge-${edge.from}.${edge.to}`,
       label: edge.label,
       d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`,
       from, to, plug,

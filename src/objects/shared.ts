@@ -29,11 +29,11 @@ export function checkText(subject: string, text: string, face: Face): string {
   return shown;
 }
 
-export function slotSvg(nodeId: string, s: Slot): string {
+export function slotSvg(nodeId: string, s: Slot, index: number): string {
   const size = s.size ?? tokens.type.mono.size;
   const text = checkText(`node "${nodeId}"`, s.text, s.face);
   if (textWidth(text, s.face, size) > s.max) throw new SpecError(`node "${nodeId}": "${text}" is too wide for its slot`);
   const anchor = s.anchor ? ` text-anchor="${s.anchor}"` : '';
   const weight = s.face === 'mono700' ? 700 : 500;
-  return `<text x="${s.x}" y="${s.y}"${anchor} font-family="GFMono" font-size="${size}" font-weight="${weight}" fill="${s.fill}">${esc(text)}</text>`;
+  return `<text id="node-${nodeId}.detail-${index + 1}" x="${s.x}" y="${s.y}"${anchor} font-family="GFMono" font-size="${size}" font-weight="${weight}" fill="${s.fill}">${esc(text)}</text>`;
 }
