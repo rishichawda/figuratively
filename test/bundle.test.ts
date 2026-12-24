@@ -68,6 +68,8 @@ test('the licence of everything copied in travels with the skill', () => {
     'mediabunny', 'p-limit', 'pako', 'playwright-core', 'pngjs', 'subset-font', 'wawoff2', 'woff2sfnt-sfnt2woff', 'yocto-queue', 'HarfBuzz', 'woff2', 'Brotli'])
     assert.ok((sections.get(name)?.length ?? 0) > 400, name);
   assert.match(sections.get('playwright-core')!, /NOTICE[\s\S]*ThirdPartyNotices\.txt/);
+  // the sidecar files that notice points to, for the packages inlined in its code
+  assert.match(sections.get('playwright-core')!, /utilsBundle\.js\.LICENSE\n[\s\S]*\bws@/);
   assert.match(sections.get('mediabunny')!, /Source: https:/);
 });
 test('two builds give the same files', async () => {

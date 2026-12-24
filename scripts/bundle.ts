@@ -1,6 +1,6 @@
 /** Builds the skill folder's code and files, so the skill runs with nothing to install. */
 import { build, type Plugin } from 'esbuild';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import licences from './licences.json' with { type: 'json' };
@@ -38,11 +38,14 @@ function notices(inputs: string[]): string {
   const sections = [...dirs].map(dir => {
     const { name, version, license, repository } = JSON.parse(readFileSync(fromRoot(`${dir}/package.json`), 'utf8'));
     const texts = readdirSync(fromRoot(dir)).filter(f => /^(licen[sc]e|notice|copying|thirdparty)/i.test(f)).sort()
-      .map(f => `${f}\n\n${readFileSync(fromRoot(`${dir}/${f}`), 'utf8').trim()}`);
+      .map(f => `${dir}/${f}`);
+    // a package that inlines others keeps their texts in a file beside the code
+    for (const input of inputs.filter(i => i.startsWith(`${dir}/`)).sort())
+      texts.push(...[`${input}.LICENSE`, input.replace(/\.js$/, '.LICENSE')].filter(f => f !== input && existsSync(fromRoot(f))));
     const missing = (licences.missing as Record<string, string>)[name];
     if (!texts.length && !missing) throw new Error(`no licence text for ${name}`);
     const source = String(repository?.url ?? repository ?? `https://www.npmjs.com/package/${name}`).replace(/^git\+/, '');
-    return `## ${name} ${version} (${license})\n\nSource: ${source.startsWith('http') ? source : `https://www.npmjs.com/package/${name}`}\n\n${texts.join('\n\n') || missing!.trim()}\n`;
+    return `## ${name} ${version} (${license})\n\nSource: ${source.startsWith('http') ? source : `https://www.npmjs.com/package/${name}`}\n\n${texts.map(f => `${f.slice(dir.length + 1)}\n\n${readFileSync(fromRoot(f), 'utf8').trim()}`).join('\n\n') || missing!.trim()}\n`;
   });
   sections.push(...licences.compiled.map(c => `## ${c.name} (compiled into ${c.inside})\n\nSource: ${c.source}\n\n${c.text.trim()}\n`));
   return `# Third-party notices\n\n${sections.sort().join('\n')}`;
