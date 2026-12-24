@@ -1,4 +1,6 @@
 import { violations } from '../layout/spacing.ts';
+import tokens from '../theme/tokens.json' with { type: 'json' };
+import { textBox } from '../objects/index.ts';
 import type { Box } from '../objects/index.ts';
 import { attach, target } from '../route/ports.ts';
 import type { Figure, Finding } from './lint.ts';
@@ -15,16 +17,26 @@ const onEdge = (p: { x: number; y: number }, b: Box): boolean => {
 };
 
 /** Containment, collisions and cable ends. */
-export function geometry({ spec, layout, cables }: Figure): Finding[] {
+export function geometry({ spec, layout, cables, margin }: Figure): Finding[] {
   const found: Finding[] = [];
   const add = (ids: string[], message: string) => found.push({ gate: 'geometry', ids, message });
   const nodes = [...layout.nodes.values()];
   for (const { id, box } of [...nodes, ...layout.groups.values()])
     if (box.x < 0 || box.y < 0 || box.x + box.w > layout.width || box.y + box.h > layout.height)
       add([id], `"${id}" reaches outside the canvas`);
+    else if (Math.min(box.x, box.y, layout.width - box.x - box.w, layout.height - box.y - box.h) < margin - TOLERANCE)
+      add([id], `"${id}" is inside the ${margin} px canvas margin`);
+  for (const { id, box, art, labels } of nodes) {
+    const boxes = labels.map(textBox);
+    const stray = boxes.some((label, i) => overlaps(label, art) || boxes.slice(i + 1).some(other => overlaps(label, other))
+      || label.x < box.x - TOLERANCE || label.x + label.w > box.x + box.w + TOLERANCE);
+    if (stray) add([id], `a label of "${id}" collides or leaves its box`);
+  }
   for (const [i, a] of nodes.entries())
     for (const b of nodes.slice(i + 1))
       if (overlaps(a.box, b.box)) add([a.id, b.id], `"${a.id}" and "${b.id}" overlap`);
+  for (const cable of cables)
+    if (!onEdge(cable.to, cable.plug)) add([cable.id], `the plug of ${cable.id} is off its cable end`);
   spec.edges.forEach((edge, i) => {
     const cable = cables[i]!;
     const lane = cable.fromSide === cable.toSide;
@@ -41,8 +53,16 @@ export function spacing({ spec, layout }: Figure): Finding[] {
   const found = violations(layout, spec.edges).map(v => ({
     gate: 'spacing' as const, ids: [v.a, v.b], message: `"${v.a}" and "${v.b}" are ${Math.round(v.actual)} px apart; ${v.required} px is the minimum`,
   }));
-  // opposite insets match
+  const { titleInset, labelGap } = tokens.space;
   for (const group of layout.groups.values()) {
+    const t = group.titleBox;
+    const clear = { x: t.x - labelGap, y: t.y - labelGap, w: t.w + 2 * labelGap, h: t.h + 2 * labelGap };
+    const inside = t.x - group.box.x >= titleInset - TOLERANCE && group.box.x + group.box.w - t.x - t.w >= titleInset - TOLERANCE
+      && Math.abs(t.y - group.box.y - titleInset) <= TOLERANCE;
+    const crowded = group.members.some(m => overlaps(clear, (layout.nodes.get(m) ?? layout.groups.get(m))!.box));
+    if (!inside || crowded)
+      found.push({ gate: 'spacing', ids: [group.id], message: `the title of "${group.id}" is not clear inside its wall` });
+    // opposite insets match
     const boxes = group.members.map(m => (layout.nodes.get(m) ?? layout.groups.get(m))!.box);
     const above = Math.min(...boxes.map(b => b.y)) - group.box.y;
     const below = group.box.y + group.box.h - Math.max(...boxes.map(b => b.y + b.h));

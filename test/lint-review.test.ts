@@ -36,3 +36,24 @@ test('text that draws nothing is blank', () => {
   s.meta.alt = ' ';
   assert.ok(cues({ spec: parseSpec(s) }).some(f => /alt/.test(f.message)));
 });
+test('margin, container title, labels and plug are gated', () => {
+  let f = lab();
+  f.layout.nodes.get('client')!.box.x = 2;
+  assert.ok(geometry(f).some(x => /margin/.test(x.message)));
+  f = lab();
+  f.layout.groups.get('replicas')!.titleBox.y += 40;
+  assert.ok(spacing(f).some(x => /title of "replicas"/.test(x.message)));
+  f = lab();
+  f.layout.nodes.get('client')!.labels[0]!.y -= 60;
+  assert.ok(geometry(f).some(x => /label of "client"/.test(x.message)));
+  f = lab();
+  f.cables[0]!.plug.x -= 100;
+  assert.ok(geometry(f).some(x => /plug/.test(x.message)));
+});
+test('every outline the figure draws has a contrast pair', () => {
+  const s = spec();
+  s.groups[0].container = 'brackets';
+  const pairs = contrastPairs(figureOf(parseSpec(s)));
+  assert.ok(pairs.some(p => p.id === 'outline-group-replicas'));
+  assert.ok(pairs.some(p => p.id === 'outline-db'));
+});

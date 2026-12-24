@@ -1,6 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { contrast, softEdge } from '../theme/color.ts';
-import { roleOf, slotsOf } from '../objects/index.ts';
+import { roleOf, shapesOf, slotsOf } from '../objects/index.ts';
+import type { Role } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import type { Figure, Finding } from './lint.ts';
 
@@ -16,16 +17,21 @@ function behind(figure: Figure, id: string): string {
   return parent.container === 'brackets' ? behind(figure, parent.id) : fill(palette, parent.role);
 }
 
+const groupEdge = (p: Palette, role?: Role): string => softEdge(role ? p.roles[role][1]! : p.neutralHue, p.zone, p.edgeFloor);
+
 /** Every foreground and ground the figure puts together, with the contrast it needs. */
 export function contrastPairs(figure: Figure): Pair[] {
   const { spec, layout, palette } = figure;
   const { text, mark } = tokens.lint;
   const groups = [...layout.groups.values()];
   const grounds = new Set([palette.page, ...groups.map(g => fill(palette, g.role))]);
-  const marks = [
-    { id: 'cable', fg: palette.cable },
-    ...[...new Set(spec.nodes.filter(n => n.kind !== 'terminal').map(n => roleOf(n)))]
-      .map(role => ({ id: `outline-${role}`, fg: softEdge(palette.roles[role][1]!, palette.zone, palette.edgeFloor) })),
+  const marks = [{ id: 'cable', fg: palette.cable }];
+  const outlines = [
+    ...spec.nodes.flatMap(node => [...shapesOf(node, palette).matchAll(/ stroke="(#[0-9A-Fa-f]{6})"/g)]
+      .map(m => ({ id: `outline-${roleOf(node)}`, fg: m[1]!, bg: behind(figure, node.id), floor: mark }))),
+    // a well or a flat tint without a role draws no edge
+    ...groups.filter(g => g.container === 'platform' || g.container === 'brackets' || (g.container === 'well' && g.role))
+      .map(g => ({ id: `outline-group-${g.id}`, fg: groupEdge(palette, g.role), bg: behind(figure, g.id), floor: mark })),
   ];
   return [
     ...spec.nodes.flatMap(node => {
@@ -37,6 +43,7 @@ export function contrastPairs(figure: Figure): Pair[] {
     }),
     ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.titles[0]!.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),
     ...marks.flatMap(m => [...grounds].map(bg => ({ ...m, bg, floor: mark }))),
+    ...outlines,
   ];
 }
 

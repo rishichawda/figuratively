@@ -5,6 +5,7 @@ import type { Cable } from '../route/cable.ts';
 import type { Spec, Theme } from '../spec/types.ts';
 import { themePalette, type Palette } from '../theme/theme.ts';
 import { contrastGate } from './contrast.ts';
+import tokens from '../theme/tokens.json' with { type: 'json' };
 import { cues } from './cues.ts';
 import { slots } from './slots.ts';
 import { SpecError } from '../spec/load.ts';
@@ -13,12 +14,13 @@ import { typeGate } from './type.ts';
 
 export interface Finding { gate: 'geometry' | 'spacing' | 'type' | 'contrast' | 'cues' | 'narrow'; ids: string[]; message: string }
 /** A spec with everything computed from it that the gates read. */
-export interface Figure { spec: Spec; layout: Layout; cables: Cable[]; stacks: Set<string>; palette: Palette }
+export interface Figure { spec: Spec; layout: Layout; cables: Cable[]; stacks: Set<string>; palette: Palette; margin: number }
 
 export function figureOf(source: Spec, theme: Theme = 'light', variant: Variant = 'wide'): Figure {
   const palette = themePalette(theme);
   const { spec, layout, cables, stacks } = place(source, palette, variant);
-  return { spec, layout, cables, stacks, palette };
+  const margin = variant === 'narrow' ? tokens.space.narrow.margin : tokens.space.margin;
+  return { spec, layout, cables, stacks, palette, margin };
 }
 
 /** Every finding of every gate; a figure that cannot be built at all is one finding. */
