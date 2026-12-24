@@ -37,10 +37,17 @@ test('the gallery holds what the pages show', () => {
   for (const end of ['light.gif', 'dusk.gif', 'light.mp4', 'dusk.mp4']) assert.ok(names.has(`request-path.${end}`), end);
   assert.ok(names.has('request-path.mono.svg'));
 });
-test('the README starts with asking the agent, then installing, before any command or JSON', () => {
+test('the README opens with the logo in both themes and shows the examples at full size', () => {
   const readme = read('README.md');
-  const order = ['> ', '/plugin marketplace add rishichawda/figuratively', '/plugin install figuratively@figuratively', 'npx skills add rishichawda/figuratively', '.json'].map(mark => readme.indexOf(mark));
+  assert.ok(readme.indexOf('brand/lockup-light.png') > -1 && readme.indexOf('brand/lockup-light.png') < readme.indexOf('Describe it.'));
+  assert.match(readme, /prefers-color-scheme: dark\)" srcset="brand\/lockup-dark\.png"/);
+  for (const id of ['study-loop', 'parcel-journey']) assert.match(readme, new RegExp(`src="gallery/${id}\\.light\\.narrow\\.svg"[^>]*width="320"`));
+});
+test('the README shows a figure, then install, then what to ask', () => {
+  const readme = read('README.md');
+  const order = ['Describe it. Your agent draws it.', 'gallery/scale-out-lab.light.svg', '\n## Install', '/plugin marketplace add rishichawda/figuratively',
+    '/plugin install figuratively@figuratively', 'npx skills add rishichawda/figuratively', '\n## Ask your agent', '\n## What you get', '<details>', 'npm install -g figuratively@alpha', '\n## Future scope'
+  ].map(mark => readme.indexOf(mark));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
-  assert.ok(order[0]! < readme.indexOf('\n## '), 'the request comes before any section');
-  assert.match(readme.slice(0, order[4]), /from the first release/i);
+  assert.doesNotMatch(readme, /not public|first release|not yet published/i);
 });

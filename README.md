@@ -1,95 +1,106 @@
-# figuratively
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.png">
+    <img src="brand/lockup-light.png" alt="figuratively" width="254">
+  </picture>
+</p>
 
-**Alpha.** The spec format and the commands may change between versions.
+<h1 align="center">Describe it. Your agent draws it.</h1>
 
-A skill that lets your AI agent draw figures: parts joined by cables, spacing computed, a second layout for phones, and motion or notes when they help. Any topic.
+<p align="center">Turn a sentence about a system, a loop or a process into a diagram that stays readable on phones and desktops. Animated ones also export as GIF or MP4, ready to post.</p>
 
-Ask your agent:
+<p align="center">
+  <img src="https://img.shields.io/badge/status-alpha-8250df" alt="status: alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-339933" alt="node 22.18 or later">
+</p>
 
-> Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.
+<p align="center"><a href="#install">Install</a> · <a href="#ask-your-agent">Ask your agent</a> · <a href="#what-you-get">What you get</a> · <a href="https://rishichawda.github.io/figuratively/">Docs</a></p>
 
-The agent writes a short JSON spec, builds the SVG, looks at the result, fixes what is wrong and writes the alt text.
+---
+
+<p align="center"><img src="gallery/scale-out-lab.light.svg" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></p>
 
 ## Install
 
-The repository is not public yet; these commands work from the first release.
-
-Claude Code:
-
 ```text
+# Claude Code
 /plugin marketplace add rishichawda/figuratively
 /plugin install figuratively@figuratively
-```
 
-Other agents that read `SKILL.md`:
-
-```sh
+# other agents that read SKILL.md
 npx skills add rishichawda/figuratively --skill figuratively
 ```
 
 The skill needs Node 22.18 or later and nothing installed beside it. Checking a figure and making GIF or MP4 also need an installed Google Chrome.
 
-## What it draws
+## Ask your agent
 
-<img src="gallery/study-loop.light.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers.">
+<table>
+<tr>
+<td width="50%" valign="top">“Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.”</td>
+<td width="50%" valign="top">“Show where a parcel waits between payment and delivery, as a story.”</td>
+</tr>
+<tr>
+<td align="center"><img src="gallery/study-loop.light.narrow.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></td>
+<td align="center"><img src="gallery/parcel-journey.light.narrow.svg" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></td>
+</tr>
+</table>
 
-<img src="gallery/parcel-journey.light.svg" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver.">
-
-Every spec also gives a 320 px figure. This one is a load balancer in front of three app replicas ([wide version](gallery/scale-out-lab.light.svg)):
-
-<img src="gallery/scale-out-lab.light.narrow.svg" width="320" alt="A load generator, a load balancer, three app replicas drawn as a stack, a cache and a database, in one column.">
+The agent writes a short JSON spec, builds the figure, looks at the result, fixes what is wrong and writes the alt text.
 
 ## What you get
 
-- One `.svg` per theme (`light`, `dusk`, `mono`) and width, with fonts embedded.
-- An `.html` snippet (`<picture>`) and a `.md` file with alt text and descriptions.
-- Optional motion (request flow, step story, ambient), shown only to readers who have not asked for less of it.
-- GIF or MP4 of a moving figure.
-- A lint gate for overlaps, spacing, text size and contrast. There is no flag to silence it.
+| Output | For |
+|---|---|
+| SVG, `light`, `dusk` or `mono`, fonts embedded | articles and docs |
+| 320 px SVG and an HTML `<picture>` snippet | phones |
+| GIF, MP4 | posts, slides, chat |
+| Alt text and descriptions | screen readers |
 
-## Without an agent
+<details>
+<summary>Command line and code use</summary>
 
-The npm package gives the same generator as a command, `figuratively`, from the first release (`npm install -g figuratively@alpha`). From source, with Node 22.18 or later:
+The npm package gives the same generator as a command:
 
 ```sh
-npm install
-npm run build
+npm install -g figuratively@alpha
 ```
 
 ```sh
-node dist/cli.js lint  examples/scale-out-lab.json                    # static checks
-node dist/cli.js check examples/scale-out-lab.json                    # the same, then in Chrome
-node dist/cli.js build examples/scale-out-lab.json --out ../figures
-node dist/cli.js build examples/study-loop.json --format gif --out ../figures
+figuratively lint  my-spec.json                              # static checks
+figuratively check my-spec.json                              # the same, then in Chrome
+figuratively build my-spec.json --out ../figures
+figuratively build my-spec.json --format gif --out ../figures   # or --format mp4
 ```
 
-`check` and video export need an installed Google Chrome. `--format mp4` also works. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files.
+`check` and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
 
 From code:
 
 ```js
 import { loadSpec, renderSvg } from 'figuratively';
 
-const svg = await renderSvg(loadSpec('figure.json'), 'light');
+const svg = await renderSvg(loadSpec('my-spec.json'), 'light');
 ```
 
 `renderSvg` does not run the lint gate; use the command for that.
 
-## The spec
+[Every field of the spec](skills/figuratively/references/spec.md), and working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells the agent how to write a spec from a claim, look at the result and write its alt text.
 
-[Every field](skills/figuratively/references/spec.md), and three working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells the agent how to write a spec from a claim, look at the result and write its alt text.
+</details>
 
-## Limits
+## Future scope
 
-- Figures of parts and connections: flows, architectures, loops, lifecycles. No sequence, class, entity or Gantt diagrams.
-- You place things on a grid; there is no automatic placement.
-- Terminal lines, switch ports, app and checklist rows: 1 to 3 each. Text inside an object is short.
-- One edge per direction between two things. Edge labels are read by screen readers; one is drawn only with `show: true`.
-- A figure has notes or steps, not both.
-- Rendering is checked in Chrome. Firefox and Safari are not yet verified.
+- **More diagram types.** Today it draws parts and connections: flows, architectures, loops, lifecycles. Sequence, class, entity and Gantt diagrams are not covered.
+- **Automatic placement.** Today things are placed on a grid in the spec.
+- **More room inside objects.** Terminal lines, switch ports, app and checklist rows are 1 to 3 each, with short text.
+- **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show: true`.
+- **Notes and steps together.** Today a figure has one or the other.
+- **More browsers.** Rendering is checked in Chrome. Firefox and Safari are not verified.
 
 ## Credits and licence
 
 Icons are [Lucide](https://lucide.dev); type is Inter and JetBrains Mono. Full list in [NOTICE](NOTICE).
 
-[Apache-2.0](LICENSE). See [CONTRIBUTING](CONTRIBUTING.md); commits are signed off under the DCO.
+[Apache-2.0](LICENSE). The logo is not covered: see [brand/LICENSE](brand/LICENSE). See [CONTRIBUTING](CONTRIBUTING.md); commits are signed off under the DCO.

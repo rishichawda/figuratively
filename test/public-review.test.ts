@@ -21,9 +21,11 @@ test('the Lucide licence is given in full, with the Feather part', () => {
   assert.doesNotMatch(notice, /not copied into this repository:\n- Lucide/);
 });
 
-test('the README never shows a figure smaller than it was drawn', () => {
-  const images = [...read('README.md').matchAll(/<img src="(gallery\/[^"]+)"([^>]*)>/g)];
-  assert.ok(images.length >= 3);
+test('the README never shows a figure smaller than it was drawn, the hero apart', () => {
+  // the hero is the author's pick and wider than a README column; a click opens it at full size
+  const hero = 'gallery/scale-out-lab.light.svg';
+  const images = [...read('README.md').matchAll(/<img src="(gallery\/[^"]+)"([^>]*)>/g)].filter(m => m[1] !== hero);
+  assert.ok(images.length >= 2);
   for (const [, file, attributes] of images) {
     const natural = Number(/width="([\d.]+)"/.exec(read(file!))![1]);
     const shown = Number(/ width="(\d+)"/.exec(attributes!)?.[1] ?? natural);
