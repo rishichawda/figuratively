@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { renderSvg } from '../src/render/svg.ts';
+import { parseSpec } from '../src/spec/load.ts';
+
+const at = (path: string) => new URL(`../${path}`, import.meta.url);
+const read = (path: string) => readFileSync(at(path), 'utf8');
+
+test('every relative link and image in the public pages exists', () => {
+  for (const page of ['README.md', 'CONTRIBUTING.md', 'NOTICE']) {
+    const text = read(page);
+    const links = [...text.matchAll(/\]\(([^)#]+)[^)]*\)|src="([^"]+)"/g)].map(m => m[1] ?? m[2]!).filter(l => !/^https?:/.test(l));
+    for (const link of links) assert.ok(existsSync(at(link)), `${page}: ${link}`);
+  }
+  assert.match(read('README.md'), /src="gallery\/|\]\(gallery\//);
+});
+test('credits and licences are listed', () => {
+  const text = read('README.md') + read('NOTICE');
+  for (const name of ['Lucide', 'Inter', 'JetBrains Mono', 'mediabunny', 'Open Font License', 'ISC'])
+    assert.ok(text.includes(name), name);
+});
+test('the gallery shows what the generator draws now', async () => {
+  const names = readdirSync(at('gallery')).filter(n => n.endsWith('.svg'));
+  assert.ok(names.length >= 6);
+  for (const name of names) {
+    const [id, theme, narrow] = name.split('.');
+    const spec = parseSpec(JSON.parse(read(`examples/${id}.json`)));
+    assert.equal(read(`gallery/${name}`), await renderSvg(spec, theme as 'light', narrow === 'narrow' ? 'narrow' : 'wide'), `${name}: run node scripts/gallery.ts`);
+  }
+});

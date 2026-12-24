@@ -1,0 +1,22 @@
+# Contributing
+
+## Before a change
+
+- Node 22.18 or later. An installed Google Chrome: the browser and video tests are skipped without it, and `ffmpeg` tests without `ffmpeg`.
+- `npm install`, then `npm run check` (types, tests, build). It must pass.
+
+## In a change
+
+- A fix or a feature comes with a test that fails without it.
+- Colours, sizes and spacing live in `src/theme/tokens.json`, not in the code.
+- No switch that silences a finding of the lint gate.
+- If figures look different, run `node scripts/gallery.ts` and look at the pictures.
+- After a change to `src/spec/types.ts`, run `npm run schema`.
+
+## Sign off
+
+Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/). Sign each commit:
+
+```sh
+git commit -s
+```

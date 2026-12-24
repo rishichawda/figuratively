@@ -1,5 +1,5 @@
 {
-  "meta": { "id": "study-loop", "title": "A loop for learning by building", "alt": "Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers, then ask again.", "themes": ["light"] },
+  "meta": { "id": "study-loop", "title": "A loop for learning by building", "alt": "Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers, then ask again.", "themes": ["light"], "motion": "flow" },
   "nodes": [
     { "id": "ask", "kind": "question", "title": "Ask", "lines": ["What to learn?"], "detail": { "text": "how fast?" } },
     { "id": "scope", "kind": "checklist", "title": "Scope", "lines": ["Smallest test"], "detail": { "rows": ["one box", "one path", "one load"] } },
