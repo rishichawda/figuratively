@@ -2,3 +2,7 @@ node_modules/
 dist/
 out/
 .env
+site/dist/
+site/.astro/
+# the site's pages live in a folder that personal excludes often name
+!site/src/content/docs/

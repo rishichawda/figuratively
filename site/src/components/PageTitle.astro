@@ -1,0 +1,10 @@
+---
+const { entry, sidebar } = Astro.locals.starlightRoute;
+const group = sidebar.find(item => item.type === 'group' && item.entries.some(link => link.type === 'link' && link.isCurrent));
+---
+{group && <p class="fig-eyebrow">{group.label}</p>}
+<h1 id="_top">{entry.data.title}</h1>
+<style>
+  .fig-eyebrow { margin: 0 0 0.75rem; font: 600 0.75rem var(--sl-font-mono); color: var(--fig-accent); }
+  h1 { margin: 0; font: 700 2.625rem/1.1 var(--fig-display); letter-spacing: -0.025em; color: var(--sl-color-white); }
+</style>

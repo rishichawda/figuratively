@@ -1,0 +1,34 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import nav from '../data/nav.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '');
+const docs = path !== base;
+---
+<div class="fig-header">
+  <SiteTitle />
+  <div class="search">{docs && <Search />}</div>
+  <div class="right">
+    <nav aria-label="Site">
+      {nav.map(({ label, href, section }) => (
+        <a href={href.startsWith('/') ? base + href : href} aria-current={section === 'docs' && docs ? 'true' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <ThemeSelect />
+  </div>
+</div>
+<style>
+  .fig-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 100%; }
+  .search { flex: 0 1 24rem; display: flex; justify-content: center; }
+  .search :global(site-search) { width: 100%; }
+  .search :global(button[data-open-modal]) { max-width: none; width: 100%; border-radius: 10px; background: var(--fig-zone); }
+  .right { display: flex; align-items: center; gap: 1.25rem; }
+  nav { display: flex; gap: 1.375rem; font-size: 0.875rem; font-weight: 500; }
+  nav a { color: var(--fig-sub); text-decoration: none; }
+  nav a[aria-current], nav a:hover { color: var(--fig-accent); }
+  /* on small screens the menu carries the theme switch, and the name needs the room */
+  @media (max-width: 50rem) { .right { display: none; } .search { flex: none; } }
+</style>

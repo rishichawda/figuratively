@@ -1,0 +1,44 @@
+---
+title: Quickstart
+---
+import loopLight from '../../../../gallery/study-loop.light.svg?url';
+import loopDusk from '../../../../gallery/study-loop.dusk.svg?url';
+
+Install the skill, ask for a figure, paste the result into your page.
+
+## 1. Install
+
+```sh title="terminal"
+# Claude Code
+/plugin marketplace add rishichawda/figuratively
+/plugin install figuratively@figuratively
+
+# other agents that read SKILL.md
+npx skills add rishichawda/figuratively --skill figuratively
+```
+
+:::note[Requirements.]
+Node 22.18 or later. GIF, MP4 and the check also need Google Chrome.
+:::
+
+## 2. Ask your agent
+
+```text title="agent" wrap
+Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.
+```
+
+## 3. Use the files
+
+The build writes these next to each other.
+
+| File | What it is |
+|---|---|
+| `study-loop.light.svg` | The wide figure |
+| `study-loop.light.narrow.svg` | The 320 px figure |
+| `study-loop.light.html` | A `<picture>` snippet that picks one |
+| `study-loop.md` | Alt text and descriptions |
+
+<div class="fig-stage">
+  <img class="on-light" src={loopLight} alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." />
+  <img class="on-dark" src={loopDusk} alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." />
+</div>

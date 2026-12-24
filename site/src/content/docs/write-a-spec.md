@@ -1,0 +1,46 @@
+---
+title: Write a spec
+---
+
+Your agent writes the spec. Read this page if you want to edit one, or write one yourself.
+
+## Start with the claim
+
+Write one sentence the reader should believe after looking. Leave out any part that does not support it.
+
+## Name the parts
+
+Each thing gets the drawn object closest to what it is, and `icon` with a Lucide icon name when none fits. A title is a name; put one detail under it in `lines`.
+
+```json title="request-path.json"
+{ "id": "cache", "kind": "chip", "title": "Redis", "lines": ["cache first"],
+  "detail": { "label": "hits", "value": "4821" } }
+```
+
+## Connect them
+
+An edge joins two things. Its `label` is read by screen readers.
+
+```json title="request-path.json"
+{ "from": "app", "to": "cache", "label": "read" }
+```
+
+## Place them twice
+
+`layout.wide` puts each node on a grid. `layout.narrow` is a second layout for the 320 px figure, usually one column.
+
+```json title="request-path.json"
+"layout": {
+  "wide":   { "client": { "col": 0, "row": 0 }, "lb": { "col": 1, "row": 0 } },
+  "narrow": { "at": { "client": { "col": 0, "row": 0 }, "lb": { "col": 0, "row": 1 } } }
+}
+```
+
+## Check and build
+
+```sh title="terminal"
+figuratively check figure.json
+figuratively build figure.json --out ../figures
+```
+
+`check` prints nothing when the figure passes. See [check findings](/figuratively/check-findings/) for what each message asks for, and [spec fields](/figuratively/reference/spec/) for every field.

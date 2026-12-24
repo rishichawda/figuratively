@@ -1,0 +1,6 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+<StarlightPage frontmatter={{ title: 'figuratively', template: 'splash' }}>
+  <p id="examples"><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/quickstart/`}>Quickstart</a></p>
+</StarlightPage>

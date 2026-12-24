@@ -1,0 +1,8 @@
+---
+// The skill's own reference is the page, so there is one source.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Content, getHeadings } from '../../../../skills/figuratively/references/spec.md';
+---
+<StarlightPage frontmatter={{ title: 'Spec fields' }} headings={getHeadings().filter(h => h.depth === 2)}>
+  <Content />
+</StarlightPage>

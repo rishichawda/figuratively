@@ -1,0 +1,43 @@
+---
+title: Check findings
+---
+
+Each finding starts with the gate that raised it and names what to change. A finding from the 320 px layout starts its message with `narrow figure,`.
+
+## cues
+
+| Message | Change |
+|---|---|
+| `meta.alt is empty` | Write the alt text; the same for other `meta` fields |
+| `node "a" has no title` | Give the node a title; groups need one too |
+| `edge a->b has no label` | Say what the connection does |
+| `a step on "a" has no caption` | Write the caption |
+| `the note on "a" is empty` | Write the note or remove it |
+
+## geometry and spacing
+
+| Message | Change |
+|---|---|
+| `"a" and "b" overlap` | Move one in `layout` |
+| `"a" and "b" are 12 px apart; 24 px is the minimum` | Move them further apart |
+| `"a" reaches outside the canvas` | Move it inward |
+| `a label of "a" collides or leaves its box` | Shorten the label or make room |
+
+## type
+
+| Message | Change |
+|---|---|
+| `"text" is too wide for its slot` | Shorten the detail text |
+| `shows at 11.0 px at 320 px wide; 13 px is the minimum` | Use fewer columns |
+
+## contrast
+
+| Message | Change |
+|---|---|
+| `dusk theme, … is 2.90:1; 3:1 is the minimum` | Give the group another `role`, or none |
+
+## narrow
+
+| Message | Change |
+|---|---|
+| `there is no narrow layout (layout.narrow)` | Add `layout.narrow` |
