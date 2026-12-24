@@ -1,10 +1,10 @@
 {
   "hero": {
     "parts": [
-      {"name": "agent", "x": 4, "y": 80, "width": 160},
+      {"name": "agent", "x": 12, "y": 80, "width": 148},
       {"name": "lock", "x": 40, "y": 340, "width": 112},
-      {"name": "browser", "x": 1276, "y": 50, "width": 158},
-      {"name": "cloud", "x": 1276, "y": 430, "width": 156}
+      {"name": "browser", "x": 1280, "y": 50, "width": 148},
+      {"name": "cloud", "x": 1280, "y": 430, "width": 148}
     ],
     "cables": [[0, 1], [2, 3]],
     "faint": [
@@ -15,10 +15,10 @@
   },
   "how": {
     "parts": [
-      {"name": "mail", "x": 10, "y": 60, "width": 146},
+      {"name": "mail", "x": 12, "y": 60, "width": 146},
       {"name": "clock", "x": 24, "y": 340, "width": 124},
-      {"name": "function", "x": 1284, "y": 70, "width": 146},
-      {"name": "queue", "x": 1278, "y": 360, "width": 156}
+      {"name": "function", "x": 1282, "y": 70, "width": 146},
+      {"name": "queue", "x": 1280, "y": 360, "width": 148}
     ],
     "cables": [[0, 1], [2, 3]],
     "faint": [
@@ -28,9 +28,9 @@
   },
   "outputs": {
     "parts": [
-      {"name": "bucket", "x": 8, "y": 170, "width": 148},
+      {"name": "bucket", "x": 12, "y": 170, "width": 148},
       {"name": "phone", "x": 14, "y": 520, "width": 140},
-      {"name": "globe", "x": 1282, "y": 150, "width": 150},
+      {"name": "globe", "x": 1280, "y": 150, "width": 148},
       {"name": "database", "x": 1292, "y": 540, "width": 130}
     ],
     "cables": [[0, 1], [2, 3]],
@@ -46,7 +46,7 @@
       {"name": "mail", "x": 270, "y": 420, "width": 130},
       {"name": "globe", "x": 90, "y": 560, "width": 130},
       {"name": "phone", "x": 1060, "y": 250, "width": 150},
-      {"name": "switch", "x": 1230, "y": 430, "width": 170},
+      {"name": "switch", "x": 1280, "y": 430, "width": 148},
       {"name": "cloud", "x": 1070, "y": 570, "width": 150}
     ],
     "cables": [[0, 1], [1, 2], [3, 4], [4, 5]],
@@ -60,7 +60,7 @@
       {"name": "chip", "x": 16, "y": 200, "width": 128},
       {"name": "lock", "x": 30, "y": 450, "width": 110},
       {"name": "parcel", "x": 1288, "y": 160, "width": 140},
-      {"name": "agent", "x": 1284, "y": 430, "width": 148}
+      {"name": "agent", "x": 1280, "y": 430, "width": 148}
     ],
     "cables": [[0, 1], [2, 3]],
     "faint": [
@@ -70,7 +70,7 @@
   },
   "closing": {
     "parts": [
-      {"name": "cloud", "x": 6, "y": 60, "width": 144},
+      {"name": "cloud", "x": 12, "y": 60, "width": 144},
       {"name": "function", "x": 1292, "y": 60, "width": 136}
     ],
     "cables": [],

@@ -3,14 +3,19 @@
 import { asset, themes } from '../../lib/gallery';
 import Figure from './Figure.astro';
 
-interface Props { kind: string; figure: string; alt: string; max: number; video?: number }
-const { kind, figure, alt, max, video = max } = Astro.props;
+interface Props { kind: string; figure: string; alt: string; max: number }
+const { kind, figure, alt, max } = Astro.props;
 ---
 {kind === 'svg' && <Figure name={figure} alt={alt} max={max} />}
-{kind === 'phone' && <div class="phone"><div><Figure name={figure} alt={alt} variant="narrow" max={232} /></div></div>}
+{kind === 'phone' && <div class="phone"><div tabindex="0" role="group" aria-label={`${alt} Scroll to see all of it.`}><Figure name={figure} alt={alt} variant="narrow" max={232} /></div></div>}
 {kind === 'gif' && <Figure name={figure} alt={alt} ext="gif" max={max} />}
 {kind === 'mp4' && themes.map(theme => (
-  <video class={`fig ${theme.className}`} style={`max-width:${video}px`} controls muted loop playsinline preload="none"
+  <video class={`fig ${theme.className}`} style={`max-width:${max}px`} controls muted loop playsinline preload="none"
     aria-label={alt} poster={asset(`${figure}.${theme.name}.svg`)} src={asset(`${figure}.${theme.name}.mp4`)}></video>
 ))}
-{kind === 'mono' && <img data-gallery class="fig" style={`max-width:${max}px`} src={asset(`${figure}.mono.svg`)} alt={alt} />}
+{kind === 'mono' && (
+  <picture class="fig" style={`max-width:${max}px`}>
+    <source media="(max-width: 719px)" srcset={asset(`${figure}.mono.narrow.svg`)} />
+    <img data-gallery loading="lazy" src={asset(`${figure}.mono.svg`)} alt={alt} />
+  </picture>
+)}

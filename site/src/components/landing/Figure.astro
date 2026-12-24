@@ -2,13 +2,18 @@
 // One image per theme; the stylesheet shows the one the reader's toggle picked.
 import { asset, themes } from '../../lib/gallery';
 
-interface Props { name: string; alt: string; variant?: 'wide' | 'narrow'; max: number; ext?: 'svg' | 'gif' }
-const { name, alt, variant = 'wide', max, ext = 'svg' } = Astro.props;
+/** `fit` swaps in the narrow drawing on a phone; off where the wide one is the point. */
+interface Props { name: string; alt: string; variant?: 'wide' | 'narrow'; max: number; ext?: 'svg' | 'gif'; fit?: boolean }
+const { name, alt, variant = 'wide', max, ext = 'svg', fit = true } = Astro.props;
 const narrow = variant === 'narrow' ? '.narrow' : '';
+const PHONE = '(max-width: 719px)';
+const phone = fit && variant === 'wide';
 ---
 {themes.map(theme => (
   <picture class={`fig ${theme.className}`} style={`max-width:${max}px`}>
+    {phone && ext === 'gif' && <source media={`${PHONE} and (prefers-reduced-motion: reduce)`} srcset={asset(`${name}.${theme.name}.narrow.svg`)} />}
     {ext === 'gif' && <source media="(prefers-reduced-motion: reduce)" srcset={asset(`${name}.${theme.name}${narrow}.svg`)} />}
-    <img data-gallery src={asset(`${name}.${theme.name}${narrow}.${ext}`)} alt={alt} />
+    {phone && <source media={PHONE} srcset={asset(`${name}.${theme.name}.narrow.${ext}`)} />}
+    <img data-gallery loading="lazy" src={asset(`${name}.${theme.name}${narrow}.${ext}`)} alt={alt} />
   </picture>
 ))}

@@ -8,15 +8,10 @@ import { objectShadow } from '../src/render/filters.ts';
 import { fontFaces } from '../src/render/fonts.ts';
 import type { NodeSpec } from '../src/spec/types.ts';
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
+import gallery from './gallery.json' with { type: 'json' };
 import type { Palette } from '../src/theme/theme.ts';
 
-const DETAILS = {
-  terminal: { lines: ['$ curl api', '200 OK', '12 ms'] }, switch: { ports: ['a1', 'a2', 'a3'] }, app: { rows: ['GET', 'POST', 'GET'] },
-  chip: { label: 'hits', value: '4821' }, database: { table: 'users' }, checklist: { rows: ['picked', 'boxed', 'labelled'] },
-  chart: { label: 'p95' }, timer: { value: '42 ms' }, person: { badge: 'user' }, document: { type: 'PDF' }, browser: undefined, phone: undefined,
-  queue: { label: 'jobs 4' }, bucket: { name: 'assets' }, cloud: { region: 'eu-west' }, function: { lines: ['resize()', '128 MB', '41 ms'] },
-  agent: undefined, mail: { count: '1' }, lock: { label: 'tls' }, parcel: { label: '#482' },
-} as const;
+const DETAILS: Record<string, object | null> = gallery.parts;
 
 interface Art { w: number; h: number; shapes: string; slots: Slot[] }
 
@@ -57,7 +52,7 @@ export async function partSvg(name: string, p: Palette): Promise<string> {
     runs = art.slots;
     body = art.shapes + art.slots.map((s, i) => slotSvg(name, s, i)).join('');
   } else {
-    const detail = DETAILS[name as keyof typeof DETAILS];
+    const detail = DETAILS[name];
     const node = { id: name, kind: name, title: name, lines: [], ...(detail && { detail }) } as unknown as NodeSpec;
     art = { ...tokens.objects[node.kind], shapes: '', slots: [] };
     runs = detailRuns(node);

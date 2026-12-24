@@ -5,7 +5,9 @@ const { name, code } = Astro.props;
 /** Colours one line: prompts and comments, findings, JSON keys and strings. */
 const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const colour = (line: string) => {
-  if (line.startsWith('#')) return `<span class="c-dim">${esc(line.replace(/^# /, line.includes('Writing') ? '' : '# '))}</span>`;
+  if (line.startsWith('#')) return `<span class="c-dim">${esc(line)}</span>`;
+  // a dim line of output, shown without its marker
+  if (line.startsWith('~ ')) return `<span class="c-dim">${esc(line.slice(2))}</span>`;
   if (line.startsWith('>')) return `<span class="c-key">&gt;</span>${esc(line.slice(1))}`;
   if (line.startsWith('$')) return `<span class="c-dim">$</span>${esc(line.slice(1))}`;
   const finding = /^(\w+:) (.*)$/.exec(line);

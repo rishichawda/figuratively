@@ -16,7 +16,7 @@ const { tabs } = data.outputs;
         <div class={`pane pane-${tab.key}`}>
           <div class="card">
             <div class="stage dots-bg">
-              <Output kind={tab.key} figure={tab.figure} alt={tab.alt} max={{ svg: 760, gif: 400, mono: 760 }[tab.key] ?? 232} video={380} />
+              <Output kind={tab.key} figure={tab.figure} alt={tab.alt} max={tab.max} />
             </div>
             <p class="note">{tab.note}</p>
           </div>

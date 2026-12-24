@@ -15,6 +15,16 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await page.goto(site.url, { waitUntil: 'networkidle' });
     return page;
   };
+  /** Lazy images load once they are scrolled to, as a reader would. */
+  const loaded = (page: Page) => page.evaluate(async () => {
+    const doc = (globalThis as any).document;
+    for (const image of doc.querySelectorAll('.landing img[data-gallery]')) {
+      if (!image.checkVisibility()) continue;
+      image.scrollIntoView({ block: 'center' });
+      await image.decode();
+    }
+    (globalThis as any).scrollTo(0, 0);
+  });
   /** Gallery images the reader can see, by the address the browser chose. */
   const shown = (page: Page) => page.$$eval('img[data-gallery]', images => images
     .filter((image: any) => image.checkVisibility())
@@ -51,6 +61,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     assert.equal(await page.locator('video[autoplay]').count(), 0);
     assert.ok(await page.$$eval('video', videos => videos.every((video: any) => video.paused)));
     await page.locator('label[for="out-gif"]').click();
+    await loaded(page);
     const gif = await page.locator('.pane-gif img[data-gallery]:visible').evaluate((image: any) => image.currentSrc);
     assert.match(gif, /\.svg$/);
     await page.close();
@@ -61,7 +72,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await page.locator('starlight-theme-select select').first().selectOption('dark');
     for (const tab of ['svg', 'phone', 'gif']) {
       await page.locator(`label[for="out-${tab}"]`).click();
-      await page.waitForLoadState('networkidle');
+      await loaded(page);
       const sources = await shown(page);
       assert.ok(sources.length > 3, tab);
       for (const source of sources) assert.match(source, /\.dusk\./, source);
@@ -90,7 +101,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     for (const [key, file] of [['svg', 'request-path.light.svg'], ['phone', 'request-path.light.narrow.svg'], ['mp4', 'request-path.light.mp4'], ['gif', 'request-path.light.gif']]) {
       const height = (await demo.boundingBox())!.height;
       await demo.locator(`label[for="hero-${key}"]`).click();
-      await page.waitForLoadState('networkidle');
+      await loaded(page);
       assert.deepEqual(await seen(), [file]);
       assert.equal((await demo.boundingBox())!.height, height, `the card jumps at ${key}`);
     }
@@ -98,6 +109,16 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
   });
 
   const sideParts = (page: Page) => page.$$eval('.backdrop .part', parts => parts.filter((part: any) => part.checkVisibility()).length);
+
+  test('never cuts a side part off at the edge', async () => {
+    for (const width of [1425, 1440, 1600]) {
+      const page = await open({ viewport: { width, height: 900 } });
+      const cut = await page.$$eval('.backdrop .part', (all: any[]) => all.filter(p => p.checkVisibility())
+        .map(p => p.getBoundingClientRect()).filter(r => r.left < 0 || r.right > (globalThis as any).innerWidth).length);
+      assert.equal(cut, 0, `${width} px`);
+      await page.close();
+    }
+  });
 
   test('wires parts into the side margins of a wide screen, clear of the content', async () => {
     const page = await open({ viewport: { width: 1440, height: 900 } });
@@ -133,6 +154,44 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     };
     assert.equal(await running('reduce'), 0);
     assert.ok(await running('no-preference') > 20);
+  });
+
+  test('lets a reader scroll a figure that is taller than its phone frame', async () => {
+    const page = await open();
+    await loaded(page);
+    const frames = await page.$$eval('.phone > div', (all: any[]) => all.filter(f => f.checkVisibility() && f.scrollHeight > f.clientHeight + 1 && !f.closest('.bad'))
+      .map(f => [(globalThis as any).getComputedStyle(f).overflowY, f.tabIndex]));
+    assert.ok(frames.length >= 1);
+    for (const frame of frames) assert.deepEqual(frame, ['auto', 0]);
+    await page.close();
+  });
+
+  test('gives a phone the narrow drawing of every figure it shows', async () => {
+    const page = await open({ viewport: { width: 390, height: 800 } });
+    for (const key of ['svg', 'gif', 'mono']) {
+      await page.locator(`label[for="out-${key}"]`).click();
+      await loaded(page);
+      const sources = await page.$$eval(`.pane-${key} img, .cards img, .hero-gif img`, (all: any[]) => all
+        .filter(i => i.checkVisibility()).map(i => (i.scrollIntoView(), i.currentSrc || i.src)));
+      for (const source of sources) assert.match(source, /\.narrow/, `${key}: ${source}`);
+    }
+    await page.close();
+  });
+
+  test('fetches a hidden animation only when a reader opens it', async () => {
+    const context = await chrome!.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const asked: string[] = [];
+    page.on('request', request => asked.push(request.url().split('/').pop()!));
+    await page.goto(site.url, { waitUntil: 'networkidle' });
+    assert.deepEqual(asked.filter(name => /\.gif$/.test(name) && !/^request-path\.light\./.test(name)), []);
+    await context.close();
+  });
+
+  test('offers the theme switch on a phone', async () => {
+    const page = await open({ viewport: { width: 320, height: 800 } });
+    assert.ok(await page.locator('starlight-theme-select select:visible').count() === 1);
+    await page.close();
   });
 
   test('names every figure and gives every video controls', async () => {

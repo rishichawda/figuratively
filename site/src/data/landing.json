@@ -1,4 +1,5 @@
 {
+  "cableHues": ["#B7A3FB", "#F6C453", "#5FD3A2", "#FF8FA3", "#7DB7FB"],
   "badge": "alpha · open source · Apache-2.0",
   "headline": {
     "first": "Describe it.",
@@ -53,7 +54,7 @@
         "name": "You describe it",
         "note": "Plain words, in the agent you already use.",
         "window": "agent",
-        "code": "> Show where a parcel waits between payment and delivery, as a story.\n\n# Writing parcel.json …"
+        "code": "> Show where a parcel waits between payment and delivery, as a story.\n\n~ Writing parcel.json …"
       },
       {
         "name": "The agent writes a spec",
@@ -75,6 +76,7 @@
     "tabs": [
       {
         "key": "svg",
+        "max": 760,
         "name": "SVG",
         "note": "Self-contained, fonts embedded. Drops into an article or a README.",
         "figure": "scale-out-lab",
@@ -82,6 +84,7 @@
       },
       {
         "key": "phone",
+        "max": 232,
         "name": "Phone",
         "note": "A second layout at 320 px, in the same snippet as the wide one.",
         "figure": "scale-out-lab",
@@ -89,6 +92,7 @@
       },
       {
         "key": "gif",
+        "max": 400,
         "name": "GIF",
         "note": "Flow, step story or ambient motion. Loops in posts and chat.",
         "figure": "study-loop",
@@ -96,6 +100,7 @@
       },
       {
         "key": "mp4",
+        "max": 380,
         "name": "MP4",
         "note": "The same motion as video, for slides and talks.",
         "figure": "parcel-journey",
@@ -103,6 +108,7 @@
       },
       {
         "key": "mono",
+        "max": 760,
         "name": "Mono",
         "note": "Three themes: light, dusk and mono.",
         "figure": "scale-out-lab",

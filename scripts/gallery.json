@@ -1,0 +1,26 @@
+{
+  "filmed": { "request-path": ["gif", "mp4"], "study-loop": ["gif"], "parcel-journey": ["mp4"] },
+  "oneColour": "scale-out-lab",
+  "parts": {
+    "terminal": {"lines": ["$ curl api", "200 OK", "12 ms"]},
+    "switch": {"ports": ["a1", "a2", "a3"]},
+    "app": {"rows": ["GET", "POST", "GET"]},
+    "chip": {"label": "hits", "value": "4821"},
+    "database": {"table": "users"},
+    "checklist": {"rows": ["picked", "boxed", "labelled"]},
+    "chart": {"label": "p95"},
+    "timer": {"value": "42 ms"},
+    "person": {"badge": "user"},
+    "document": {"type": "PDF"},
+    "browser": null,
+    "phone": null,
+    "queue": {"label": "jobs 4"},
+    "bucket": {"name": "assets"},
+    "cloud": {"region": "eu-west"},
+    "function": {"lines": ["resize()", "128 MB", "41 ms"]},
+    "agent": null,
+    "mail": {"count": "1"},
+    "lock": {"label": "tls"},
+    "parcel": {"label": "#482"}
+  }
+}

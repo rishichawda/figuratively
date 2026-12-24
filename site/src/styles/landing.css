@@ -100,7 +100,7 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 .landing .pane .stage > picture.fig img, .landing .pane .stage > img.fig, .landing .pane .stage > video.fig { height: 100%; object-fit: contain; }
 
 .landing .phone { width: 264px; height: 470px; padding: 14px; border: 2px solid var(--fig-line); border-radius: 38px; background: var(--fig-page); box-shadow: 0 24px 48px -28px rgba(20,28,45,.45); overflow: hidden; }
-.landing .phone > div { height: 100%; overflow: hidden; border-radius: 26px; }
+.landing .phone > div { height: 100%; overflow-y: auto; border-radius: 26px; }
 .landing .compare { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; align-items: flex-start; }
 .landing figure { width: 264px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .landing .good { --verdict: #116B4A; }
@@ -132,6 +132,10 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 .landing .foot .inner { flex-direction: row; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 13px; }
 .landing .brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--fig-display); color: #EEF2FB; }
 
+/* the header has no room for the theme switch on a small screen */
+.landing .foot-theme { display: none; }
+@media (max-width: 50rem) { .landing .foot-theme { display: block; color: #B4BED4; } }
+
 /* behind the content of its band; the side parts need the margins only a wide screen has */
 .landing .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .landing .backdrop img { position: absolute; display: block; height: auto; max-width: none; }
@@ -140,7 +144,7 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 .landing .wired svg { position: absolute; top: 0; left: 0; fill: none; stroke-width: 6; stroke-linecap: round; }
 .landing .cable { stroke: #7E8AA0; }
 .landing .packet { stroke-dasharray: 26 400; }
-@media (max-width: 1399px) { .landing .wired { display: none; } }
+@media (max-width: 1439px) { .landing .wired { display: none; } }
 @media (max-width: 719px) { .landing .drift { display: none !important; } }
 @media (prefers-reduced-motion: no-preference) {
   .landing .packet { animation: run 2.8s linear infinite; }
@@ -150,3 +154,10 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 @keyframes run { from { stroke-dashoffset: 426; } to { stroke-dashoffset: 0; } }
 @keyframes bob { from { transform: translateY(-9px) rotate(-3deg); } to { transform: translateY(9px) rotate(3deg); } }
 @keyframes drift { from { transform: translate(-22px, -26px) rotate(-9deg); } to { transform: translate(22px, 26px) rotate(9deg); } }
+
+/* on a phone the narrow drawing is shown at its full height, not squeezed into a fixed stage */
+@media (max-width: 719px) {
+  .landing .pane .stage, .landing .cards .stage { height: auto; padding: 16px; }
+  .landing .hero-phone .stage, .landing .pane-phone .stage { height: 460px; }
+  .landing .pane .stage > picture.fig, .landing .pane .stage > picture.fig img, .landing .cards .stage picture.fig, .landing .cards .stage picture.fig img { height: auto; }
+}

@@ -1,6 +1,7 @@
 ---
 // The parts behind one band of the landing page: faint ones that drift, and wired ones in the side margins.
 import data from '../../data/backdrop.json';
+import landing from '../../data/landing.json';
 import { asset, themes } from '../../lib/gallery';
 
 interface Props { band: keyof typeof data }
@@ -8,7 +9,7 @@ const { band } = Astro.props;
 const { parts, cables, faint } = data[band] as { parts: Part[]; cables: number[][]; faint: Part[] };
 interface Part { name: string; x: number; y: number; width: number }
 
-const hues = ['#B7A3FB', '#F6C453', '#5FD3A2', '#FF8FA3', '#7DB7FB'];
+const hues = landing.cableHues;
 const order = Object.keys(data).indexOf(band);
 /** Where a cable meets a part: its middle. */
 const middle = (p: Part) => [p.x + p.width / 2, p.y + p.width * 0.4];
