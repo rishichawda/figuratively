@@ -7,19 +7,25 @@ jobs:
   built-files:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # the browser tests skip without Chrome; this step fails instead
       - run: node src/cli.ts check examples/scale-out-lab.json
       - run: npm run check
       - run: npm run bundle
+      - run: node scripts/commit-built.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # what is on the branch now, against what the source builds
       - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add skills
-          git diff --cached --quiet || git commit -s -m 'Add the built skill files'
-          git push
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' fetch origin "$GITHUB_REF_NAME"
+          git checkout --force FETCH_HEAD
+          npm run release:check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
