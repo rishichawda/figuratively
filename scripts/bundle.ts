@@ -53,7 +53,7 @@ function notices(inputs: string[]): string {
 
 export async function bundleSkill(out: string): Promise<void> {
   const scripts = join(out, 'scripts'), bin = join(scripts, 'bin');
-  for (const made of ['scripts', 'assets', 'examples']) rmSync(join(out, made), { recursive: true, force: true });
+  for (const made of ['scripts', 'assets', 'examples', 'schema']) rmSync(join(out, made), { recursive: true, force: true });
   mkdirSync(bin, { recursive: true });
   const { metafile } = await build({
     absWorkingDir: root, entryPoints: ['src/cli.ts'], outfile: join(bin, 'figuratively.mjs'),
@@ -70,7 +70,7 @@ export async function bundleSkill(out: string): Promise<void> {
   )));
   for (const file of ['LICENSE', 'NOTICE']) cpSync(fromRoot(file), join(out, file));
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), notices(Object.keys(metafile.inputs)));
-  for (const dir of ['assets', 'examples']) cpSync(join(root, dir), join(out, dir), { recursive: true });
+  for (const dir of ['assets', 'examples', 'schema']) cpSync(join(root, dir), join(out, dir), { recursive: true });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await bundleSkill(join(root, 'skills/figuratively'));

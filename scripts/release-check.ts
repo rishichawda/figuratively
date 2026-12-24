@@ -10,7 +10,7 @@ function built(dir: string): string[] {
   const under = (top: string) => existsSync(join(dir, top))
     ? readdirSync(join(dir, top), { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => relative(dir, join(e.parentPath, e.name)))
     : [];
-  return [...['scripts', 'assets', 'examples'].flatMap(under), ...['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'].filter(f => existsSync(join(dir, f)))];
+  return [...['scripts', 'assets', 'examples', 'schema'].flatMap(under), ...['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'].filter(f => existsSync(join(dir, f)))];
 }
 
 export async function differences(dir: string): Promise<string[]> {

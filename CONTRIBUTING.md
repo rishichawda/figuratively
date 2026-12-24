@@ -15,7 +15,7 @@
 
 ## The built skill
 
-`skills/figuratively/scripts`, `assets` and `examples` there, and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
+`skills/figuratively/scripts`, `assets`, `examples` and `schema` there, and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
 
 ## Sign off
 
