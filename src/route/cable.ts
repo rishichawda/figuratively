@@ -81,6 +81,9 @@ export function route(edges: EdgeSpec[], l: Layout): Cable[] {
     for (const group of l.groups.values())
       if (crosses(group.titleBox))
         throw new SpacingError(`${name} would cross the title of "${group.id}"; shorten it or move one of them in the layout`);
+    for (const group of l.groups.values())
+      if (!ends.has(group.id) && !within(l, group.id).some(id => id === edge.from || id === edge.to) && crosses(group.box))
+        throw new SpacingError(`${name} would cross the container "${group.id}"; move one of them in the layout`);
 
     const point = (p: Point) => `${fmt(p.x)} ${fmt(p.y)}`;
     const plug: Box = level

@@ -60,3 +60,7 @@ test('a very long container title widens the grid', () => {
   const x = parseSpec(s);
   assert.doesNotThrow(() => route(x.edges, layout(x)));
 });
+test('a cable through an unrelated container fails', () => {
+  const s = figure([['a', 0, 0], ['b', 1, -1], ['c', 1, 1], ['d', 2, 0]], [['a', 'd']], [{ id: 'g', title: 'g', members: ['b', 'c'] }]);
+  assert.throws(() => route(s.edges, layout(s)), { name: 'SpacingError', message: /edge a->d .*container "g"/ });
+});
