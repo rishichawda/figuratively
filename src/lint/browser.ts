@@ -1,0 +1,77 @@
+import { chromium, type Browser } from 'playwright-core';
+import { textWidth, type Face } from '../text/measure.ts';
+import type { Figure, Finding } from './lint.ts';
+
+export class BrowserError extends Error {
+  override name = 'BrowserError';
+}
+
+/** The installed Chrome; nothing is downloaded. */
+export async function openBrowser(): Promise<Browser> {
+  try {
+    return await chromium.launch({ channel: 'chrome' });
+  } catch {
+    throw new BrowserError('Chrome is needed: install Google Chrome, or run "npx playwright-core install chrome"');
+  }
+}
+
+/** Widest gap allowed between the browser's text length and the generator's. */
+const DRIFT = 1.5;
+
+/** The labels as the generator measured them. */
+function measured({ layout }: Figure): Map<string, number> {
+  const width = (l: { text: string; face: Face; size: number }) => textWidth(l.text, l.face, l.size);
+  return new Map([
+    ...[...layout.nodes.values()].flatMap(n => n.labels.map((l, i) => [`node-${n.id}.${i ? `line-${i}` : 'title'}`, width(l)] as const)),
+    ...[...layout.groups.values()].map(g => [`group-${g.id}.title`, width(g.title)] as const),
+  ]);
+}
+
+/** Loads the SVG the way a page does, then measures its text in the browser. */
+export async function browserCheck(svg: string, figure: Figure, widths: number[]): Promise<Finding[]> {
+  const browser = await openBrowser();
+  const found: Finding[] = [];
+  try {
+    const page = await browser.newPage();
+    const url = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+    for (const width of widths) {
+      await page.setContent(`<img width="${Math.round(width)}" src="${url}">`);
+      const loaded = await page.evaluate(() => {
+        const img = (globalThis as any).document.querySelector('img');
+        return img.decode().then(() => img.naturalWidth > 0, () => false);
+      });
+      if (!loaded) found.push({ gate: 'geometry', ids: [], message: `the SVG does not load as an image at ${Math.round(width)} px` });
+    }
+    if (found.length) return found;
+
+    await page.goto(url);
+    const { box, texts } = await page.evaluate(async () => {
+      const doc = (globalThis as any).document;
+      await doc.fonts.ready;
+      const view = doc.documentElement.viewBox.baseVal;
+      return {
+        box: { w: view.width, h: view.height },
+        texts: [...doc.querySelectorAll('text[id]')].map((t: any) => {
+          const b = t.getBBox();
+          // text inside a drawn object is in the object's own coordinates
+          const m = t.getCTM();
+          return {
+            id: t.id as string, length: t.getComputedTextLength() as number,
+            left: m.a * b.x + m.e, right: m.a * (b.x + b.width) + m.e, top: m.d * b.y + m.f, bottom: m.d * (b.y + b.height) + m.f,
+          };
+        }),
+      };
+    });
+    const expected = measured(figure);
+    for (const t of texts) {
+      const width = expected.get(t.id);
+      if (width !== undefined && Math.abs(width - t.length) > DRIFT)
+        found.push({ gate: 'type', ids: [t.id], message: `${t.id} is ${t.length.toFixed(1)} px wide, not ${width.toFixed(1)}: the embedded font is not used` });
+      if (t.left < 0 || t.top < 0 || t.right > box.w || t.bottom > box.h)
+        found.push({ gate: 'geometry', ids: [t.id], message: `${t.id} is clipped by the canvas` });
+    }
+    return found;
+  } finally {
+    await browser.close();
+  }
+}
