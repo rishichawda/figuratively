@@ -219,7 +219,9 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
   const free = places.map(p => ({ ...p, w: width, h: size })).find(box => !(
     box.x < clear || box.y < clear || (l.width > 0 && (box.x + box.w > l.width - clear || box.y + box.h > l.height - clear))
     || [...l.nodes.values()].some(n => near(n.art, box, clear) || n.labels.some(label => near(textBox(label), box, clear)))
-    || [...l.groups.values()].some(g => near(g.titleBox, box, clear))
+    || [...l.groups.values()].some(g => near(g.titleBox, box, clear)
+      // all inside or all outside, never across the wall
+      || (near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear)))
     || l.notes.some(n => near(n.box, box, clear))
     || cables.some(other => near(other.plug, box, 0) || dense(other.samples).some(p => near(dot(p), box, tokens.stroke.cable / 2)) || (other.tag && near(other.tag.box, box, clear)))));
   if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);

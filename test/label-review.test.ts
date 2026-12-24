@@ -40,3 +40,15 @@ test('a label is never put over a long cable that crosses it', () => {
     assert.ok(long.from.x < tag.x || long.from.x > tag.x + tag.w, `rows ${rows}: ${long.from.x} in ${tag.x}..${tag.x + tag.w}`);
   }
 });
+
+test('a label does not straddle the wall of a container', () => {
+  for (const container of ['well', 'flat', 'platform']) {
+    const s = spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true, label: 'send it back again' })],
+      { groups: [{ id: 'g', title: 'g', members: ['b'], container }] });
+    let f: ReturnType<typeof wide>;
+    try { f = wide(s); } catch { continue; }
+    const tag = f.cables[0]!.tag!.box;
+    const wall = f.layout.groups.get('g')!.box.x;
+    assert.ok(tag.x + tag.w <= wall || tag.x >= wall, `${container}: ${tag.x}..${tag.x + tag.w} over ${wall}`);
+  }
+});
