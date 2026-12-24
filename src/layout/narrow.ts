@@ -72,7 +72,8 @@ export function narrowSpec(spec: Spec): Narrowed {
   return {
     // notes stay with the node that now draws theirs; several may land on one stack
     spec: { ...spec, nodes: nodes as Spec['nodes'], edges: [...edges.values()], groups, layout: { wide: narrow.at },
-      ...(spec.notes ? { notes: spec.notes.map(n => ({ ...n, node: to(n.node) })) } : {}) },
+      ...(spec.notes ? { notes: spec.notes.map(n => ({ ...n, node: to(n.node) })) } : {}),
+      ...(spec.steps ? { steps: spec.steps.map(n => ({ ...n, node: to(n.node) })) } : {}) },
     stacks: new Set(stacks.map(s => s.id)),
   };
 }

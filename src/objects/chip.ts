@@ -10,7 +10,7 @@ export function chip(node: Extract<NodeSpec, { kind: 'chip' }>, p: Palette): Dra
     + four.flatMap(i => [0, 90].map(x => `<rect x="${x}" y="${22 + i * 20}" width="10" height="6" rx="2" fill="${deep}"/>`)).join('');
   const ink = p.ink;
   return {
-    shapes: pins + `<rect x="11" y="11" width="78" height="78" rx="14" fill="${tint}" ${outline(edge)}/>`,
+    shapes: `<g class="act">${pins}</g>` + `<rect x="11" y="11" width="78" height="78" rx="14" fill="${tint}" ${outline(edge)}/>`,
     slots: [
       { text: node.detail.label, face: 'mono500', x: 50, y: 44, anchor: 'middle', fill: ink, max: 70, ground: tint },
       { text: node.detail.value, face: 'mono700', x: 50, y: 66, anchor: 'middle', fill: ink, max: 70, size: 16, ground: tint },

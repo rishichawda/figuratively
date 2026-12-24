@@ -23,6 +23,15 @@
             "column": {
               "type": "number",
               "description": "Width of the column the figure sits in, in px."
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "none",
+                "flow",
+                "story",
+                "ambient"
+              ]
             }
           },
           "required": [
@@ -68,6 +77,13 @@
           "items": {
             "$ref": "#/definitions/Note"
           }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Step"
+          },
+          "description": "The captions of a story, in order."
         }
       },
       "required": [
@@ -703,6 +719,22 @@
       ],
       "additionalProperties": false,
       "description": "A numbered remark tied to a node."
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "caption"
+      ],
+      "additionalProperties": false
     }
   }
 }

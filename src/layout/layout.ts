@@ -6,7 +6,7 @@ import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Violation } from './spacing.ts';
-import { moveNote, noteBlock, usesTop, type PlacedNote } from './notes.ts';
+import { listEntries, moveNote, noteBlock, usesTop, type Entry, type PlacedNote } from './notes.ts';
 
 export interface PlacedNode { id: string; box: Box; art: Box; labels: TextRun[] }
 export interface PlacedGroup {
@@ -58,7 +58,9 @@ const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w 
 
 export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOptions = {}): Layout {
   const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n, p, options.stacks?.has(n.id))]));
-  const notes = new Map((options.listNotes ? [] : spec.notes ?? []).map(n => [n.node, noteBlock(spec, n.node, p, tokens.space.note.width)]));
+  // captions are always a list; notes stand by their objects where there is room
+  const listed = spec.steps || options.listNotes ? listEntries(spec) : [];
+  const notes = new Map((listed.length ? [] : listEntries(spec)).map(n => [n.node, noteBlock(n, p, tokens.space.note.width)]));
   const noteRoom = (id: string) => (notes.has(id) ? notes.get(id)!.box.h + tokens.space.note.gap : 0);
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
@@ -81,7 +83,7 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
     const first = violations(placed, spec.edges)[0];
     if (!first) {
       const done = options.width === undefined ? frame(placed, options) : fit(placed, options.width);
-      return options.listNotes && spec.notes?.length ? listNotes(done, spec, p) : done;
+      return listed.length ? listNotes(done, listed, p, options) : done;
     }
     if (round === rounds || !widen(spec, columns, rows, gaps, first))
       throw new SpacingError(`cannot keep ${first.required} px between "${first.a}" and "${first.b}"; move one of them in the layout`);
@@ -200,21 +202,20 @@ function fit(l: Layout, width: number): Layout {
   return { ...l, width, height: all.h + 2 * margin };
 }
 
-/** Numbers on the objects and the notes as a list under the figure. */
-function listNotes(l: Layout, spec: Spec, p: Palette): Layout {
-  const { margin } = tokens.space.narrow;
+/** Numbers on the objects and the entries as a list under the figure. */
+function listNotes(l: Layout, listed: Entry[], p: Palette, options: LayoutOptions): Layout {
+  const margin = options.margin ?? tokens.space.margin;
   const { gap, radius } = tokens.space.note;
   const markers: Layout['markers'] = [];
   const notes: PlacedNote[] = [];
   let y = l.height - margin + gap;
-  spec.notes!.forEach(({ node }, i) => {
-    const art = l.nodes.get(node)!.art;
-    const taken = spec.notes!.slice(0, i).filter(n => n.node === node).length;
-    markers.push({ number: i + 1, x: Math.max(art.x, radius) + taken * (2 * radius + 2), y: Math.max(art.y, radius) });
-    // one block per note, even when a stack has several
-    const block = noteBlock({ ...spec, notes: [spec.notes![i]!] }, node, p, l.width - 2 * margin);
+  listed.forEach((entry, i) => {
+    const art = l.nodes.get(entry.node)!.art;
+    const taken = listed.slice(0, i).filter(n => n.node === entry.node).length;
+    markers.push({ number: entry.number, x: Math.max(art.x, radius) + taken * (2 * radius + 2), y: Math.max(art.y, radius) });
+    const block = noteBlock(entry, p, Math.min(l.width - 2 * margin, tokens.space.note.listWidth));
     moveNote(block, margin, y);
-    notes.push({ ...block, number: i + 1 });
+    notes.push(block);
     y += block.box.h + gap / 2;
   });
   return { ...l, notes, markers, height: y - gap / 2 + margin };

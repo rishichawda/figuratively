@@ -32,5 +32,6 @@ export function description(spec: Spec): string {
     + section('Parts', spec.nodes.map(n => [n.title, ...n.lines].join(', ')))
     + section('Groups', (spec.groups ?? []).map(g => `${g.title} holds ${g.members.map(name).join(', ')}`))
     + section('Connections', spec.edges.map(e => `${name(e.from)} to ${name(e.to)}: ${e.label}`))
+    + section('Steps', (spec.steps ?? []).map(s => `${s.caption} (${name(s.node)})`), '1.')
     + section('Notes', (spec.notes ?? []).map(n => `${n.text} (${name(n.node)})`), '1.');
 }

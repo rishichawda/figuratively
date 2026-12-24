@@ -12,7 +12,7 @@ export function app(node: Extract<NodeSpec, { kind: 'app' }>, p: Palette): Drawi
     shapes: `<rect x="1" y="1" width="130" height="98" rx="10" fill="${p.screen}" ${outline(edge)}/>`
       + `<path d="M1 11A10 10 0 0 1 11 1h110a10 10 0 0 1 10 10v14H1z" fill="${hue}"/>`
       + dots(14, 13, ['#FFFFFF', '#FFFFFF', '#FFFFFF'], 3, 10)
-      + rows.map(r => `<rect x="52" y="${r.y - 9}" width="${r.width}" height="8" rx="4" fill="${hue}"/>`).join(''),
+      + rows.map(r => `<rect class="act" x="52" y="${r.y - 9}" width="${r.width}" height="8" rx="4" fill="${hue}"/>`).join(''),
     slots: rows.map(r => ({ text: r.text, face: 'mono500', x: 12, y: r.y, fill: p.sub, max: 38, ground: p.screen })),
   };
 }

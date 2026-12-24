@@ -61,13 +61,18 @@ export interface NarrowSpec { at: Grid; stacks?: StackSpec[] }
 /** A numbered remark tied to a node. */
 export interface Note { node: string; text: string }
 
+export interface Step { node: string; caption: string }
+
 export interface Spec {
   meta: { id: Id; title: string; alt: string; themes: Themes;
     /** Width of the column the figure sits in, in px. */
-    column?: number };
+    column?: number;
+    motion?: 'none' | 'flow' | 'story' | 'ambient' };
   nodes: Nodes;
   edges: EdgeSpec[];
   groups?: GroupSpec[];
   layout: { wide: Grid; narrow?: NarrowSpec };
   notes?: Note[];
+  /** The captions of a story, in order. */
+  steps?: Step[];
 }

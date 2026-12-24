@@ -100,6 +100,11 @@ function checkReferences(spec: Spec): void {
     noted.add(node);
   }
 
+  if (spec.steps?.length && spec.notes?.length) throw new SpecError('a figure has notes and steps; both would number the objects');
+  if (spec.meta.motion === 'story' && !spec.steps?.length) throw new SpecError('meta.motion is "story" but there are no steps');
+  for (const { node } of spec.steps ?? [])
+    if (!placed.has(node)) throw new SpecError(`step on "${node}": it is not a node`);
+
   const cells = new Map<string, string>();
   for (const { id } of spec.nodes) {
     const cell = Object.hasOwn(spec.layout.wide, id) ? spec.layout.wide[id] : undefined;

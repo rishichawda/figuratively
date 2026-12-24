@@ -10,18 +10,23 @@ import type { Palette } from '../theme/theme.ts';
 export interface PlacedNote { number: number; node: string; box: Box; mark: { x: number; y: number }; lines: TextRun[] }
 
 const { radius } = tokens.space.note;
+
+export interface Entry { node: string; text: string; number: number }
+
+/** A story's captions, or the notes. */
+export const listEntries = (spec: Spec): Entry[] =>
+  (spec.steps?.map(s => ({ node: s.node, text: s.caption })) ?? spec.notes ?? []).map((e, i) => ({ ...e, number: i + 1 }));
 /** Distance from the note's left edge to its text. */
 const INDENT = 2 * radius + 8;
 
 /** A note wrapped to `width`, its top left corner at the origin. */
-export function noteBlock(spec: Spec, node: string, p: Palette, width: number): PlacedNote {
-  const index = spec.notes!.findIndex(n => n.node === node);
+export function noteBlock({ node, text: raw, number }: Entry, p: Palette, width: number): PlacedNote {
   const { size, line } = tokens.type.note;
-  const text = checkText(`note on "${node}"`, spec.notes![index]!.text, 'sans500');
+  const text = checkText(`note on "${node}"`, raw, 'sans500');
   const wrapped = wrap(text, 'sans500', size, width - INDENT);
   const w = INDENT + Math.max(...wrapped.map(l => textWidth(l, 'sans500', size)));
   return {
-    number: index + 1,
+    number,
     node,
     box: { x: 0, y: 0, w, h: Math.max(2 * radius, wrapped.length * line) },
     mark: { x: radius, y: radius },

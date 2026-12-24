@@ -3,7 +3,9 @@ import { softEdge } from '../theme/color.ts';
 import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { place, type Variant } from '../layout/variant.ts';
 import type { Cable } from '../route/cable.ts';
-import { detailRuns, drawObject, shapesOf, type Box, type TextRun } from '../objects/index.ts';
+import { timeline } from '../motion/timeline.ts';
+import { motionCss } from './motion.ts';
+import { detailRuns, drawObject, roleOf, shapesOf, type Box, type TextRun } from '../objects/index.ts';
 import type { NodeSpec, Spec, Theme } from '../spec/types.ts';
 import { monotone, themePalette, type Palette } from '../theme/theme.ts';
 import { FAMILY, fontFaces } from './fonts.ts';
@@ -53,8 +55,12 @@ function wallPieces(g: PlacedGroup, spec: Spec, cables: Cable[], theme: Palette)
   }).join('');
 }
 
-const cable = (c: Cable, theme: Palette): string =>
-  `<g id="${c.id}" aria-label="${esc(c.label)}"><path d="${c.d}" fill="none" stroke="${theme.cable}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"/>`
+const stroked = (d: string, stroke: string): string => `d="${d}" fill="none" stroke="${stroke}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"`;
+
+/** `fill` is the colour the cable draws itself in when it moves. */
+const cable = (c: Cable, theme: Palette, fill?: string): string =>
+  `<g id="${c.id}" aria-label="${esc(c.label)}"><path ${stroked(c.d, theme.cable)}/>`
+  + (fill ? `<path id="${c.id}.fill" ${stroked(c.d, fill)} pathLength="100" stroke-dasharray="100" opacity="0"/>` : '')
   + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
 
 /** A note's number in a flat disc. */
@@ -85,17 +91,32 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     ...[...l.notes, ...l.markers].map(n => ({ text: String(n.number), face: 'sans700' as const, size: 0, x: 0, y: 0, fill: '' })),
   ];
   const [w, h] = [fmt(l.width), fmt(l.height)];
+  const moving = timeline(spec);
+  const lit = new Set(moving.cues.map(c => c.id));
+  const roleAt = (id: string) => {
+    const node = spec.nodes.find(n => n.id === id);
+    return node ? roleOf(node) : l.groups.get(id)?.role;
+  };
+  // monotone moves in black
+  const fillOf = (to: string) => {
+    const role = roleAt(to);
+    return name === 'mono' || !role ? theme.ink : (theme.roles[role][1] as string);
+  };
+  const highlights = lit.size && spec.meta.motion === 'story'
+    ? l.notes.map(n => rect({ x: n.box.x - 4, y: n.box.y - 2, w: n.box.w + 8, h: n.box.h + 4 }, 6, `id="note-${n.number}.highlight" fill="${theme.noteMark}" opacity="0"`))
+    : [];
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">`,
     `<title>${esc(spec.meta.title)}</title>`,
     `<desc>${esc(spec.meta.alt)}</desc>`,
     '<!-- Fonts: Inter and JetBrains Mono, SIL Open Font License 1.1 -->',
-    `<style>${await fontFaces(runs)}</style>`,
+    `<style>${await fontFaces(runs)}${motionCss(moving, new Map(spec.nodes.map(n => [`node-${n.id}`, n.kind])))}</style>`,
     `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
-    ...cables.map(c => cable(c, theme)),
+    ...cables.map((c, i) => cable(c, theme, lit.has(c.id) ? fillOf(spec.edges[i]!.to) : undefined)),
     ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
+    ...highlights,
     ...l.notes.map(n => `<g id="note-${n.number}">${mark(n.number, n.mark.x, n.mark.y, `note-${n.number}.number`, theme)}${n.lines.map((t, i) => text(t, `note-${n.number}.line-${i + 1}`)).join('')}</g>`),
     ...l.markers.map(m => `<g id="marker-${m.number}">${mark(m.number, m.x, m.y, `marker-${m.number}.number`, theme)}</g>`),
     '</svg>\n',
