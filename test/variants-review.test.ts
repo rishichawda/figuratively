@@ -33,3 +33,9 @@ test('an empty step list does not drop the notes', () => {
   assert.equal(figureOf(s).layout.notes.length, 1);
   assert.equal(figureOf(s, 'light', 'narrow').layout.notes.length, 1);
 });
+test('the question mark is drawn, not set in a font that may lack it', async () => {
+  const s = column(['q'], []);
+  Object.assign(s.nodes[0]!, { kind: 'question', detail: { text: 'latency' } });
+  const svg = await renderSvg(parseSpec(s), 'light');
+  assert.doesNotMatch(svg, />\?<\/text>/);
+});
