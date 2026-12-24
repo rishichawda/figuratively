@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -36,6 +37,16 @@ test('the skill needs nothing installed and no checkout', () => {
   assert.match(skill, /`scripts\/bin\/figure\.mjs` beside this file/);
   assert.match(skill, /downloads `playwright-core` the first time/);
 });
-test('the plugin manifest names the plugin', () => {
-  assert.equal(JSON.parse(read('.claude-plugin/plugin.json')).name, 'guide-figure');
+test('the marketplace entry is the skill folder, whose manifest names the plugin', () => {
+  const [plugin, ...rest] = JSON.parse(read('.claude-plugin/marketplace.json')).plugins;
+  assert.equal(rest.length, 0);
+  assert.equal(plugin.name, 'guide-figure');
+  assert.equal(plugin.source, './skills/guide-figure');
+  assert.equal(JSON.parse(read('skills/guide-figure/.claude-plugin/plugin.json')).name, plugin.name);
+  assert.ok(!existsSync(new URL('../.claude-plugin/plugin.json', import.meta.url)));
+});
+test('the marketplace passes validation', { skip: spawnSync('claude', ['--version']).status !== 0 && 'no claude' }, () => {
+  const r = spawnSync('claude', ['plugin', 'validate', '.'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /warning/i);
 });
