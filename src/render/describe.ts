@@ -19,7 +19,7 @@ export function pictureSnippet(wide: Figure, narrow: Figure, theme: Theme): stri
   const shown = only ? narrow : wide;
   const img = `<img src="${id}.${theme}${only ? '.narrow' : ''}.svg" width="${fmt(shown.layout.width)}" height="${fmt(shown.layout.height)}" alt="${esc(alt)}">`;
   if (only) return `${img}\n`;
-  return `<picture>\n  <source media="(max-width: ${from - 1}px)" srcset="${id}.${theme}.narrow.svg">\n  ${img}\n</picture>\n`;
+  return `<picture>\n  <source media="(max-width: ${from - 1}px)" srcset="${id}.${theme}.narrow.svg" width="${fmt(narrow.layout.width)}" height="${fmt(narrow.layout.height)}">\n  ${img}\n</picture>\n`;
 }
 
 /** Alt text, short description and long description, in Markdown. */
