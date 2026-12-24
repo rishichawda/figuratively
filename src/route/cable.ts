@@ -3,6 +3,7 @@ import { EPSILON, SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
 import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
+import { checkText } from '../objects/shared.ts';
 import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
@@ -205,7 +206,8 @@ const dense = (samples: Point[]): Point[] => samples.slice(1).flatMap((q, i) => 
 function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNullable<Cable['tag']> {
   const { size } = tokens.type.sub;
   const clear = tokens.edgeLabel.clear;
-  const width = textWidth(edge.label, 'sans500', size);
+  const shown = checkText(`edge ${edge.from}->${edge.to}`, edge.label, 'sans500');
+  const width = textWidth(shown, 'sans500', size);
   const mid = halfway(cable.samples);
   const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
   const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
@@ -225,7 +227,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
     || l.notes.some(n => near(n.box, box, clear))
     || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 : aside)) || (other.tag && near(other.tag.box, box, clear)))));
   if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
-  return { box: free, run: { text: edge.label, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
+  return { box: free, run: { text: shown, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }
 
 function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d, samples }: Path): Cable {

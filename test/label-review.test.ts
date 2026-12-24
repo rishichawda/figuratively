@@ -60,3 +60,8 @@ test('a label sits nearer its own cable than any other', () => {
   const gap = (x: number) => Math.max(tag.x - x, x - (tag.x + tag.w), 0);
   assert.ok(gap(other!.from.x) > gap(own!.from.x), `${gap(other!.from.x)} <= ${gap(own!.from.x)}`);
 });
+
+test('a drawn label gets the same text checks as a title', () => {
+  assert.match(said(spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true, label: '重试' })])), /edge a->b: the font has no glyph/);
+  assert.equal(wide(spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true, label: 'a\tb' })])).cables[0]!.tag!.run.text, 'a b');
+});
