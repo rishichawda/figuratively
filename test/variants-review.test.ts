@@ -75,3 +75,29 @@ test('a cable from a group wall above puts the note below', () => {
   const f = figureOf(parseSpec(s));
   assert.ok(f.layout.notes[0]!.box.y > f.layout.nodes.get('s')!.art.y);
 });
+/** The x of the long vertical run of each cable that goes around. */
+const lanes = (f: ReturnType<typeof figureOf>) => f.cables
+  .filter(c => c.fromSide === c.toSide && /Q/.test(c.d))
+  .map(c => ({ id: c.id, x: Number(/Q([\d.]+)/.exec(c.d)![1]), top: Math.min(c.from.y, c.to.y), bottom: Math.max(c.from.y, c.to.y) }));
+const apart = (all: ReturnType<typeof lanes>) => all.every((a, i) => all.slice(i + 1).every(b =>
+  a.bottom <= b.top || b.bottom <= a.top || Math.abs(a.x - b.x) >= 15));
+
+/** These columns cannot be drawn wide: a straight cable would cross a node. */
+const narrowFindings = (s: object) => lint(parseSpec(s)).filter(f => f.gate === 'narrow');
+
+test('cables that go around each take their own lane', () => {
+  for (const edges of [['c>q', 'q>w', 'w>k', 'w>s', 'q>k', 'c>w'], ['c>q', 'q>w', 'w>k', 'k>s', 'q>s', 'w>s']]) {
+    const f = figureOf(parseSpec(column(['c', 'q', 'w', 'k', 's'], edges)), 'light', 'narrow');
+    assert.ok(lanes(f).length >= 2);
+    assert.ok(apart(lanes(f)), JSON.stringify(lanes(f)));
+    assert.deepEqual(narrowFindings(column(['c', 'q', 'w', 'k', 's'], edges)), []);
+  }
+});
+test('a lane goes outside the groups it passes', () => {
+  const s = column(['c', 'q', 'w', 'k', 's'], ['w>s'], { groups: [{ id: 'mem', title: 'memory', members: ['k'] }] });
+  assert.deepEqual(narrowFindings(s), []);
+  const f = figureOf(parseSpec(s), 'light', 'narrow');
+  const box = f.layout.groups.get('mem')!.box;
+  const [lane] = lanes(f);
+  assert.ok(lane!.x > box.x + box.w || lane!.x < box.x);
+});

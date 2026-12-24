@@ -81,30 +81,42 @@ function corner(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
   return { from, to, fromSide, toSide, level: across, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
 }
 
+/** A lane already taken: its side, its distance out and the stretch it covers. */
+interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number }
+
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
-function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right'): Path {
+function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): Path & { lane: Lane } {
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
   const [from, to] = [port(a, side, 0.5), port(b, side, 0.5)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
-  const passed = [...l.nodes.values()].filter(n => n.box.y < bottom && n.box.y + n.box.h > top).map(n => n.box);
+  const holds = (group: string, id: string) => within(l, group).includes(id);
+  const passed = [
+    ...[...l.nodes.values()].map(n => n.box),
+    // a group around neither end has to be gone around, not through
+    ...[...l.groups.values()].filter(g => ![edge.from, edge.to].some(end => g.id === end || holds(g.id, end))).map(g => g.box),
+  ].filter(box => box.y < bottom && box.y + box.h > top);
   const out = side === 'right' ? 1 : -1;
-  const x = side === 'right'
+  let x = side === 'right'
     ? Math.max(from.x, to.x, ...passed.map(n => n.x + n.w)) + tokens.space.lane
     : Math.min(from.x, to.x, ...passed.map(n => n.x)) - tokens.space.lane;
+  // two cables in one lane would read as one, so the next one goes further out
+  const step = tokens.stroke.cable + tokens.space.lane / 2;
+  const clash = (other: Lane) => other.side === side && other.top < bottom && top < other.bottom && (x - other.x) * out < step - EPSILON;
+  for (let other = taken.find(clash); other; other = taken.find(clash)) x = other.x + out * step;
   const down = to.y > from.y ? 1 : -1;
   const r = tokens.space.lane;
   const d = `M${point(from)}H${fmt(x - out * r)}Q${fmt(x)} ${fmt(from.y)} ${fmt(x)} ${fmt(from.y + down * r)}`
     + `V${fmt(to.y - down * r)}Q${fmt(x)} ${fmt(to.y)} ${fmt(x - out * r)} ${fmt(to.y)}H${fmt(to.x)}`;
   const along = (p: Point, q: Point) => Array.from({ length: SAMPLES + 1 }, (_, i) => ({ x: p.x + ((q.x - p.x) * i) / SAMPLES, y: p.y + ((q.y - p.y) * i) / SAMPLES }));
   const samples = [...along(from, { x, y: from.y }), ...along({ x, y: from.y }, { x, y: to.y }), ...along({ x, y: to.y }, to)];
-  return { from, to, fromSide: side, toSide: side, level: true, d, samples };
+  return { from, to, fromSide: side, toSide: side, level: true, d, samples, lane: { side, x, top, bottom } };
 }
 
 /** What a path would run into, if anything. */
 function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
   const half = tokens.stroke.cable / 2;
   const crosses = (n: Box) => path.samples.some(p => p.x > n.x - half && p.x < n.x + n.w + half && p.y > n.y - half && p.y < n.y + n.h + half);
-  if (path.samples.some(p => p.x < 0 || (l.width > 0 && p.x > l.width))) return 'would leave the canvas';
+  if (path.samples.some(p => p.x < half || (l.width > 0 && p.x > l.width - half))) return 'would leave the canvas';
   const ends = new Set([...within(l, edge.from), ...within(l, edge.to)]);
   for (const node of l.nodes.values()) {
     if (!ends.has(node.id)) {
@@ -125,7 +137,11 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
 export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   const spread = fractions(edges, l);
 
-  return edges.map((edge, i) => {
+  const taken: Lane[] = [];
+  // short spans first, so that they get the inner lanes
+  const span = ({ from, to }: EdgeSpec) => Math.abs(target(l, to).y - target(l, from).y);
+  const routed = new Map<EdgeSpec, Cable>();
+  const one = (edge: EdgeSpec, i: number): Cable => {
     const name = `edge ${edge.from}->${edge.to}`;
     if (edge.turn) {
       const ends = turnEnds(l, edge.from, edge.to, edge.turn);
@@ -146,16 +162,22 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
 
     let problem = obstacle(l, edge, straight);
     let chosen = straight;
+    let lanes = false;
     for (const side of around && problem ? (['right', 'left'] as const) : []) {
-      const bypass = lane(l, edge, side);
+      lanes = true;
+      const bypass = lane(l, edge, side, taken);
       if (obstacle(l, edge, bypass)) continue;
       [chosen, problem] = [bypass, undefined];
+      taken.push(bypass.lane);
       break;
     }
-    if (problem) throw new SpacingError(`${name} ${problem}`);
+    if (problem) throw new SpacingError(`${name} ${problem}${lanes ? ', and neither side has a free lane' : ''}`);
 
     return finished(edge, chosen);
-  });
+  };
+  for (const [edge, i] of edges.map((e, i) => [e, i] as const).sort((a, b) => span(a[0]) - span(b[0])))
+    routed.set(edge, one(edge, i));
+  return edges.map(e => routed.get(e)!);
 }
 
 function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d }: Path): Cable {
