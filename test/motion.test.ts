@@ -40,7 +40,9 @@ test('motion lives only inside the reduced-motion media query', async () => {
   }
 });
 test('motion none is the same as no motion', async () => {
-  assert.equal(await renderSvg(moving('none'), 'light'), await renderSvg(parseSpec(spec()), 'light'));
+  const bare = spec();
+  delete bare.meta.motion;
+  assert.equal(await renderSvg(moving('none'), 'light'), await renderSvg(parseSpec(bare), 'light'));
 });
 test('captions are drawn without motion and are in the description', async () => {
   const s = moving('none', { steps: STEPS });
