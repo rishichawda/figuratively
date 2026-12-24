@@ -16,3 +16,13 @@ test('a switch inside a tinted group lints clean', () => {
   s.groups.find((g: any) => g.members.includes('lb')).role = 'app';
   assert.deepEqual(lint(parseSpec(s)).filter(f => f.gate === 'contrast'), []);
 });
+test('lint refuses what build would refuse', () => {
+  for (const [value, message] of [['averyverylonglabel', /too wide/], ['日本', /no glyph/]] as const) {
+    const s = spec();
+    s.nodes[5].detail.label = value;
+    s.edges[0].label = '';
+    const found = lint(parseSpec(s));
+    assert.ok(found.some(f => f.gate === 'type' && message.test(f.message)), value);
+    assert.ok(found.some(f => f.gate === 'cues'), 'other findings are still listed');
+  }
+});

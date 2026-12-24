@@ -6,6 +6,8 @@ import type { Spec, Theme } from '../spec/types.ts';
 import { themePalette, type Palette } from '../theme/theme.ts';
 import { contrastGate } from './contrast.ts';
 import { cues } from './cues.ts';
+import { slots } from './slots.ts';
+import { SpecError } from '../spec/load.ts';
 import { geometry, spacing } from './geometry.ts';
 import { typeGate } from './type.ts';
 
@@ -21,7 +23,15 @@ export function figureOf(source: Spec, theme: Theme = 'light', variant: Variant 
 
 /** Every finding of every gate; a figure that cannot be built at all is one finding. */
 export function lint(spec: Spec): Finding[] {
-  return [...wide(spec), ...narrow(spec)];
+  const text = slots(spec);
+  try {
+    // a figure with text it cannot draw cannot be laid out further
+    if (text.length) return [...cues({ spec }), ...text];
+    return [...wide(spec), ...narrow(spec)];
+  } catch (e) {
+    if (!(e instanceof SpecError)) throw e;
+    return [...cues({ spec }), ...text, { gate: 'type', ids: [], message: e.message }];
+  }
 }
 
 function wide(spec: Spec): Finding[] {
