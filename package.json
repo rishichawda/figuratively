@@ -18,8 +18,12 @@
   },
   "files": [
     "dist",
+    "!dist/assets.bundled.*",
     "assets",
     "schema",
+    "examples",
+    "skills/figuratively/SKILL.md",
+    "skills/figuratively/references",
     "NOTICE"
   ],
   "scripts": {
@@ -51,5 +55,19 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishichawda/figuratively.git"
+  },
+  "homepage": "https://github.com/rishichawda/figuratively#readme",
+  "bugs": "https://github.com/rishichawda/figuratively/issues",
+  "keywords": [
+    "diagrams",
+    "figures",
+    "svg",
+    "animation",
+    "agent-skill",
+    "claude-code"
+  ]
 }

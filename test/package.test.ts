@@ -17,7 +17,10 @@ test('the packed package installs and runs as figuratively', () => {
     // npm 12 keys this by package name, older versions list it
     const [packed] = Object.values<any>(JSON.parse(run('npm', ['pack', '--json', '--pack-destination', temp], root)));
     const tops = new Set(packed.files.map((f: { path: string }) => f.path.split('/')[0]));
-    assert.deepEqual([...tops].sort(), ['LICENSE', 'NOTICE', 'README.md', 'assets', 'dist', 'package.json', 'schema']);
+    assert.deepEqual([...tops].sort(), ['LICENSE', 'NOTICE', 'README.md', 'assets', 'dist', 'examples', 'package.json', 'schema', 'skills']);
+    const paths = packed.files.map((f: { path: string }) => f.path);
+    assert.ok(paths.includes('skills/figuratively/references/spec.md'));
+    assert.deepEqual(paths.filter((p: string) => /assets\.bundled|skills\/figuratively\/(scripts|assets|examples)\//.test(p)), []);
     assert.ok(!JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).private);
     run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', join(temp, packed.filename)], temp);
     copyFileSync(join(root, 'examples/study-loop.json'), join(temp, 's.json'));
@@ -26,4 +29,11 @@ test('the packed package installs and runs as figuratively', () => {
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test('the package says where it lives', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.repository.url, 'git+https://github.com/rishichawda/figuratively.git');
+  assert.equal(pkg.homepage, 'https://github.com/rishichawda/figuratively#readme');
+  assert.ok(pkg.keywords.length >= 4);
 });
