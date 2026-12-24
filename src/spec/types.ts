@@ -24,6 +24,19 @@ export type NodeSpec = Base & (
   | { kind: 'checklist'; detail: { rows: UpToThree } }
   | { kind: 'timer'; detail: { value: string } }
   | { kind: 'chart'; detail: { label: string } }
+  | { kind: 'person'; detail: { badge: string } }
+  | { kind: 'document'; detail: { type: string } }
+  | { kind: 'browser'; detail?: Record<string, never> }
+  | { kind: 'phone'; detail?: Record<string, never> }
+  | { kind: 'queue'; detail: { label: string } }
+  | { kind: 'bucket'; detail: { name: string } }
+  | { kind: 'cloud'; detail: { region: string } }
+  /** The first line is the handler. */
+  | { kind: 'function'; detail: { lines: UpToThree } }
+  | { kind: 'agent'; detail?: Record<string, never> }
+  | { kind: 'mail'; detail: { count: string } }
+  | { kind: 'lock'; detail: { label: string } }
+  | { kind: 'parcel'; detail: { label: string } }
   /** A concept with no drawn object: a Lucide icon on a shape. */
   | { kind: 'icon'; detail: { name: string; role?: Role } }
 );

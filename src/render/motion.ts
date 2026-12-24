@@ -21,6 +21,18 @@ const ACTS: Record<NodeSpec['kind'], Move> = {
   checklist: { rest: 'stroke-dashoffset:0', during: [[0.05, 'stroke-dashoffset:10'], [0.7, 'stroke-dashoffset:0']] },
   timer: { base: 'transform-origin:80px 62px', rest: turned(0), during: [[0.5, turned(180)], [0.99, turned(360)]] },
   chart: { base: 'transform-box:fill-box;transform-origin:50% 100%', rest: scaled(1), during: [[0.05, scaled(1, 0.1)], [0.7, scaled(1)]] },
+  person: PULSE,
+  document: { base: 'transform-box:fill-box;transform-origin:0 50%', rest: scaled(1), during: [[0.05, scaled(0.1, 1)], [0.7, scaled(1)]] },
+  browser: PULSE,
+  phone: PULSE,
+  queue: PULSE,
+  bucket: PULSE,
+  cloud: PULSE,
+  function: PULSE,
+  agent: PULSE,
+  mail: { base: 'transform-box:fill-box;transform-origin:50% 50%', rest: scaled(1), during: [[0.4, scaled(1.18)], [0.8, scaled(1)]] },
+  lock: PULSE,
+  parcel: PULSE,
   icon: { base: 'transform-box:fill-box;transform-origin:50% 50%', rest: scaled(1), during: [[0.4, scaled(1.18)], [0.8, scaled(1)]] },
 };
 

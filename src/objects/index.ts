@@ -13,6 +13,18 @@ import { chart } from './chart.ts';
 import { timer } from './timer.ts';
 import { checklist } from './checklist.ts';
 import { question } from './question.ts';
+import { person } from './person.ts';
+import { documentPage } from './document.ts';
+import { browser } from './browser.ts';
+import { phone } from './phone.ts';
+import { queue } from './queue.ts';
+import { bucket } from './bucket.ts';
+import { cloud } from './cloud.ts';
+import { functionCall } from './function.ts';
+import { agent } from './agent.ts';
+import { mail } from './mail.ts';
+import { lock } from './lock.ts';
+import { parcel } from './parcel.ts';
 
 export interface Box { x: number; y: number; w: number; h: number }
 /** x is the centre of the run, y its baseline. */
@@ -38,6 +50,18 @@ function drawing(node: NodeSpec, p: Palette): Drawing {
     case 'timer': return timer(node, p);
     case 'checklist': return checklist(node, p);
     case 'question': return question(node, p);
+    case 'person': return person(node, p);
+    case 'document': return documentPage(node, p);
+    case 'browser': return browser(node, p);
+    case 'phone': return phone(node, p);
+    case 'queue': return queue(node, p);
+    case 'bucket': return bucket(node, p);
+    case 'cloud': return cloud(node, p);
+    case 'function': return functionCall(node, p);
+    case 'agent': return agent(node, p);
+    case 'mail': return mail(node, p);
+    case 'lock': return lock(node, p);
+    case 'parcel': return parcel(node, p);
   }
 }
 

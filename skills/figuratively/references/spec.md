@@ -37,7 +37,21 @@ Each has `id`, `kind`, `title`, `lines` (short detail under the title) and `deta
 | `checklist` | `rows`: 1 to 3 | scope, tasks |
 | `timer` | `value` | a measurement, a wait |
 | `chart` | `label` | results |
+| `person` | `badge`: a short role | a user, a reviewer |
+| `document` | `type` | a file, a report, a form |
+| `browser` | none | a web page someone sees |
+| `phone` | none | a mobile device or app |
+| `queue` | `label` | work waiting in order |
+| `bucket` | `name` | files and objects |
+| `cloud` | `region` | something hosted elsewhere |
+| `function` | `lines`: 1 to 3, the first is the handler | code that runs on demand |
+| `agent` | none | an AI agent doing work |
+| `mail` | `count` | a message or notification |
+| `lock` | `label` | authentication, a secret |
+| `parcel` | `label` | a physical item or order |
 | `icon` | `name` (a Lucide icon), optional `role` | anything else |
+
+Where `detail` is none, leave it out.
 
 Detail text sits inside the object and is short, about 6 to 14 characters.
 

@@ -502,6 +502,477 @@
           "properties": {
             "kind": {
               "type": "string",
+              "const": "person"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "badge": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "badge"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "document"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "browser"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "phone"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "queue"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bucket"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cloud"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "region": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "region"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "function"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "lines": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "lines"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mail"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lock"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "parcel"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
               "const": "icon"
             },
             "detail": {

@@ -11,6 +11,8 @@ import tokens from '../src/theme/tokens.json' with { type: 'json' };
 const DETAILS = {
   terminal: { lines: ['$ run'] }, switch: { ports: ['a'] }, app: { rows: ['GET'] }, chip: { label: 'hits', value: '1' }, database: { table: 't' },
   question: { text: 'why?' }, checklist: { rows: ['one'] }, timer: { value: '1 s' }, chart: { label: 'p95' }, icon: { name: 'package' },
+  person: { badge: 'user' }, document: { type: 'PDF' }, browser: {}, phone: {}, queue: { label: 'jobs 4' }, bucket: { name: 'a' }, cloud: { region: 'eu' },
+  function: { lines: ['run()'] }, agent: {}, mail: { count: '1' }, lock: { label: 'tls' }, parcel: { label: '#1' },
 };
 
 test('cables meet the sides of the drawn shape, not of an empty box around it', async t => {
