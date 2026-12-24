@@ -39,7 +39,7 @@ export function sides(a: Box, b: Box): [Side, Side] {
 }
 
 /** A group's wall, or a node's drawn object. */
-export const target = (l: Layout, id: string): Box => l.nodes.get(id)?.art ?? l.groups.get(id)!.box;
+export const target = (l: Layout, id: string): Box => l.nodes.get(id)?.shape ?? l.groups.get(id)!.box;
 
 /** The sides an edge uses and the boxes its ends attach to; top to bottom a node ends below its labels. */
 export function attach(l: Layout, from: string, to: string) {

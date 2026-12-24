@@ -8,7 +8,8 @@ import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
-export interface PlacedNode { id: string; box: Box; art: Box; labels: TextRun[] }
+/** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways. */
+export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; labels: TextRun[] }
 export interface PlacedGroup {
   id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
 }
@@ -138,6 +139,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const { row } = spec.layout.wide[id]!;
     rowArt.set(row, Math.max(rowArt.get(row) ?? 0, boxes.get(id)!.art.h));
   }
+  const kinds = new Map(spec.nodes.map(n => [n.id, n.kind]));
   const notes: PlacedNote[] = [];
   for (const { id } of spec.nodes) {
     const b = boxes.get(id)!;
@@ -167,10 +169,14 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
       }
       notes.push(note);
     }
+    const art = { x: x + b.art.x, y, w: b.art.w, h: b.art.h };
+    const size = tokens.objects[kinds.get(id)!];
+    const inset = ('inset' in size ? size.inset : 0) * size.scale;
     nodes.set(id, {
       id,
       box,
-      art: { x: x + b.art.x, y, w: b.art.w, h: b.art.h },
+      shape: { ...art, x: art.x + inset, w: art.w - 2 * inset },
+      art,
       labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y + drop })),
     });
   }
@@ -199,7 +205,7 @@ function move(l: Layout, x: number, y: number): void {
   const all = extent(l);
   const [dx, dy] = [x - all.x, y - all.y];
   const shift = (b: Box | TextRun) => { b.x += dx; b.y += dy; };
-  for (const n of l.nodes.values()) [n.box, n.art, ...n.labels].forEach(shift);
+  for (const n of l.nodes.values()) [n.box, n.art, n.shape, ...n.labels].forEach(shift);
   for (const g of l.groups.values()) [g.box, g.titleBox, ...g.titles].forEach(shift);
   for (const n of l.notes) moveNote(n, dx, dy);
 }
