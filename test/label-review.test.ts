@@ -23,3 +23,8 @@ test('the narrow source of the snippet has its own size', () => {
   const n = figureOf(s, 'light', 'wide');
   assert.match(pictureSnippet(n, n, 'light'), /<source [^>]*width="[\d.]+" height="[\d.]+">/);
 });
+
+test('the breakpoint counts the page padding beside the column', () => {
+  const n = figureOf(spec({ a: [0, 0], b: [1, 0] }, []), 'light', 'wide');
+  assert.ok(pictureSnippet(n, n, 'light').includes(`max-width: ${servedFrom(n) + 39}px`));
+});

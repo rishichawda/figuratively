@@ -55,7 +55,7 @@ test('the picture snippet breaks where the wide text reaches 13 px', () => {
   const narrow = figureOf(noted(), 'light', 'narrow');
   const from = servedFrom(wide);
   assert.ok(from > 720 && from <= wide.layout.width);
-  assert.match(pictureSnippet(wide, narrow, 'light'), new RegExp(`media="\\(max-width: ${from - 1}px\\)"`));
+  assert.match(pictureSnippet(wide, narrow, 'light'), new RegExp(`media="\\(max-width: ${from + 39}px\\)"`));
   // a column the wide figure never fits gets the narrow figure only
   const boxed = figureOf(parseSpec({ ...spec(), meta: { ...spec().meta, column: 720 } }));
   const only = pictureSnippet(boxed, narrow, 'light');
