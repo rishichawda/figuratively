@@ -572,6 +572,10 @@
         "label": {
           "type": "string"
         },
+        "show": {
+          "type": "boolean",
+          "description": "Also draw the label on the cable. Without this only screen readers get it."
+        },
         "turn": {
           "type": "string",
           "enum": [

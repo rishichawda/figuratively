@@ -57,7 +57,7 @@ const svg = await renderSvg(loadSpec('figure.json'), 'light');
 - Figures of parts and connections: flows, architectures, loops, lifecycles. No sequence, class, entity or Gantt diagrams.
 - You place things on a grid; there is no automatic placement.
 - Terminal lines, switch ports, app and checklist rows: 1 to 3 each. Text inside an object is short.
-- One edge per direction between two things. Edge labels are read by screen readers and not drawn.
+- One edge per direction between two things. Edge labels are read by screen readers; one is drawn only with `show: true`.
 - A figure has notes or steps, not both.
 - Rendering is checked in Chrome. Firefox and Safari are not yet verified.
 

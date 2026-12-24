@@ -43,7 +43,7 @@ Detail text sits inside the object and is short, about 6 to 14 characters.
 
 ## `edges`
 
-`from` and `to` (a node or group id), `label` (read by screen readers, not drawn), and optionally `turn`: `across-down` or `down-across` for a corner cable between different rows and columns. One edge per direction between two things.
+`from` and `to` (a node or group id), `label` (read by screen readers), and optionally `show`: `true` also draws the label beside the cable, where it needs free room, and `turn`: `across-down` or `down-across` for a corner cable between different rows and columns. One edge per direction between two things.
 
 ## `groups`
 

@@ -1,12 +1,13 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { EPSILON, SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
-import { textBox, type Box } from '../objects/index.ts';
+import { textBox, type Box, type TextRun } from '../objects/index.ts';
+import { textWidth } from '../text/measure.ts';
 import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
-export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; plug: Box }
+export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; plug: Box; samples: Point[]; tag?: { box: Box; run: Omit<TextRun, 'fill'> } }
 
 const SAMPLES = 50;
 
@@ -177,13 +178,51 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   };
   for (const [edge, i] of edges.map((e, i) => [e, i] as const).sort((a, b) => span(a[0]) - span(b[0])))
     routed.set(edge, one(edge, i));
-  return edges.map(e => routed.get(e)!);
+  const cables = edges.map(e => routed.get(e)!);
+  // last, when every cable a label could land on is known
+  edges.forEach((edge, i) => { if (edge.show) cables[i]!.tag = tag(l, edge, cables[i]!, cables); });
+  return cables;
 }
 
-function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d }: Path): Cable {
+/** The point half way along a path. */
+function halfway(samples: Point[]): Point {
+  const lengths = samples.slice(1).map((p, i) => Math.hypot(p.x - samples[i]!.x, p.y - samples[i]!.y));
+  let left = lengths.reduce((a, b) => a + b, 0) / 2;
+  const at = lengths.findIndex(length => (left -= length) <= 0);
+  const [p, q] = [samples[at]!, samples[at + 1]!];
+  const back = lengths[at] ? -left / lengths[at]! : 0;
+  return { x: q.x - (q.x - p.x) * back, y: q.y - (q.y - p.y) * back };
+}
+
+/** A label beside the middle of its cable: right or left of an upright stretch, above or below a level one. */
+function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNullable<Cable['tag']> {
+  const { size } = tokens.type.sub;
+  const clear = tokens.edgeLabel.clear;
+  const width = textWidth(edge.label, 'sans500', size);
+  const mid = halfway(cable.samples);
+  const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
+  const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
+  // far enough from the middle of the cable to clear a plug as well
+  const aside = tokens.plug.width / 2 + clear;
+  const at = cable.samples.reduce((best, p, i) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(cable.samples[best]!.x - mid.x, cable.samples[best]!.y - mid.y) ? i : best), 0);
+  const [before, after] = [cable.samples[Math.max(0, at - 1)]!, cable.samples[Math.min(cable.samples.length - 1, at + 1)]!];
+  const places = Math.abs(after.y - before.y) > Math.abs(after.x - before.x)
+    ? [{ x: mid.x + aside, y: mid.y - size / 2 }, { x: mid.x - aside - width, y: mid.y - size / 2 }]
+    : [{ x: mid.x - width / 2, y: mid.y - aside - size }, { x: mid.x - width / 2, y: mid.y + aside }];
+  const free = places.map(p => ({ ...p, w: width, h: size })).find(box => !(
+    box.x < clear || box.y < clear || (l.width > 0 && (box.x + box.w > l.width - clear || box.y + box.h > l.height - clear))
+    || [...l.nodes.values()].some(n => near(n.art, box, clear) || n.labels.some(label => near(textBox(label), box, clear)))
+    || [...l.groups.values()].some(g => near(g.titleBox, box, clear))
+    || l.notes.some(n => near(n.box, box, clear))
+    || cables.some(other => near(other.plug, box, 0) || other.samples.some(p => near(dot(p), box, tokens.stroke.cable / 2)) || (other.tag && near(other.tag.box, box, clear)))));
+  if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
+  return { box: free, run: { text: edge.label, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
+}
+
+function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d, samples }: Path): Cable {
   const { length, width } = tokens.plug;
   const plug: Box = toSide === 'left' || toSide === 'right'
     ? { x: toSide === 'left' ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
     : { x: to.x - width / 2, y: toSide === 'top' ? to.y - length : to.y, w: width, h: length };
-  return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug };
+  return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug, samples };
 }

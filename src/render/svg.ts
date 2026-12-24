@@ -63,6 +63,9 @@ const cable = (c: Cable, theme: Palette, fill?: string): string =>
   + (fill ? `<path id="${c.id}.fill" ${stroked(c.d, fill)} pathLength="100" stroke-dasharray="100" opacity="0"/>` : '')
   + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
 
+/** A drawn edge label, beside its cable. */
+const beside = (c: Cable, theme: Palette): string => (c.tag ? `<g id="${c.id}.label">${text({ ...c.tag.run, fill: theme.ink }, `${c.id}.text`)}</g>` : '');
+
 /** A note's number in a flat disc. */
 const mark = (n: number, x: number, y: number, id: string, theme: Palette): string =>
   `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${tokens.space.note.radius}" fill="${theme.noteMark}"/>`
@@ -85,6 +88,7 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
   const groups = [...l.groups.values()].sort((a, b) => a.depth - b.depth);
   const runs = [
     ...[...l.nodes.values()].flatMap(n => n.labels),
+    ...cables.flatMap(c => (c.tag ? [{ ...c.tag.run, fill: theme.ink }] : [])),
     ...groups.flatMap(g => g.titles),
     ...spec.nodes.flatMap(detailRuns),
     ...l.notes.flatMap(n => n.lines),
@@ -115,6 +119,7 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
     ...cables.map((c, i) => cable(c, theme, lit.has(c.id) ? fillOf(spec.edges[i]!.to) : undefined)),
+    ...cables.filter(c => c.tag).map(c => beside(c, theme)),
     ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
     ...highlights,
     ...l.notes.map(n => `<g id="note-${n.number}">${mark(n.number, n.mark.x, n.mark.y, `note-${n.number}.number`, theme)}${n.lines.map((t, i) => text(t, `note-${n.number}.line-${i + 1}`)).join('')}</g>`),
