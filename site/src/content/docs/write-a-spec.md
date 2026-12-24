@@ -43,4 +43,4 @@ figuratively check figure.json
 figuratively build figure.json --out ../figures
 ```
 
-`check` prints nothing when the figure passes. See [check findings](/figuratively/check-findings/) for what each message asks for, and [spec fields](/figuratively/reference/spec/) for every field.
+`check` prints nothing when the figure passes. See [check findings](/check-findings/) for what each message asks for, and [spec fields](/reference/spec/) for every field.

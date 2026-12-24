@@ -34,6 +34,6 @@ test('the packed package installs and runs as figuratively', () => {
 test('the package says where it lives', () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.repository.url, 'git+https://github.com/rishichawda/figuratively.git');
-  assert.equal(pkg.homepage, 'https://github.com/rishichawda/figuratively#readme');
+  assert.equal(pkg.homepage, 'https://figuratively.dev');
   assert.ok(pkg.keywords.length >= 4);
 });

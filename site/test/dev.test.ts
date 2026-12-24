@@ -8,7 +8,7 @@ test('the preview server serves every gallery file the landing page asks for', a
   const server = await dev({ root: fileURLToPath(new URL('..', import.meta.url)), server: { port: 0 }, logLevel: 'error' });
   try {
     const origin = `http://localhost:${server.address.port}`;
-    const html = await (await fetch(`${origin}/figuratively/`)).text();
+    const html = await (await fetch(`${origin}/`)).text();
     const files = [...new Set(html.match(/\/@fs\/[^"' >&]*\/gallery\/[^"' >&]+/g))];
     assert.ok(files.length > 8, `${files.length} gallery files on the page`);
     const refused: string[] = [];

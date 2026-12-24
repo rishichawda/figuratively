@@ -2,8 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://rishichawda.github.io',
-  base: '/figuratively',
+  site: 'https://figuratively.dev',
   // The pages show the repository's gallery, which is outside this folder.
   vite: { server: { fs: { allow: ['.', '../gallery'] } } },
   integrations: [starlight({

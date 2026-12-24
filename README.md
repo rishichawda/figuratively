@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-339933" alt="node 22.18 or later">
 </p>
 
-<p align="center"><a href="#install">Install</a> · <a href="#ask-your-agent">Ask your agent</a> · <a href="#what-you-get">What you get</a> · <a href="https://rishichawda.github.io/figuratively/">Docs</a></p>
+<p align="center"><a href="#install">Install</a> · <a href="#ask-your-agent">Ask your agent</a> · <a href="#what-you-get">What you get</a> · <a href="https://figuratively.dev/">Docs</a></p>
 
 ---
 
