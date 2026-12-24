@@ -223,7 +223,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
       // all inside or all outside, never across the wall
       || (near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear)))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.plug, box, 0) || dense(other.samples).some(p => near(dot(p), box, tokens.stroke.cable / 2)) || (other.tag && near(other.tag.box, box, clear)))));
+    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 : aside)) || (other.tag && near(other.tag.box, box, clear)))));
   if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
   return { box: free, run: { text: edge.label, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }

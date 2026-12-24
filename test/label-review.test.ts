@@ -52,3 +52,11 @@ test('a label does not straddle the wall of a container', () => {
     assert.ok(tag.x + tag.w <= wall || tag.x >= wall, `${container}: ${tag.x}..${tag.x + tag.w} over ${wall}`);
   }
 });
+
+test('a label sits nearer its own cable than any other', () => {
+  const f = wide(spec({ a: [0, 0], b: [0, 1] }, [edge('a', 'b', { show: true, label: 'ask' }), edge('b', 'a')]));
+  const [own, other] = f.cables;
+  const tag = own!.tag!.box;
+  const gap = (x: number) => Math.max(tag.x - x, x - (tag.x + tag.w), 0);
+  assert.ok(gap(other!.from.x) > gap(own!.from.x), `${gap(other!.from.x)} <= ${gap(own!.from.x)}`);
+});
