@@ -4,6 +4,34 @@ import type { Box } from '../objects/index.ts';
 
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
+export interface Point { x: number; y: number }
+
+const middle = (b: Box, side: Side): Point =>
+  side === 'left' || side === 'right'
+    ? { x: side === 'left' ? b.x : b.x + b.w, y: b.y + b.h / 2 }
+    : { x: b.x + b.w / 2, y: side === 'top' ? b.y : b.y + b.h };
+
+/** The ends of a corner cable; `across` sets off sideways and arrives from above or below. */
+export function turnEnds(l: Layout, from: string, to: string, turn: 'across-down' | 'down-across') {
+  const [a, b] = [target(l, from), target(l, to)];
+  const across = turn === 'across-down';
+  const right = b.x + b.w / 2 > a.x + a.w / 2;
+  const below = b.y + b.h / 2 > a.y + a.h / 2;
+  const fromSide: Side = across ? (right ? 'right' : 'left') : (below ? 'bottom' : 'top');
+  const toSide: Side = across ? (below ? 'top' : 'bottom') : (right ? 'left' : 'right');
+  // below a node, cables clear its labels
+  const boxOf = (id: string, side: Side): Box => {
+    const node = l.nodes.get(id);
+    return node && side === 'bottom' ? { x: node.art.x, y: node.box.y, w: node.art.w, h: node.box.h + tokens.space.labelGap } : target(l, id);
+  };
+  const start = middle(boxOf(from, fromSide), fromSide);
+  const end = middle(boxOf(to, toSide), toSide);
+  // how far each leg runs the right way; negative when the nodes share a row or column
+  const x = (end.x - start.x) * (right ? 1 : -1);
+  const y = (end.y - start.y) * (below ? 1 : -1);
+  return { from: start, to: end, fromSide, toSide, x, y, right, below };
+}
+
 export function sides(a: Box, b: Box): [Side, Side] {
   if (a.x + a.w <= b.x) return ['right', 'left'];
   if (b.x + b.w <= a.x) return ['left', 'right'];

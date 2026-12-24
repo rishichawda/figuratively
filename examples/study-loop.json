@@ -1,0 +1,19 @@
+{
+  "meta": { "id": "study-loop", "title": "A loop for learning by building", "alt": "Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers, then ask again.", "themes": ["light"] },
+  "nodes": [
+    { "id": "ask", "kind": "question", "title": "Ask", "lines": ["What to learn?"], "detail": { "text": "how fast?" } },
+    { "id": "scope", "kind": "checklist", "title": "Scope", "lines": ["Smallest test"], "detail": { "rows": ["one box", "one path", "one load"] } },
+    { "id": "run", "kind": "timer", "title": "Run", "lines": ["Build, measure"], "detail": { "value": "42 ms" } },
+    { "id": "explain", "kind": "chart", "title": "Explain", "lines": ["What it means"], "detail": { "label": "p95" } }
+  ],
+  "edges": [
+    { "from": "ask", "to": "scope", "label": "narrow the question", "turn": "across-down" },
+    { "from": "scope", "to": "run", "label": "build it", "turn": "down-across" },
+    { "from": "run", "to": "explain", "label": "read the numbers", "turn": "across-down" },
+    { "from": "explain", "to": "ask", "label": "ask the next question", "turn": "down-across" }
+  ],
+  "layout": {
+    "wide": { "ask": { "col": 1, "row": 0 }, "scope": { "col": 2, "row": 1 }, "run": { "col": 1, "row": 2 }, "explain": { "col": 0, "row": 1 } },
+    "narrow": { "at": { "ask": { "col": 0, "row": 0 }, "scope": { "col": 0, "row": 1 }, "run": { "col": 0, "row": 2 }, "explain": { "col": 0, "row": 3 } } }
+  }
+}

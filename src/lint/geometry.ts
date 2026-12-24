@@ -28,6 +28,8 @@ export function geometry({ spec, layout, cables }: Figure): Finding[] {
   spec.edges.forEach((edge, i) => {
     const cable = cables[i]!;
     const lane = cable.fromSide === cable.toSide;
+    // a corner cable has its ends computed for it
+    if (edge.turn) return;
     const { a, b } = lane ? { a: target(layout, edge.from), b: target(layout, edge.to) } : attach(layout, edge.from, edge.to);
     if (!onEdge(cable.from, a) || !onEdge(cable.to, b)) add([cable.id], `${cable.id} does not end on "${edge.from}" and "${edge.to}"`);
   });

@@ -545,6 +545,14 @@
         },
         "label": {
           "type": "string"
+        },
+        "turn": {
+          "type": "string",
+          "enum": [
+            "across-down",
+            "down-across"
+          ],
+          "description": "A corner cable: which way it sets off."
         }
       },
       "required": [

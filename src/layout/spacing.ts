@@ -1,7 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import type { Box } from '../objects/index.ts';
 import type { Layout } from './layout.ts';
-import { attach } from '../route/ports.ts';
+import { attach, turnEnds } from '../route/ports.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 
 export class SpacingError extends Error {
@@ -63,7 +63,17 @@ export function violations(l: Layout, edges: EdgeSpec[] = []): Violation[] {
     }
   }
   const { minCableRun } = tokens.space;
-  for (const { from, to } of edges) {
+  for (const { from, to, turn } of edges) {
+    if (turn) {
+      const ends = turnEnds(l, from, to, turn);
+      for (const axis of ['x', 'y'] as const) {
+        const actual = ends[axis];
+        if (actual < 0 || actual >= minCableRun / 2 - EPSILON) continue;
+        const forward = axis === 'x' ? ends.right : ends.below;
+        found.push({ a: forward ? from : to, b: forward ? to : from, required: minCableRun / 2, actual, axis });
+      }
+      continue;
+    }
     const { fromSide, a, b } = attach(l, from, to);
     const forward = fromSide === 'right' || fromSide === 'bottom';
     const axis = fromSide === 'left' || fromSide === 'right' ? 'x' : 'y';

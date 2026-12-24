@@ -53,7 +53,9 @@ export function narrowSpec(spec: Spec): Narrowed {
   }
   const edges = new Map<string, EdgeSpec>();
   for (const e of spec.edges) {
-    const edge = { ...e, from: to(e.from), to: to(e.to) };
+    // one column has no corners to turn
+    const { turn: _turn, ...rest } = e;
+    const edge = { ...rest, from: to(e.from), to: to(e.to) };
     if (!edges.has(`${edge.from}>${edge.to}`)) edges.set(`${edge.from}>${edge.to}`, edge);
   }
 

@@ -40,7 +40,11 @@ export type Themes = Theme[];
 /** @minItems 1 */
 export type Nodes = NodeSpec[];
 
-export interface EdgeSpec { from: string; to: string; label: string }
+export interface EdgeSpec {
+  from: string; to: string; label: string;
+  /** A corner cable: which way it sets off. */
+  turn?: 'across-down' | 'down-across';
+}
 export interface GroupSpec { id: Id; title: string; members: AtLeastOne; container?: Container; role?: Role }
 
 export type Grid = Record<string, { col: number; row: number }>;

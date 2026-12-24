@@ -2,11 +2,10 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
 import { textBox, type Box } from '../objects/index.ts';
-import { attach, target, type Side } from './ports.ts';
+import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
-interface Point { x: number; y: number }
 export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; plug: Box }
 
 const SAMPLES = 50;
@@ -23,6 +22,7 @@ function port(b: Box, side: Side, fraction: number): Point {
 function fractions(edges: EdgeSpec[], l: Layout): Map<string, number> {
   const walls = new Map<string, { key: string; order: number }[]>();
   for (const [i, e] of edges.entries()) {
+    if (e.turn) continue;
     const { fromSide, toSide } = attach(l, e.from, e.to);
     for (const [end, other, side, key] of [[e.from, e.to, fromSide, `${i}:from`], [e.to, e.from, toSide, `${i}:to`]] as const) {
       if (!l.groups.has(end)) continue;
@@ -66,6 +66,19 @@ function curve(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
     y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
   }));
   return { from, to, fromSide, toSide, level, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
+}
+
+/** One quarter curve: both control points pull towards the corner. */
+function corner(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
+  const across = fromSide === 'left' || fromSide === 'right';
+  const at = across ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+  const pull = (p: Point) => ({ x: p.x + (at.x - p.x) * 0.7, y: p.y + (at.y - p.y) * 0.7 });
+  const [c1, c2] = [pull(from), pull(to)];
+  const samples = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
+    x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
+    y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
+  }));
+  return { from, to, fromSide, toSide, level: across, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
 }
 
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
@@ -113,6 +126,15 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
 
   return edges.map((edge, i) => {
     const name = `edge ${edge.from}->${edge.to}`;
+    if (edge.turn) {
+      const ends = turnEnds(l, edge.from, edge.to, edge.turn);
+      if (Math.min(ends.x, ends.y) < tokens.space.minCableRun / 2)
+        throw new SpacingError(`${name}: a corner cable needs its ends in different rows and columns`);
+      const path = corner(ends.from, ends.to, ends.fromSide, ends.toSide);
+      const why = obstacle(l, edge, path);
+      if (why) throw new SpacingError(`${name} ${why}`);
+      return finished(edge, path);
+    }
     const direct = attach(l, edge.from, edge.to);
     const straight = curve(
       port(direct.a, direct.fromSide, spread.get(`${i}:from`) ?? 0.5), port(direct.b, direct.toSide, spread.get(`${i}:to`) ?? 0.5),
@@ -131,11 +153,14 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
     }
     if (problem) throw new SpacingError(`${name} ${problem}`);
 
-    const { from, to, fromSide, toSide, d } = chosen;
-    const { length, width } = tokens.plug;
-    const plug: Box = toSide === 'left' || toSide === 'right'
-      ? { x: toSide === 'left' ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
-      : { x: to.x - width / 2, y: toSide === 'top' ? to.y - length : to.y, w: width, h: length };
-    return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug };
+    return finished(edge, chosen);
   });
+}
+
+function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d }: Path): Cable {
+  const { length, width } = tokens.plug;
+  const plug: Box = toSide === 'left' || toSide === 'right'
+    ? { x: toSide === 'left' ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
+    : { x: to.x - width / 2, y: toSide === 'top' ? to.y - length : to.y, w: width, h: length };
+  return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug };
 }

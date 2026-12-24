@@ -53,7 +53,16 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
   const gaps: Gaps = {
-    columns: columns.slice(1).map(() => options.columnGap ?? tokens.space.columnGap),
+    columns: columns.slice(1).map((col, i) => {
+      const crossed = spec.edges.some(e => {
+        if (e.turn) return false;
+        const [a, b] = [e.from, e.to].map(id => cells(spec, id).map(c => c.col));
+        return (Math.max(...a!) <= columns[i]! && Math.min(...b!) >= col) || (Math.max(...b!) <= columns[i]! && Math.min(...a!) >= col);
+      });
+      const gap = options.columnGap ?? tokens.space.columnGap;
+      // columns joined by no straight cable start close and widen only as needed
+      return crossed || !spec.edges.some(e => e.turn) ? gap : tokens.space.sibling;
+    }),
     pitch: Math.max(...[...boxes.values()].map(b => b.h)) + tokens.space.rowGap,
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
