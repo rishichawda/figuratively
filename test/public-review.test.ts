@@ -8,3 +8,8 @@ const skill = () => read('skills/guide-figure/SKILL.md');
 test('the skill asks for a draft alt before the first check', () => {
   assert.match(skill(), /draft `meta\.alt`[\s\S]*node dist\/cli\.js check/);
 });
+
+test('the skill says what happens to a wide figure that does not fit', () => {
+  assert.match(skill(), /no `<picture>`/);
+  assert.match(skill(), /two columns/);
+});
