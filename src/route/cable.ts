@@ -194,6 +194,13 @@ function halfway(samples: Point[]): Point {
   return { x: q.x - (q.x - p.x) * back, y: q.y - (q.y - p.y) * back };
 }
 
+/** Samples close enough together that nothing fits between two of them. */
+const dense = (samples: Point[]): Point[] => samples.slice(1).flatMap((q, i) => {
+  const p = samples[i]!;
+  const steps = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 2));
+  return Array.from({ length: steps + 1 }, (_, k) => ({ x: p.x + ((q.x - p.x) * k) / steps, y: p.y + ((q.y - p.y) * k) / steps }));
+});
+
 /** A label beside the middle of its cable: right or left of an upright stretch, above or below a level one. */
 function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNullable<Cable['tag']> {
   const { size } = tokens.type.sub;
@@ -214,7 +221,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
     || [...l.nodes.values()].some(n => near(n.art, box, clear) || n.labels.some(label => near(textBox(label), box, clear)))
     || [...l.groups.values()].some(g => near(g.titleBox, box, clear))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.plug, box, 0) || other.samples.some(p => near(dot(p), box, tokens.stroke.cable / 2)) || (other.tag && near(other.tag.box, box, clear)))));
+    || cables.some(other => near(other.plug, box, 0) || dense(other.samples).some(p => near(dot(p), box, tokens.stroke.cable / 2)) || (other.tag && near(other.tag.box, box, clear)))));
   if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
   return { box: free, run: { text: edge.label, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }

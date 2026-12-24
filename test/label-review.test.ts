@@ -28,3 +28,15 @@ test('the breakpoint counts the page padding beside the column', () => {
   const n = figureOf(spec({ a: [0, 0], b: [1, 0] }, []), 'light', 'wide');
   assert.ok(pictureSnippet(n, n, 'light').includes(`max-width: ${servedFrom(n) + 39}px`));
 });
+
+test('a label is never put over a long cable that crosses it', () => {
+  for (let rows = 7; rows <= 13; rows++) {
+    const fill = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`f${i}`, [0, i + 2] as [number, number]]));
+    const s = spec({ c: [1, 0], d: [1, rows], a: [0, 1], b: [2, 1], ...fill }, [edge('c', 'd'), edge('a', 'b', { show: true, label: 'revise' })]);
+    let f: ReturnType<typeof wide>;
+    try { f = wide(s); } catch { continue; }
+    const tag = f.cables[1]!.tag!.box;
+    const long = f.cables[0]!;
+    assert.ok(long.from.x < tag.x || long.from.x > tag.x + tag.w, `rows ${rows}: ${long.from.x} in ${tag.x}..${tag.x + tag.w}`);
+  }
+});
