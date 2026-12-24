@@ -5,6 +5,7 @@
     "themes": [
       "light"
     ],
+    "motion": "flow",
     "alt": "A load generator sends requests to a load balancer, which shares them between three app replicas. The replicas use one Redis cache and one Postgres database."
   },
   "nodes": [
