@@ -1,0 +1,37 @@
+# Sends a published GitHub release to npm's staging area. A maintainer then approves it with 2FA,
+# and only then can anyone install it.
+name: publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          # no cache in a job that publishes
+          package-manager-cache: false
+      - name: The tag names the version in package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci --ignore-scripts
+      # the browser tests skip without Chrome; this step fails instead
+      - run: node src/cli.ts check examples/scale-out-lab.json
+      - run: npm run check
+      - name: Stage the package
+        env:
+          DIST_TAG: ${{ github.event.release.prerelease && 'alpha' || 'latest' }}
+        run: npm stage publish --tag "$DIST_TAG"
