@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { Ajv, type ErrorObject } from 'ajv';
+import schema from '../../schema/figure.schema.json' with { type: 'json' };
+import type { Spec } from './types.ts';
+
+export class SpecError extends Error {
+  override name = 'SpecError';
+}
+
+const validate = new Ajv({ allErrors: false, strict: false }).compile(schema);
+
+const describe = (e: ErrorObject): string =>
+  `${e.instancePath || '/'} ${e.message}${e.params.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`;
+
+export function parseSpec(json: unknown): Spec {
+  if (!validate(json)) throw new SpecError([...new Set((validate.errors ?? []).map(describe))].join('; '));
+  const spec = json as Spec;
+  checkReferences(spec);
+  return spec;
+}
+
+export function loadSpec(path: string): Spec {
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (e) {
+    throw new SpecError(`cannot read ${path}: ${(e as Error).message}`);
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch (e) {
+    throw new SpecError(`${path} is not valid JSON: ${(e as Error).message}`);
+  }
+  return parseSpec(json);
+}
+
+function checkReferences(spec: Spec): void {
+  const groups = spec.groups ?? [];
+  const ids = new Set<string>();
+  for (const { id } of [...spec.nodes, ...groups]) {
+    if (ids.has(id)) throw new SpecError(`duplicate id "${id}"`);
+    ids.add(id);
+  }
+  for (const { from, to } of spec.edges)
+    for (const end of [from, to])
+      if (!ids.has(end)) throw new SpecError(`edge ${from}->${to}: unknown id "${end}"`);
+
+  const parent = new Map<string, string>();
+  for (const group of groups)
+    for (const member of group.members) {
+      if (!ids.has(member)) throw new SpecError(`group "${group.id}": unknown id "${member}"`);
+      if (parent.has(member)) throw new SpecError(`"${member}" is in two groups`);
+      parent.set(member, group.id);
+    }
+  for (const { id } of groups) {
+    const seen = new Set<string>();
+    for (let at: string | undefined = id; at; at = parent.get(at)) {
+      if (seen.has(at)) throw new SpecError(`group cycle at "${at}"`);
+      seen.add(at);
+    }
+  }
+
+  const cells = new Map<string, string>();
+  for (const { id } of spec.nodes) {
+    const cell = spec.layout.wide[id];
+    if (!cell) throw new SpecError(`layout: no position for "${id}"`);
+    const key = `${cell.col},${cell.row}`;
+    const other = cells.get(key);
+    if (other) throw new SpecError(`layout: "${other}" and "${id}" share a cell`);
+    cells.set(key, id);
+  }
+}

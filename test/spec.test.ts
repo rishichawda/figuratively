@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { loadSpec, parseSpec } from '../src/spec/load.ts';
+import { generateSchema } from '../scripts/gen-schema.ts';
+import { example, spec } from './helpers.ts';
+
+test('the example loads', () => assert.equal(loadSpec(example.pathname).nodes.length, 7));
+const bad: [string, (s: any) => void, RegExp][] = [
+  ['unknown edge end', s => (s.edges[0].to = 'nope'), /edge client->nope: unknown id "nope"/],
+  ['duplicate id', s => (s.nodes[1].id = 'client'), /duplicate id "client"/],
+  ['node in two groups', s => s.groups[1].members.push('app1'), /"app1" is in two groups/],
+  ['group contains itself', s => s.groups[0].members.push('network'), /group cycle/],
+  ['node without position', s => delete s.layout.wide.lb, /no position for "lb"/],
+  ['two nodes in one cell', s => (s.layout.wide.app2 = { col: 2, row: 0 }), /"app1" and "app2" share a cell/],
+  ['extra property', s => (s.groups[0].width = 10), /width/],
+  ['unknown kind', s => (s.nodes[0].kind = 'blob'), /kind/],
+  ['unknown group member', s => s.groups[0].members.push('ghost'), /group "replicas": unknown id "ghost"/],
+];
+for (const [name, mutate, message] of bad)
+  test(name, () => { const s = spec(); mutate(s); assert.throws(() => parseSpec(s), { name: 'SpecError', message }); });
+test('a missing file and broken JSON are spec errors', () => {
+  assert.throws(() => loadSpec('nope.json'), { name: 'SpecError', message: /nope\.json/ });
+  assert.throws(() => loadSpec(new URL('./spec.test.ts', import.meta.url).pathname), { name: 'SpecError', message: /not valid JSON/ });
+});
+test('committed schema matches the types', () => assert.equal(generateSchema(), readFileSync(new URL('../schema/figure.schema.json', import.meta.url), 'utf8')));

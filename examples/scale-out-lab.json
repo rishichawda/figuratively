@@ -1,0 +1,29 @@
+{
+  "meta": { "id": "scale-out-lab", "title": "The scale-out lab", "themes": ["light"],
+    "alt": "A load generator sends requests to a load balancer, which shares them between three app replicas. The replicas use one Redis cache and one Postgres database." },
+  "nodes": [
+    { "id": "client", "kind": "terminal", "title": "Load generator", "lines": ["curl loop :curl"], "detail": { "lines": ["$ curl lb:80", "200 OK", "200 OK"] } },
+    { "id": "lb", "kind": "switch", "title": "Load balancer", "lines": ["round robin :80"], "detail": { "ports": ["a1", "a2", "a3"] } },
+    { "id": "app1", "kind": "app", "title": "App 1", "lines": ["container :3000"], "detail": { "rows": ["GET", "POST", "GET"] } },
+    { "id": "app2", "kind": "app", "title": "App 2", "lines": ["container :3000"], "detail": { "rows": ["GET", "POST", "GET"] } },
+    { "id": "app3", "kind": "app", "title": "App 3", "lines": ["container :3000"], "detail": { "rows": ["GET", "POST", "GET"] } },
+    { "id": "redis", "kind": "chip", "title": "Redis", "lines": ["shared cache :6379"], "detail": { "label": "hits", "value": "4821" } },
+    { "id": "postgres", "kind": "database", "title": "Postgres", "lines": ["single primary :5432"], "detail": { "table": "users" } }
+  ],
+  "groups": [
+    { "id": "replicas", "title": "3 app replicas", "members": ["app1", "app2", "app3"], "role": "app" },
+    { "id": "network", "title": "docker network on your machine", "members": ["lb", "replicas", "redis", "postgres"] }
+  ],
+  "edges": [
+    { "from": "client", "to": "lb", "label": "HTTP requests" },
+    { "from": "lb", "to": "app1", "label": "to App 1" },
+    { "from": "lb", "to": "app2", "label": "to App 2" },
+    { "from": "lb", "to": "app3", "label": "to App 3" },
+    { "from": "replicas", "to": "redis", "label": "every app uses Redis" },
+    { "from": "replicas", "to": "postgres", "label": "every app uses Postgres" }
+  ],
+  "layout": { "wide": {
+    "client": { "col": 0, "row": 1 }, "lb": { "col": 1, "row": 1 },
+    "app1": { "col": 2, "row": 0 }, "app2": { "col": 2, "row": 1 }, "app3": { "col": 2, "row": 2 },
+    "redis": { "col": 3, "row": 0.5 }, "postgres": { "col": 3, "row": 1.5 } } }
+}

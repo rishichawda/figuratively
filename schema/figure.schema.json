@@ -1,0 +1,385 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Spec",
+  "definitions": {
+    "Spec": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string"
+            },
+            "themes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Theme"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "alt",
+            "themes"
+          ],
+          "additionalProperties": false
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeSpec"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EdgeSpec"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GroupSpec"
+          }
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "wide": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "col": {
+                    "type": "number"
+                  },
+                  "row": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "col",
+                  "row"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "wide"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "meta",
+        "nodes",
+        "edges",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    "Theme": {
+      "type": "string",
+      "const": "light"
+    },
+    "NodeSpec": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "terminal"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "lines"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "switch"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "ports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "ports"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "app"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "rows"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chip"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "database"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "table"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        }
+      ]
+    },
+    "EdgeSpec": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "GroupSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "container": {
+          "$ref": "#/definitions/Container"
+        },
+        "role": {
+          "$ref": "#/definitions/Role"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "Container": {
+      "type": "string",
+      "enum": [
+        "well",
+        "flat",
+        "brackets",
+        "platform"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "client",
+        "lb",
+        "app",
+        "cache",
+        "db"
+      ]
+    }
+  }
+}
