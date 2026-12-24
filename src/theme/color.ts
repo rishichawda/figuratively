@@ -36,8 +36,10 @@ export function hsl(hex: string, lightness: number, saturation: number): string 
 
 /** The lightest muted colour of this hue that still reaches `floor` contrast on `ground`. */
 export function softEdge(color: string, ground: string, floor = 3.2): string {
-  for (let step = 100; step >= 0; step--) {
-    const edge = hsl(color, step / 100, 0.28);
+  const darkGround = contrast('#FFFFFF', ground) > contrast('#000000', ground);
+  for (let step = 0; step <= 100; step++) {
+    // start at the faintest end: white on a light ground, black on a dark one
+    const edge = hsl(color, (darkGround ? step : 100 - step) / 100, 0.28);
     if (contrast(edge, ground) >= floor) return edge;
   }
   throw new RangeError(`no colour of ${color} reaches ${floor} on ${ground}`);

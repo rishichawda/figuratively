@@ -90,11 +90,16 @@
       "items": {
         "$ref": "#/definitions/Theme"
       },
-      "minItems": 1
+      "minItems": 1,
+      "uniqueItems": true
     },
     "Theme": {
       "type": "string",
-      "const": "light"
+      "enum": [
+        "light",
+        "dusk",
+        "mono"
+      ]
     },
     "Nodes": {
       "type": "array",

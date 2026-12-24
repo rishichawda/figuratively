@@ -1,4 +1,4 @@
-export type Theme = 'light';
+export type Theme = 'light' | 'dusk' | 'mono';
 export type Role = 'client' | 'lb' | 'app' | 'cache' | 'db';
 export type Container = 'well' | 'flat' | 'brackets' | 'platform';
 
@@ -25,7 +25,10 @@ export type NodeSpec = Base & (
 /** @minItems 1 */
 export type AtLeastOne = string[];
 
-/** @minItems 1 */
+/**
+ * @minItems 1
+ * @uniqueItems true
+ */
 export type Themes = Theme[];
 
 /** @minItems 1 */

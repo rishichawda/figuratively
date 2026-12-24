@@ -1,6 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textWidth, type Face } from '../text/measure.ts';
 import type { NodeSpec } from '../spec/types.ts';
+import type { Palette } from '../theme/theme.ts';
 import { checkText, slotSvg, type Drawing, type Slot } from './shared.ts';
 import { terminal } from './terminal.ts';
 import { networkSwitch } from './switch.ts';
@@ -20,37 +21,37 @@ export function textBox(run: TextRun): Box {
   return { x: run.x - w / 2, y: run.y - run.size * 0.8, w, h: run.size };
 }
 
-function drawing(node: NodeSpec): Drawing {
+function drawing(node: NodeSpec, p: Palette): Drawing {
   switch (node.kind) {
-    case 'terminal': return terminal(node);
-    case 'switch': return networkSwitch(node);
-    case 'app': return app(node);
-    case 'chip': return chip(node);
-    case 'database': return database(node);
+    case 'terminal': return terminal(node, p);
+    case 'switch': return networkSwitch(node, p);
+    case 'app': return app(node, p);
+    case 'chip': return chip(node, p);
+    case 'database': return database(node, p);
   }
 }
 
 /** The text drawn inside the object, in its own coordinates. */
-export const slotsOf = (node: NodeSpec): Slot[] => drawing(node).slots;
+export const slotsOf = (node: NodeSpec, p: Palette = tokens.light): Slot[] => drawing(node, p).slots;
 
 /** SVG children in the object's own coordinates. */
-export function drawObject(node: NodeSpec): string {
-  const { shapes, slots } = drawing(node);
+export function drawObject(node: NodeSpec, p: Palette = tokens.light): string {
+  const { shapes, slots } = drawing(node, p);
   return shapes + slots.map((s, i) => slotSvg(node.id, s, i)).join('');
 }
 
 /** The text drawn inside the object, for font subsetting. */
 export const detailRuns = (node: NodeSpec): { text: string; face: Face }[] =>
-  drawing(node).slots.map(s => ({ text: checkText(`node "${node.id}"`, s.text, s.face), face: s.face }));
+  drawing(node, tokens.light).slots.map(s => ({ text: checkText(`node "${node.id}"`, s.text, s.face), face: s.face }));
 
-export function nodeBox(node: NodeSpec): NodeBox {
+export function nodeBox(node: NodeSpec, p: Palette = tokens.light): NodeBox {
   const size = tokens.objects[node.kind];
   const art = { w: size.w * size.scale, h: size.h * size.scale };
   const { title, sub } = tokens.type;
   const top = art.h + tokens.space.labelGap;
   const lines = [
-    { text: node.title, face: 'sans700' as const, size: title.size, y: top + 20, fill: tokens.light.ink },
-    ...node.lines.map((text, i) => ({ text, face: 'sans500' as const, size: sub.size, y: top + title.line + sub.size + i * sub.line, fill: tokens.light.sub })),
+    { text: node.title, face: 'sans700' as const, size: title.size, y: top + 20, fill: p.ink },
+    ...node.lines.map((text, i) => ({ text, face: 'sans500' as const, size: sub.size, y: top + title.line + sub.size + i * sub.line, fill: p.sub })),
   ].map(run => ({ ...run, text: checkText(`node "${node.id}"`, run.text, run.face) }));
   const w = Math.max(art.w, ...lines.map(l => textWidth(l.text, l.face, l.size)));
   return {

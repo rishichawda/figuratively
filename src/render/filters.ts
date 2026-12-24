@@ -1,9 +1,8 @@
-import tokens from '../theme/tokens.json' with { type: 'json' };
+import type { Palette } from '../theme/theme.ts';
 import { hsl } from '../theme/color.ts';
 
 /** Two soft layers under anything that stands on the page. */
-export function objectShadow(): string {
-  const { shadow, shadowAlpha } = tokens.light;
+export function objectShadow({ shadow, shadowAlpha }: Palette): string {
   const layer = (dy: number, blur: number) => `<feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="${shadow}" flood-opacity="${shadowAlpha}"/>`;
   return `<filter id="object-shadow" x="-30%" y="-30%" width="160%" height="170%">${layer(1, 1)}${layer(8, 7)}</filter>`;
 }

@@ -4,6 +4,7 @@ import { textWidth, missingGlyphs, type Face } from '../text/measure.ts';
 import { clean, esc, fmt } from '../render/xml.ts';
 import { SpecError } from '../spec/load.ts';
 import type { Role } from '../spec/types.ts';
+import type { Palette } from '../theme/theme.ts';
 
 /** A piece of text inside an object, in the object's own coordinates. */
 export interface Slot { text: string; face: Face; x: number; y: number; fill: string; max: number; size?: number; anchor?: 'middle';
@@ -12,10 +13,10 @@ export interface Slot { text: string; face: Face; x: number; y: number; fill: st
 
 export interface Drawing { shapes: string; slots: Slot[] }
 
-export function palette(role: Role) {
-  const [hue, deep] = tokens.light.roles[role] as [string, string];
-  const { lightness, saturation } = tokens.light.tint;
-  return { hue, deep, tint: hsl(hue, lightness, saturation), edge: softEdge(deep, tokens.light.zone) };
+export function palette(role: Role, p: Palette) {
+  const [hue, deep] = p.roles[role] as [string, string];
+  const { lightness, saturation } = p.tint;
+  return { hue, deep, tint: hsl(hue, lightness, saturation), edge: softEdge(deep, p.zone, p.edgeFloor) };
 }
 
 export const outline = (edge: string): string => `stroke="${edge}" stroke-width="${tokens.stroke.outline}"`;

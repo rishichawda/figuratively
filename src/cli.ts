@@ -32,8 +32,10 @@ async function main(): Promise<number> {
     const spec = loadSpec(args.path);
     const found = lint(spec);
     if (args.command === 'check' && !found.length) {
-      const figure = figureOf(spec);
-      for (const theme of spec.meta.themes) found.push(...await browserCheck(await renderSvg(spec, theme), figure, [360, figure.layout.width]));
+      for (const theme of spec.meta.themes) {
+        const figure = figureOf(spec, theme);
+        found.push(...await browserCheck(await renderSvg(spec, theme), figure, [360, figure.layout.width]));
+      }
     }
     if (found.length) {
       console.error(formatFindings(found));

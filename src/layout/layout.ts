@@ -3,6 +3,7 @@ import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
 import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
+import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Violation } from './spacing.ts';
 
 export interface PlacedNode { id: string; box: Box; art: Box; labels: TextRun[] }
@@ -37,8 +38,8 @@ const union = (boxes: Box[]): Box => {
 
 const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-export function layout(spec: Spec): Layout {
-  const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n)]));
+export function layout(spec: Spec, p: Palette = tokens.light): Layout {
+  const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n, p)]));
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
   const gaps: Gaps = {
@@ -47,7 +48,7 @@ export function layout(spec: Spec): Layout {
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
-    const placed = place(spec, boxes, columns, rows, gaps);
+    const placed = place(spec, boxes, columns, rows, gaps, p);
     const first = violations(placed, spec.edges)[0];
     if (!first) return placed;
     if (round === rounds || !widen(spec, columns, rows, gaps, first))
@@ -78,7 +79,7 @@ function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: G
   return true;
 }
 
-function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps): Layout {
+function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette): Layout {
   const col = (id: string) => columns.indexOf(spec.layout.wide[id]!.col);
   const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => boxes.get(n.id)!.w)));
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
@@ -112,7 +113,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const done = groups.get(g.id);
     if (done) return done;
     const children = g.members.map(m => (specs.has(m) ? build(specs.get(m)!) : nodes.get(m)!).box);
-    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g));
+    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p);
     groups.set(g.id, group);
     return group;
   };
@@ -148,7 +149,7 @@ function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: Gr
 }
 
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[]): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
@@ -175,7 +176,7 @@ function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, inc
     members: g.members,
     box: { x: left, y: content.y - pad, w, h: content.h + 2 * pad },
     titleBox,
-    title: { text, face: 'sans600', size, x: titleX + titleWidth / 2, y: titleBox.y + 15, fill: tokens.light.sub },
+    title: { text, face: 'sans600', size, x: titleX + titleWidth / 2, y: titleBox.y + 15, fill: p.sub },
     depth: 0,
     container: g.container ?? 'well',
     ...(g.role ? { role: g.role } : {}),
