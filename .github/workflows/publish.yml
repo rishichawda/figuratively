@@ -7,7 +7,10 @@ on:
 permissions:
   contents: read
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
   stage:
+    needs: test
     runs-on: ubuntu-latest
     environment: npm
     permissions:

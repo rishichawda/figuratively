@@ -1,6 +1,10 @@
 # The tests and the build on each system people run the generator on.
 name: test
-on: [push, pull_request]
+# release and publish call it too
+on:
+  push:
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:

@@ -19,5 +19,5 @@ test('the publish workflow checks before it stages, on an npm that can, with eve
   const at = (part: string) => workflow.indexOf(part);
   assert.ok(at('package.json') >= 0 && at('npm ci --ignore-scripts') > 0);
   assert.ok(at('npm run check') > 0 && at('npm run check') < at('npm stage publish'));
-  for (const use of workflow.match(/uses: .*/g)!) assert.match(use, /@[0-9a-f]{40} # v\d/);
+  for (const use of workflow.match(/uses: (?!\.\/).*/g)!) assert.match(use, /@[0-9a-f]{40} # v\d/);
 });
