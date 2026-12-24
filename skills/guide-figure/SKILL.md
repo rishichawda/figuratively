@@ -20,7 +20,7 @@ npm run build
 
 1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
 2. **Pick kinds and motion.** Each thing gets the drawn object closest to what it is; use `icon` when none fits. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
-3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 360 px figure is a second layout, not a shrunk copy. Set `meta.column` if you know the width of the article column.
+3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 360 px figure is a second layout, not a shrunk copy. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 8 replaces it.
 4. **Check it.**
    ```sh
    node dist/cli.js check figure.json
@@ -63,4 +63,4 @@ node dist/cli.js build figure.json --format gif --out figures
 - A title that is a sentence. Titles are names; put one detail in `lines`.
 - Drawing identical copies in the narrow layout. Use `layout.narrow.stacks`.
 - Motion that carries a fact the still figure lacks.
-- Writing alt text before looking.
+- Keeping the draft alt text.
