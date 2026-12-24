@@ -197,7 +197,11 @@ function fit(l: Layout, width: number): Layout {
   const { margin } = tokens.space.narrow;
   const all = extent(l);
   if (all.w + 2 * margin > width + 1e-6)
-    throw new SpacingError(`the figure is ${Math.ceil(all.w + 2 * margin)} px wide; it has to fit ${width} px`);
+  {
+    const widest = [...l.nodes.values()].reduce((a, b) => (b.box.w > a.box.w ? b : a));
+    throw new SpacingError(`the figure is ${Math.ceil(all.w + 2 * margin)} px wide; it has to fit ${width} px. `
+      + `"${widest.id}" is ${Math.ceil(widest.box.w)} px wide; shorten its text, or give it a row of its own`);
+  }
   move(l, (width - all.w) / 2, margin);
   return { ...l, width, height: all.h + 2 * margin };
 }

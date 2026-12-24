@@ -49,3 +49,8 @@ test('a word longer than the line breaks and stays on the canvas', () => {
   }
   assert.ok(figureOf(s).layout.notes[0]!.box.w <= 200);
 });
+test('a narrow figure that is too wide names the widest part', () => {
+  const s: any = spec();
+  s.nodes.find((n: any) => n.id === 'redis').lines = ['a shared cache that every one of the app containers writes into all day'];
+  assert.ok(lint(parseSpec(s)).some(f => f.gate === 'narrow' && /"redis" is \d+ px wide/.test(f.message)));
+});
