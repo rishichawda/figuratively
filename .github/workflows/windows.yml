@@ -1,0 +1,22 @@
+# The tests and the build on Windows, which no one has to hand.
+name: windows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      # the tests compare drawings byte for byte, so line endings stay as committed
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # the browser tests skip without Chrome; this step fails instead
+      - run: node src/cli.ts check examples/scale-out-lab.json
+      - run: npm run check
