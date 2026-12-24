@@ -1,5 +1,5 @@
 {
-  "meta": { "id": "parcel-journey", "title": "Where a parcel waits", "alt": "A parcel's journey in four steps: you pay, the warehouse packs it, a regional hub sorts it and a local van delivers it. Each step waits on something slower than the one before the first.", "themes": ["light", "dusk"], "column": 720, "motion": "story" },
+  "meta": { "id": "parcel-journey", "title": "Where a parcel waits", "alt": "A parcel's journey in four steps: you pay, the warehouse packs it, a regional hub sorts it and a local van delivers it. Each step after the first waits on something slower than the step before it.", "themes": ["light", "dusk"], "column": 720, "motion": "story" },
   "nodes": [
     { "id": "order", "kind": "icon", "title": "Order", "lines": ["You pay"], "detail": { "name": "shopping-cart", "role": "client" } },
     { "id": "pack", "kind": "checklist", "title": "Pack", "lines": ["Warehouse"], "detail": { "rows": ["picked", "boxed", "labelled"] } },

@@ -31,3 +31,7 @@ test('the README never shows a figure smaller than it was drawn', () => {
     assert.ok(shown >= natural && natural <= 720, `${file}: ${natural} shown at ${shown}`);
   }
 });
+
+test('the example alt text reads as a sentence', () => {
+  assert.match(read('examples/parcel-journey.json'), /slower than the step before it\./);
+});
