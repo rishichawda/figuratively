@@ -13,3 +13,10 @@ test('the skill says what happens to a wide figure that does not fit', () => {
   assert.match(skill(), /no `<picture>`/);
   assert.match(skill(), /two columns/);
 });
+
+test('the Lucide licence is given in full, with the Feather part', () => {
+  const notice = read('NOTICE');
+  for (const line of ['Lucide Icons and Contributors', 'Permission to use, copy, modify', 'Copyright (c) 2013-present Cole Bemis'])
+    assert.ok(notice.includes(line), line);
+  assert.doesNotMatch(notice, /not copied into this repository:\n- Lucide/);
+});
