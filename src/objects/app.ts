@@ -12,6 +12,6 @@ export function app(node: Extract<NodeSpec, { kind: 'app' }>): Drawing {
       + `<path d="M1 11A10 10 0 0 1 11 1h110a10 10 0 0 1 10 10v14H1z" fill="${hue}"/>`
       + dots(14, 13, ['#FFFFFF', '#FFFFFF', '#FFFFFF'], 3, 10)
       + rows.map(r => `<rect x="52" y="${r.y - 9}" width="${r.width}" height="8" rx="4" fill="${hue}"/>`).join(''),
-    slots: rows.map(r => ({ text: r.text, face: 'mono500', x: 12, y: r.y, fill: tokens.light.sub, max: 38 })),
+    slots: rows.map(r => ({ text: r.text, face: 'mono500', x: 12, y: r.y, fill: tokens.light.sub, max: 38, ground: tokens.light.screen })),
   };
 }

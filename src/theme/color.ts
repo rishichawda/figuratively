@@ -35,7 +35,7 @@ export function hsl(hex: string, lightness: number, saturation: number): string 
 }
 
 /** The lightest muted colour of this hue that still reaches `floor` contrast on `ground`. */
-export function softEdge(color: string, ground: string, floor = 3.15): string {
+export function softEdge(color: string, ground: string, floor = 3.2): string {
   for (let step = 100; step >= 0; step--) {
     const edge = hsl(color, step / 100, 0.28);
     if (contrast(edge, ground) >= floor) return edge;

@@ -11,8 +11,8 @@ export function chip(node: Extract<NodeSpec, { kind: 'chip' }>): Drawing {
   return {
     shapes: pins + `<rect x="11" y="11" width="78" height="78" rx="14" fill="${tint}" ${outline(edge)}/>`,
     slots: [
-      { text: node.detail.label, face: 'mono500', x: 50, y: 44, anchor: 'middle', fill: ink, max: 70 },
-      { text: node.detail.value, face: 'mono700', x: 50, y: 66, anchor: 'middle', fill: ink, max: 70, size: 16 },
+      { text: node.detail.label, face: 'mono500', x: 50, y: 44, anchor: 'middle', fill: ink, max: 70, ground: tint },
+      { text: node.detail.value, face: 'mono700', x: 50, y: 66, anchor: 'middle', fill: ink, max: 70, size: 16, ground: tint },
     ],
   };
 }

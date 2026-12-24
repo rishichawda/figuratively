@@ -6,7 +6,9 @@ import { SpecError } from '../spec/load.ts';
 import type { Role } from '../spec/types.ts';
 
 /** A piece of text inside an object, in the object's own coordinates. */
-export interface Slot { text: string; face: Face; x: number; y: number; fill: string; max: number; size?: number; anchor?: 'middle' }
+export interface Slot { text: string; face: Face; x: number; y: number; fill: string; max: number; size?: number; anchor?: 'middle';
+  /** The colour under the text; the figure's ground when the text sits outside the shape. */
+  ground?: string }
 
 export interface Drawing { shapes: string; slots: Slot[] }
 

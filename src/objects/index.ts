@@ -1,7 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textWidth, type Face } from '../text/measure.ts';
 import type { NodeSpec } from '../spec/types.ts';
-import { checkText, slotSvg, type Drawing } from './shared.ts';
+import { checkText, slotSvg, type Drawing, type Slot } from './shared.ts';
 import { terminal } from './terminal.ts';
 import { networkSwitch } from './switch.ts';
 import { app } from './app.ts';
@@ -29,6 +29,9 @@ function drawing(node: NodeSpec): Drawing {
     case 'database': return database(node);
   }
 }
+
+/** The text drawn inside the object, in its own coordinates. */
+export const slotsOf = (node: NodeSpec): Slot[] => drawing(node).slots;
 
 /** SVG children in the object's own coordinates. */
 export function drawObject(node: NodeSpec): string {
