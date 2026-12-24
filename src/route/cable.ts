@@ -185,15 +185,18 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   return cables;
 }
 
-/** The point half way along a path. */
-function halfway(samples: Point[]): Point {
+/** The point a fraction of the way along a path. */
+function along(samples: Point[], fraction: number): Point {
   const lengths = samples.slice(1).map((p, i) => Math.hypot(p.x - samples[i]!.x, p.y - samples[i]!.y));
-  let left = lengths.reduce((a, b) => a + b, 0) / 2;
+  let left = lengths.reduce((a, b) => a + b, 0) * fraction;
   const at = lengths.findIndex(length => (left -= length) <= 0);
   const [p, q] = [samples[at]!, samples[at + 1]!];
   const back = lengths[at] ? -left / lengths[at]! : 0;
   return { x: q.x - (q.x - p.x) * back, y: q.y - (q.y - p.y) * back };
 }
+
+/** Where a label may sit along its cable, the middle first. */
+const SPOTS = Array.from({ length: 25 }, (_, i) => 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.025);
 
 /** Samples close enough together that nothing fits between two of them. */
 const dense = (samples: Point[]): Point[] => samples.slice(1).flatMap((q, i) => {
@@ -205,27 +208,34 @@ const dense = (samples: Point[]): Point[] => samples.slice(1).flatMap((q, i) => 
 /** A label beside the middle of its cable: right or left of an upright stretch, above or below a level one. */
 function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNullable<Cable['tag']> {
   const { size } = tokens.type.sub;
-  const clear = tokens.edgeLabel.clear;
+  const { clear, air } = tokens.edgeLabel;
   const shown = checkText(`edge ${edge.from}->${edge.to}`, edge.label, 'sans500');
   const width = textWidth(shown, 'sans500', size);
-  const mid = halfway(cable.samples);
   const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
   const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
   // far enough from the middle of the cable to clear a plug as well
   const aside = tokens.plug.width / 2 + clear;
-  const at = cable.samples.reduce((best, p, i) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(cable.samples[best]!.x - mid.x, cable.samples[best]!.y - mid.y) ? i : best), 0);
-  const [before, after] = [cable.samples[Math.max(0, at - 1)]!, cable.samples[Math.min(cable.samples.length - 1, at + 1)]!];
-  const places = Math.abs(after.y - before.y) > Math.abs(after.x - before.x)
-    ? [{ x: mid.x + aside, y: mid.y - size / 2 }, { x: mid.x - aside - width, y: mid.y - size / 2 }]
-    : [{ x: mid.x - width / 2, y: mid.y - aside - size }, { x: mid.x - width / 2, y: mid.y + aside }];
-  const free = places.map(p => ({ ...p, w: width, h: size })).find(box => !(
+  const path = dense(cable.samples);
+  const places = SPOTS.flatMap(fraction => {
+    const mid = along(cable.samples, fraction);
+    const at = path.reduce((best, p, i) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(path[best]!.x - mid.x, path[best]!.y - mid.y) ? i : best), 0);
+    const [before, after] = [path[Math.max(0, at - 1)]!, path[Math.min(path.length - 1, at + 1)]!];
+    return Math.abs(after.y - before.y) > Math.abs(after.x - before.x)
+      ? [{ x: mid.x + aside, y: mid.y - size / 2 }, { x: mid.x - aside - width, y: mid.y - size / 2 }]
+      : [{ x: mid.x - width / 2, y: mid.y - aside - size }, { x: mid.x - width / 2, y: mid.y + aside }];
+  }).map(p => ({ ...p, w: width, h: size }));
+  const texts = [...[...l.nodes.values()].flatMap(n => n.labels.map(textBox)), ...[...l.groups.values()].map(g => g.titleBox)];
+  const open = (box: Box) => !(
     box.x < clear || box.y < clear || (l.width > 0 && (box.x + box.w > l.width - clear || box.y + box.h > l.height - clear))
-    || [...l.nodes.values()].some(n => near(n.art, box, clear) || n.labels.some(label => near(textBox(label), box, clear)))
-    || [...l.groups.values()].some(g => near(g.titleBox, box, clear)
+    || [...l.nodes.values()].some(n => near(n.shape, box, clear))
+    || texts.some(t => near(t, box, clear))
+    || [...l.groups.values()].some(g =>
       // all inside or all outside, never across the wall
-      || (near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear)))
+      near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 : aside)) || (other.tag && near(other.tag.box, box, clear)))));
+    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 : aside)) || (other.tag && near(other.tag.box, box, clear))));
+  // text too close by would claim the label as its own
+  const free = places.find(box => open(box) && !texts.some(t => near(t, box, air))) ?? places.find(open);
   if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
   return { box: free, run: { text: shown, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }
