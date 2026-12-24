@@ -1,0 +1,1215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Spec",
+  "definitions": {
+    "Spec": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string"
+            },
+            "themes": {
+              "$ref": "#/definitions/Themes"
+            },
+            "column": {
+              "type": "number",
+              "description": "Width of the column the figure sits in, in px."
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "none",
+                "flow",
+                "story",
+                "ambient"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "alt",
+            "themes"
+          ],
+          "additionalProperties": false
+        },
+        "nodes": {
+          "$ref": "#/definitions/Nodes"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EdgeSpec"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GroupSpec"
+          }
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "wide": {
+              "$ref": "#/definitions/Grid"
+            },
+            "narrow": {
+              "$ref": "#/definitions/NarrowSpec"
+            }
+          },
+          "required": [
+            "wide"
+          ],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Note"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Step"
+          },
+          "description": "The captions of a story, in order."
+        }
+      },
+      "required": [
+        "meta",
+        "nodes",
+        "edges",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "Themes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Theme"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "Theme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dusk",
+        "mono"
+      ]
+    },
+    "Nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/NodeSpec"
+      },
+      "minItems": 1
+    },
+    "NodeSpec": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "terminal"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "lines": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "lines"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "switch"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "ports": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "ports"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "app"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "rows"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chip"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "database"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "table"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "question"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "checklist"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "rows"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "timer"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "chart"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "person"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "badge": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "badge"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "document"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "browser"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "phone"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "queue"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "bucket"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cloud"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "region": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "region"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "function"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "lines": {
+                  "$ref": "#/definitions/UpToThree"
+                }
+              },
+              "required": [
+                "lines"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent"
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "not": {}
+              }
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mail"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lock"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "parcel"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "icon"
+            },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "$ref": "#/definitions/Role"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "id": {
+              "$ref": "#/definitions/Id"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "detail",
+            "id",
+            "kind",
+            "lines",
+            "title"
+          ]
+        }
+      ]
+    },
+    "UpToThree": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "client",
+        "lb",
+        "app",
+        "cache",
+        "db"
+      ]
+    },
+    "EdgeSpec": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "show": {
+          "type": "boolean",
+          "description": "Also draw the label on the cable. Without this only screen readers get it."
+        },
+        "turn": {
+          "type": "string",
+          "enum": [
+            "across-down",
+            "down-across"
+          ],
+          "description": "A corner cable: which way it sets off."
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "GroupSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "members": {
+          "$ref": "#/definitions/AtLeastOne"
+        },
+        "container": {
+          "$ref": "#/definitions/Container"
+        },
+        "role": {
+          "$ref": "#/definitions/Role"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "members"
+      ],
+      "additionalProperties": false
+    },
+    "AtLeastOne": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "Container": {
+      "type": "string",
+      "enum": [
+        "well",
+        "flat",
+        "brackets",
+        "platform"
+      ]
+    },
+    "Grid": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "col": {
+            "type": "number"
+          },
+          "row": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "col",
+          "row"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "NarrowSpec": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/Grid"
+        },
+        "stacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StackSpec"
+          }
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "description": "The 320 px figure: the same nodes on their own grid."
+    },
+    "StackSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "members": {
+          "$ref": "#/definitions/StackMembers"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "members",
+        "title",
+        "lines"
+      ],
+      "additionalProperties": false,
+      "description": "Identical nodes drawn as one deep object."
+    },
+    "StackMembers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "A numbered remark tied to a node."
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node",
+        "caption"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
