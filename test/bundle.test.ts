@@ -65,12 +65,17 @@ test('the licence of everything copied in travels with the skill', () => {
   const notices = readFileSync(join(skill, 'THIRD_PARTY_NOTICES.md'), 'utf8');
   const sections = new Map(notices.split(/^## /m).slice(1).map(s => [s.split(' ')[0]!, s]));
   for (const name of ['ajv', 'fast-deep-equal', 'fast-uri', 'fontverter', 'gifenc', 'harfbuzzjs', 'json-schema-traverse', 'lucide-static',
-    'mediabunny', 'p-limit', 'pako', 'playwright-core', 'pngjs', 'subset-font', 'wawoff2', 'woff2sfnt-sfnt2woff', 'yocto-queue', 'HarfBuzz', 'woff2', 'Brotli'])
+    'mediabunny', 'p-limit', 'pako', 'playwright-core', 'pngjs', 'subset-font', 'wawoff2', 'woff2sfnt-sfnt2woff', 'yocto-queue', 'HarfBuzz', 'woff2', 'Brotli',
+    'Emscripten', 'musl', 'Unicode'])
     assert.ok((sections.get(name)?.length ?? 0) > 400, name);
   assert.match(sections.get('playwright-core')!, /NOTICE[\s\S]*ThirdPartyNotices\.txt/);
   // the sidecar files that notice points to, for the packages inlined in its code
   assert.match(sections.get('playwright-core')!, /utilsBundle\.js\.LICENSE\n[\s\S]*\bws@/);
   assert.match(sections.get('mediabunny')!, /Source: https:/);
+  // what the two WebAssembly builds carry besides their own source
+  assert.match(sections.get('Emscripten')!, /MIT[\s\S]*Permission is hereby granted/);
+  assert.match(sections.get('musl')!, /Rich Felker/);
+  assert.match(sections.get('Unicode')!, /UNICODE LICENSE V3/);
 });
 test('two builds give the same files', async () => {
   const again = join(temp, 'again');
