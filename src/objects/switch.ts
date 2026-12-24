@@ -2,7 +2,7 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { softEdge } from '../theme/color.ts';
 import type { NodeSpec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
-import { outline, palette, type Drawing } from './shared.ts';
+import { hardestGround, outline, palette, type Drawing } from './shared.ts';
 
 export function networkSwitch(node: Extract<NodeSpec, { kind: 'switch' }>, p: Palette): Drawing {
   const { deep, tint, edge } = palette('lb', p);
@@ -14,6 +14,6 @@ export function networkSwitch(node: Extract<NodeSpec, { kind: 'switch' }>, p: Pa
   const leds = six.map(i => `<circle cx="${19 + i * 20}" cy="36" r="2.5" fill="${i ? '#8A5A10' : '#FFFFFF'}"/>`).join('');
   return {
     shapes: cables + `<rect x="1" y="24" width="130" height="54" rx="10" fill="${tint}" ${outline(edge)}/>` + ports + leds,
-    slots: [{ text: node.detail.ports.join(' '), face: 'mono500', x: 66, y: 95, anchor: 'middle', fill: softEdge(deep, p.zone, 4.5), max: 130 }],
+    slots: [{ text: node.detail.ports.join(' '), face: 'mono500', x: 66, y: 95, anchor: 'middle', fill: softEdge(deep, hardestGround(p), 4.5), max: 130 }],
   };
 }

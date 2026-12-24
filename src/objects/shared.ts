@@ -1,5 +1,5 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { hsl, softEdge } from '../theme/color.ts';
+import { contrast, hsl, softEdge } from '../theme/color.ts';
 import { textWidth, missingGlyphs, type Face } from '../text/measure.ts';
 import { clean, esc, fmt } from '../render/xml.ts';
 import { SpecError } from '../spec/load.ts';
@@ -17,6 +17,12 @@ export function palette(role: Role, p: Palette) {
   const [hue, deep] = p.roles[role] as [string, string];
   const { lightness, saturation } = p.tint;
   return { hue, deep, tint: hsl(hue, lightness, saturation), edge: softEdge(deep, p.zone, p.edgeFloor) };
+}
+
+/** The ground text is hardest to read on: the darkest a light theme paints, the lightest a dark one. */
+export function hardestGround(p: Palette): string {
+  const grounds = [p.page, ...Object.values(p.groupFill)];
+  return grounds.reduce((worst, g) => (contrast(p.ink, g) < contrast(p.ink, worst) ? g : worst));
 }
 
 export const outline = (edge: string): string => `stroke="${edge}" stroke-width="${tokens.stroke.outline}"`;
