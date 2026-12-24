@@ -1,11 +1,16 @@
-# The tests and the build on Windows, which no one has to hand.
-name: windows
+# The tests and the build on each system people run the generator on.
+name: test
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   check:
-    runs-on: windows-latest
+    strategy:
+      # one system failing says nothing about the others
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       # the tests compare drawings byte for byte, so line endings stay as committed
       - run: git config --global core.autocrlf false
