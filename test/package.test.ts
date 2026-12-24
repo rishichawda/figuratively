@@ -12,6 +12,8 @@ test('the packed package installs and runs as figuratively', () => {
   const temp = mkdtempSync(join(tmpdir(), 'pack-'));
   try {
     const run = (command: string, args: string[], cwd: string) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    // built here: npm set to ignore scripts skips prepack
+    run('npm', ['run', 'build'], root);
     // npm 12 keys this by package name, older versions list it
     const [packed] = Object.values<any>(JSON.parse(run('npm', ['pack', '--json', '--pack-destination', temp], root)));
     const tops = new Set(packed.files.map((f: { path: string }) => f.path.split('/')[0]));
