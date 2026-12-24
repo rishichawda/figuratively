@@ -8,6 +8,7 @@ import { figureOf, formatFindings, lint } from './lint/lint.ts';
 import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
+const VARIANTS = ['wide', 'narrow'] as const;
 const USAGE = `usage: figure build <spec.json> [--out <dir>]
        figure lint <spec.json>
        figure check <spec.json>`;
@@ -32,10 +33,11 @@ async function main(): Promise<number> {
     const spec = loadSpec(args.path);
     const found = lint(spec);
     if (args.command === 'check' && !found.length) {
-      for (const theme of spec.meta.themes) {
-        const figure = figureOf(spec, theme);
-        found.push(...await browserCheck(await renderSvg(spec, theme), figure, [360, figure.layout.width]));
-      }
+      for (const theme of spec.meta.themes)
+        for (const variant of VARIANTS) {
+          const figure = figureOf(spec, theme, variant);
+          found.push(...await browserCheck(await renderSvg(spec, theme, variant), figure, [360, figure.layout.width]));
+        }
     }
     if (found.length) {
       console.error(formatFindings(found));
@@ -44,9 +46,11 @@ async function main(): Promise<number> {
     if (args.command !== 'build') return 0;
     mkdirSync(args.out, { recursive: true });
     for (const theme of spec.meta.themes) {
-      const file = join(args.out, `${spec.meta.id}.${theme}.svg`);
-      writeFileSync(file, await renderSvg(spec, theme));
-      console.log(file);
+      for (const variant of VARIANTS) {
+        const file = join(args.out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.svg`);
+        writeFileSync(file, await renderSvg(spec, theme, variant));
+        console.log(file);
+      }
     }
     return 0;
   } catch (e) {

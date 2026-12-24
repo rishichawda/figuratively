@@ -47,6 +47,9 @@ export const roleOf = (node: NodeSpec): Role => (node.kind === 'icon' && node.de
 /** The text drawn inside the object, in its own coordinates. */
 export const slotsOf = (node: NodeSpec, p: Palette = tokens.light): Slot[] => drawing(node, p).slots;
 
+/** The object without its text. */
+export const shapesOf = (node: NodeSpec, p: Palette): string => drawing(node, p).shapes;
+
 /** SVG children in the object's own coordinates. */
 export function drawObject(node: NodeSpec, p: Palette = tokens.light): string {
   const { shapes, slots } = drawing(node, p);
@@ -57,9 +60,11 @@ export function drawObject(node: NodeSpec, p: Palette = tokens.light): string {
 export const detailRuns = (node: NodeSpec): { text: string; face: Face }[] =>
   drawing(node, tokens.light).slots.map(s => ({ text: checkText(`node "${node.id}"`, s.text, s.face), face: s.face }));
 
-export function nodeBox(node: NodeSpec, p: Palette = tokens.light): NodeBox {
+/** `stacked` leaves room for two copies behind the object. */
+export function nodeBox(node: NodeSpec, p: Palette = tokens.light, stacked = false): NodeBox {
   const size = tokens.objects[node.kind];
-  const art = { w: size.w * size.scale, h: size.h * size.scale };
+  const depth = stacked ? 2 * tokens.space.stackStep : 0;
+  const art = { w: size.w * size.scale + depth, h: size.h * size.scale + depth };
   const { title, sub } = tokens.type;
   const top = art.h + tokens.space.labelGap;
   const lines = [

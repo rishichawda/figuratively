@@ -35,7 +35,7 @@ export function contrastPairs(figure: Figure): Pair[] {
         ...slotsOf(node, palette).map((s, i) => ({ id: `node-${node.id}.detail-${i + 1}`, fg: s.fill, bg: s.ground ?? ground, floor: text })),
       ];
     }),
-    ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.title.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),
+    ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.titles[0]!.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),
     ...marks.flatMap(m => [...grounds].map(bg => ({ ...m, bg, floor: mark }))),
   ];
 }

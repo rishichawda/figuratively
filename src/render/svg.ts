@@ -1,8 +1,9 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { softEdge } from '../theme/color.ts';
-import { layout, type Layout, type PlacedGroup } from '../layout/layout.ts';
-import { route, type Cable } from '../route/cable.ts';
-import { detailRuns, drawObject, type Box, type TextRun } from '../objects/index.ts';
+import type { Layout, PlacedGroup } from '../layout/layout.ts';
+import { place, type Variant } from '../layout/variant.ts';
+import type { Cable } from '../route/cable.ts';
+import { detailRuns, drawObject, shapesOf, type Box, type TextRun } from '../objects/index.ts';
 import type { NodeSpec, Spec, Theme } from '../spec/types.ts';
 import { monotone, themePalette, type Palette } from '../theme/theme.ts';
 import { FAMILY, fontFaces } from './fonts.ts';
@@ -56,20 +57,24 @@ const cable = (c: Cable, theme: Palette): string =>
   `<g id="${c.id}" aria-label="${esc(c.label)}"><path d="${c.d}" fill="none" stroke="${theme.cable}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"/>`
   + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
 
-function object(node: NodeSpec, l: Layout, theme: Palette): string {
+function object(node: NodeSpec, l: Layout, theme: Palette, stacked: boolean): string {
   const { art, labels } = l.nodes.get(node.id)!;
-  const place = `translate(${fmt(art.x)} ${fmt(art.y)}) scale(${tokens.objects[node.kind].scale})`;
-  return `<g id="node-${node.id}"><g filter="url(#object-shadow)"><g transform="${place}">${drawObject(node, theme)}</g></g>${labels.map((label, i) => text(label, `node-${node.id}.${i ? `line-${i}` : 'title'}`)).join('')}</g>`;
+  const { scale } = tokens.objects[node.kind];
+  const depth = stacked ? 2 : 0;
+  const at = (i: number) => `translate(${fmt(art.x + i * tokens.space.stackStep)} ${fmt(art.y + i * tokens.space.stackStep)}) scale(${scale})`;
+  // copies behind show their shapes; only the front one carries the text
+  const behind = Array.from({ length: depth }, (_, i) => `<g transform="${at(depth - i)}">${shapesOf(node, theme)}</g>`).join('');
+  const place = at(0);
+  return `<g id="node-${node.id}"><g filter="url(#object-shadow)">${behind}<g transform="${place}">${drawObject(node, theme)}</g></g>${labels.map((label, i) => text(label, `node-${node.id}.${i ? `line-${i}` : 'title'}`)).join('')}</g>`;
 }
 
-export async function renderSvg(spec: Spec, name: Theme): Promise<string> {
+export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'wide'): Promise<string> {
   const theme = themePalette(name);
-  const l = layout(spec, theme);
-  const cables = route(spec.edges, l);
+  const { spec, layout: l, cables, stacks } = place(source, theme, variant);
   const groups = [...l.groups.values()].sort((a, b) => a.depth - b.depth);
   const runs = [
     ...[...l.nodes.values()].flatMap(n => n.labels),
-    ...groups.map(g => g.title),
+    ...groups.flatMap(g => g.titles),
     ...spec.nodes.flatMap(detailRuns),
   ];
   const [w, h] = [fmt(l.width), fmt(l.height)];
@@ -81,9 +86,9 @@ export async function renderSvg(spec: Spec, name: Theme): Promise<string> {
     `<style>${await fontFaces(runs)}</style>`,
     `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
-    ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${text(g.title, `group-${g.id}.title`)}</g>`),
+    ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
     ...cables.map(c => cable(c, theme)),
-    ...spec.nodes.map(n => object(n, l, theme)),
+    ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
     '</svg>\n',
   ].join('\n');
   return name === 'mono' ? monotone(svg) : svg;

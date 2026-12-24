@@ -1,5 +1,6 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textWidth } from '../text/measure.ts';
+import { wrap as wrapText } from '../text/wrap.ts';
 import { checkText } from '../objects/shared.ts';
 import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
@@ -8,7 +9,7 @@ import { SpacingError, violations, type Violation } from './spacing.ts';
 
 export interface PlacedNode { id: string; box: Box; art: Box; labels: TextRun[] }
 export interface PlacedGroup {
-  id: string; members: string[]; box: Box; title: TextRun; titleBox: Box; depth: number; container: Container; role?: Role;
+  id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
 }
 /** Canvas coordinates. */
 export interface Layout { width: number; height: number; nodes: Map<string, PlacedNode>; groups: Map<string, PlacedGroup> }
@@ -21,6 +22,15 @@ const TITLE_LEFT = 24;
 const TITLE_CLEAR = 12;
 
 interface Gaps { columns: number[]; pitch: number }
+
+export interface LayoutOptions {
+  /** A fixed canvas width; a figure that needs more is an error. */
+  width?: number;
+  margin?: number;
+  columnGap?: number;
+  /** Ids of nodes drawn three deep. */
+  stacks?: Set<string>;
+}
 
 /** Grid rows as drawn: fractions are kept, empty rows are closed up. */
 function compactRows(spec: Spec): Map<number, number> {
@@ -38,19 +48,19 @@ const union = (boxes: Box[]): Box => {
 
 const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-export function layout(spec: Spec, p: Palette = tokens.light): Layout {
-  const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n, p)]));
+export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOptions = {}): Layout {
+  const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n, p, options.stacks?.has(n.id))]));
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
   const gaps: Gaps = {
-    columns: columns.slice(1).map(() => tokens.space.columnGap),
+    columns: columns.slice(1).map(() => options.columnGap ?? tokens.space.columnGap),
     pitch: Math.max(...[...boxes.values()].map(b => b.h)) + tokens.space.rowGap,
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
-    const placed = place(spec, boxes, columns, rows, gaps, p);
+    const placed = place(spec, boxes, columns, rows, gaps, p, options);
     const first = violations(placed, spec.edges)[0];
-    if (!first) return placed;
+    if (!first) return options.width === undefined ? frame(placed, options) : fit(placed, options.width);
     if (round === rounds || !widen(spec, columns, rows, gaps, first))
       throw new SpacingError(`cannot keep ${first.required} px between "${first.a}" and "${first.b}"; move one of them in the layout`);
   }
@@ -79,7 +89,7 @@ function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: G
   return true;
 }
 
-function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette): Layout {
+function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette, options: LayoutOptions): Layout {
   const col = (id: string) => columns.indexOf(spec.layout.wide[id]!.col);
   const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => boxes.get(n.id)!.w)));
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
@@ -108,25 +118,48 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
   }
 
   const specs = new Map((spec.groups ?? []).map(g => [g.id, g]));
+  const limit = options.width;
   const groups = new Map<string, PlacedGroup>();
   const build = (g: GroupSpec): PlacedGroup => {
     const done = groups.get(g.id);
     if (done) return done;
     const children = g.members.map(m => (specs.has(m) ? build(specs.get(m)!) : nodes.get(m)!).box);
-    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p);
+    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p, limit);
     groups.set(g.id, group);
     return group;
   };
   for (const g of specs.values()) build(g);
   for (const g of groups.values()) g.depth = [...groups.values()].filter(o => contains(groups, o, g.id)).length;
 
-  const all = union([...nodes.values(), ...groups.values()].map(v => v.box));
-  const dx = tokens.space.margin - all.x;
-  const dy = tokens.space.margin - all.y;
+  return { width: 0, height: 0, nodes, groups };
+}
+
+const extent = (l: Layout): Box => union([...l.nodes.values(), ...l.groups.values()].map(v => v.box));
+
+/** Moves everything so the content starts at (x, y). */
+function move(l: Layout, x: number, y: number): void {
+  const all = extent(l);
+  const [dx, dy] = [x - all.x, y - all.y];
   const shift = (b: Box | TextRun) => { b.x += dx; b.y += dy; };
-  for (const n of nodes.values()) [n.box, n.art, ...n.labels].forEach(shift);
-  for (const g of groups.values()) [g.box, g.titleBox, g.title].forEach(shift);
-  return { width: all.w + 2 * tokens.space.margin, height: all.h + 2 * tokens.space.margin, nodes, groups };
+  for (const n of l.nodes.values()) [n.box, n.art, ...n.labels].forEach(shift);
+  for (const g of l.groups.values()) [g.box, g.titleBox, ...g.titles].forEach(shift);
+}
+
+/** The canvas around the content, with the margin on every side. */
+function frame(l: Layout, { margin = tokens.space.margin }: LayoutOptions): Layout {
+  move(l, margin, margin);
+  const all = extent(l);
+  return { ...l, width: all.w + 2 * margin, height: all.h + 2 * margin };
+}
+
+/** A canvas of a fixed width with the content centred. */
+function fit(l: Layout, width: number): Layout {
+  const { margin } = tokens.space.narrow;
+  const all = extent(l);
+  if (all.w + 2 * margin > width + 1e-6)
+    throw new SpacingError(`the figure is ${Math.ceil(all.w + 2 * margin)} px wide; it has to fit ${width} px`);
+  move(l, (width - all.w) / 2, margin);
+  return { ...l, width, height: all.h + 2 * margin };
 }
 
 const contains = (groups: Map<string, PlacedGroup>, outer: PlacedGroup, id: string): boolean =>
@@ -149,11 +182,15 @@ function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: Gr
 }
 
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
-  const titleWidth = textWidth(text, 'sans600', size);
+  // on a fixed-width canvas a long title wraps; beside a cable it has half the room
+  const room = limit === undefined ? Infinity
+    : incoming.length ? (limit - 2 * tokens.space.narrow.margin) / 2 - TITLE_LEFT - TITLE_CLEAR : limit - 2 * tokens.space.narrow.margin - 2 * TITLE_LEFT;
+  const lines = wrapText(text, 'sans600', size, room);
+  const titleWidth = Math.max(...lines.map(l => textWidth(l, 'sans600', size)));
   const x = content.x - wallToChild;
   let w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT);
   let left = x - (w - content.w - 2 * wallToChild) / 2;
@@ -166,17 +203,17 @@ function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, inc
     w += 2 * extra;
     titleX = left + TITLE_LEFT;
   }
-  const titleAt = (pad: number): Box => ({ x: titleX, y: content.y - pad + titleInset, w: titleWidth, h: line });
+  const titleAt = (pad: number): Box => ({ x: titleX, y: content.y - pad + titleInset, w: titleWidth, h: lines.length * line });
   const grown = (b: Box): Box => ({ x: b.x - titleInset, y: b.y - titleInset, w: b.w + 2 * titleInset, h: b.h + 2 * titleInset });
   // the same padding top and bottom, so the gaps around a nested container match
-  const pad = children.some(c => touches(grown(titleAt(wallToChild)), c)) ? titleBand : wallToChild;
+  const pad = children.some(c => touches(grown(titleAt(wallToChild)), c)) || lines.length > 1 ? titleBand + (lines.length - 1) * line : wallToChild;
   const titleBox = titleAt(pad);
   return {
     id: g.id,
     members: g.members,
     box: { x: left, y: content.y - pad, w, h: content.h + 2 * pad },
     titleBox,
-    title: { text, face: 'sans600', size, x: titleX + titleWidth / 2, y: titleBox.y + 15, fill: p.sub },
+    titles: lines.map((t, i) => ({ text: t, face: 'sans600' as const, size, x: titleX + titleWidth / 2, y: titleBox.y + 15 + i * line, fill: p.sub })),
     depth: 0,
     container: g.container ?? 'well',
     ...(g.role ? { role: g.role } : {}),

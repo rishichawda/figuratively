@@ -18,7 +18,7 @@ test('builds the lab', () => {
   assert.equal(r.status, 0, r.stderr);
   const file = join(tmp, 'deep', 'out', 'scale-out-lab.light.svg');
   assert.ok(existsSync(file));
-  assert.equal(r.stdout.trim(), file);
+  assert.equal(r.stdout.trim().split('\n')[0], file);
 });
 test('a bad spec exits 1 without a stack', () => {
   const broken = spec();

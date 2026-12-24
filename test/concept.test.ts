@@ -13,7 +13,10 @@ const NODES: any[] = [
 ];
 const figure = (nodes = NODES) => ({
   meta: { id: 'c', title: 't', alt: 'a', themes: ['light', 'dusk', 'mono'] }, nodes, edges: [],
-  layout: { wide: Object.fromEntries(nodes.map((n, col) => [n.id, { col, row: 0 }])) },
+  layout: {
+    wide: Object.fromEntries(nodes.map((n, col) => [n.id, { col, row: 0 }])),
+    narrow: { at: Object.fromEntries(nodes.map((n, row) => [n.id, { col: 0, row }])) },
+  },
 });
 
 test('concept figures pass every gate in every theme', () => assert.deepEqual(lint(parseSpec(figure())), []));

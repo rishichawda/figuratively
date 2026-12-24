@@ -23,7 +23,7 @@ function measured({ layout }: Figure): Map<string, number> {
   const width = (l: { text: string; face: Face; size: number }) => textWidth(l.text, l.face, l.size);
   return new Map([
     ...[...layout.nodes.values()].flatMap(n => n.labels.map((l, i) => [`node-${n.id}.${i ? `line-${i}` : 'title'}`, width(l)] as const)),
-    ...[...layout.groups.values()].map(g => [`group-${g.id}.title`, width(g.title)] as const),
+    ...[...layout.groups.values()].flatMap(g => g.titles.map((t, i) => [`group-${g.id}.title${i ? `-${i + 1}` : ''}`, width(t)] as const)),
   ]);
 }
 

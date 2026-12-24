@@ -1,6 +1,6 @@
 import { violations } from '../layout/spacing.ts';
 import type { Box } from '../objects/index.ts';
-import { attach } from '../route/ports.ts';
+import { attach, target } from '../route/ports.ts';
 import type { Figure, Finding } from './lint.ts';
 
 /** A cable ends on its target's edge; vertical cables stop a label gap below a node. */
@@ -27,7 +27,8 @@ export function geometry({ spec, layout, cables }: Figure): Finding[] {
       if (overlaps(a.box, b.box)) add([a.id, b.id], `"${a.id}" and "${b.id}" overlap`);
   spec.edges.forEach((edge, i) => {
     const cable = cables[i]!;
-    const { a, b } = attach(layout, edge.from, edge.to);
+    const lane = cable.fromSide === cable.toSide;
+    const { a, b } = lane ? { a: target(layout, edge.from), b: target(layout, edge.to) } : attach(layout, edge.from, edge.to);
     if (!onEdge(cable.from, a) || !onEdge(cable.to, b)) add([cable.id], `${cable.id} does not end on "${edge.from}" and "${edge.to}"`);
   });
   return found;

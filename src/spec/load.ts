@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Ajv, type ErrorObject } from 'ajv';
 import schema from '../../schema/figure.schema.json' with { type: 'json' };
 import type { Spec } from './types.ts';
+import { narrowSpec } from '../layout/narrow.ts';
 
 export class SpecError extends Error {
   override name = 'SpecError';
@@ -33,6 +34,7 @@ export function parseSpec(json: unknown): Spec {
   }
   const spec = json as Spec;
   checkReferences(spec);
+  if (spec.layout.narrow) narrowSpec(spec);
   return spec;
 }
 

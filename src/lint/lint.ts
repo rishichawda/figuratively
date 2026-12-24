@@ -1,6 +1,7 @@
-import { layout, type Layout } from '../layout/layout.ts';
+import type { Layout } from '../layout/layout.ts';
+import { place, type Variant } from '../layout/variant.ts';
 import { SpacingError } from '../layout/spacing.ts';
-import { route, type Cable } from '../route/cable.ts';
+import type { Cable } from '../route/cable.ts';
 import type { Spec, Theme } from '../spec/types.ts';
 import { themePalette, type Palette } from '../theme/theme.ts';
 import { contrastGate } from './contrast.ts';
@@ -10,15 +11,20 @@ import { typeGate } from './type.ts';
 
 export interface Finding { gate: 'geometry' | 'spacing' | 'type' | 'contrast' | 'cues' | 'narrow'; ids: string[]; message: string }
 /** A spec with everything computed from it that the gates read. */
-export interface Figure { spec: Spec; layout: Layout; cables: Cable[]; palette: Palette }
+export interface Figure { spec: Spec; layout: Layout; cables: Cable[]; stacks: Set<string>; palette: Palette }
 
-export function figureOf(spec: Spec, theme: Theme = 'light'): Figure {
-  const placed = layout(spec, themePalette(theme));
-  return { spec, layout: placed, cables: route(spec.edges, placed), palette: themePalette(theme) };
+export function figureOf(source: Spec, theme: Theme = 'light', variant: Variant = 'wide'): Figure {
+  const palette = themePalette(theme);
+  const { spec, layout, cables, stacks } = place(source, palette, variant);
+  return { spec, layout, cables, stacks, palette };
 }
 
-/** Every finding of every gate; a figure that cannot be built at all is one spacing finding. */
+/** Every finding of every gate; a figure that cannot be built at all is one finding. */
 export function lint(spec: Spec): Finding[] {
+  return [...wide(spec), ...narrow(spec)];
+}
+
+function wide(spec: Spec): Finding[] {
   let figure: Figure;
   try {
     figure = figureOf(spec);
@@ -33,6 +39,19 @@ export function lint(spec: Spec): Finding[] {
     ...[...new Set(spec.meta.themes.map(t => (t === 'dusk' ? t : 'light')))].flatMap(t =>
       contrastGate(figureOf(spec, t)).map(f => ({ ...f, message: `${t} theme, ${f.message}` }))),
   ];
+}
+
+function narrow(spec: Spec): Finding[] {
+  if (!spec.layout.narrow) return [{ gate: 'narrow', ids: [], message: 'there is no narrow layout (layout.narrow)' }];
+  let figure: Figure;
+  try {
+    figure = figureOf(spec, 'light', 'narrow');
+  } catch (e) {
+    if (!(e instanceof SpacingError)) throw e;
+    return [{ gate: 'narrow', ids: [], message: e.message }];
+  }
+  return [...geometry(figure), ...spacing(figure), ...typeGate(figure, figure.layout.width)]
+    .map(f => ({ ...f, message: `narrow figure, ${f.message}` }));
 }
 
 export const formatFindings = (found: Finding[]): string => found.map(f => `${f.gate}: ${f.message}`).join('\n');

@@ -9,7 +9,7 @@ export function typeSizes({ spec, layout }: Figure): { id: string; size: number 
       ...layout.nodes.get(node.id)!.labels.map((label, i) => ({ id: `node-${node.id}.${i ? `line-${i}` : 'title'}`, size: label.size })),
       ...slotsOf(node).map((slot, i) => ({ id: `node-${node.id}.detail-${i + 1}`, size: (slot.size ?? tokens.type.mono.size) * tokens.objects[node.kind].scale })),
     ]),
-    ...[...layout.groups.values()].map(g => ({ id: `group-${g.id}.title`, size: g.title.size })),
+    ...[...layout.groups.values()].map(g => ({ id: `group-${g.id}.title`, size: g.titles[0]!.size })),
   ];
 }
 

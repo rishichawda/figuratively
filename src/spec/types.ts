@@ -43,10 +43,21 @@ export type Nodes = NodeSpec[];
 export interface EdgeSpec { from: string; to: string; label: string }
 export interface GroupSpec { id: Id; title: string; members: AtLeastOne; container?: Container; role?: Role }
 
+export type Grid = Record<string, { col: number; row: number }>;
+
+/** @minItems 2 */
+export type StackMembers = string[];
+
+/** Identical nodes drawn as one deep object. */
+export interface StackSpec { id: Id; members: StackMembers; title: string; lines: string[] }
+
+/** The 360 px figure: the same nodes on their own grid. */
+export interface NarrowSpec { at: Grid; stacks?: StackSpec[] }
+
 export interface Spec {
   meta: { id: Id; title: string; alt: string; themes: Themes };
   nodes: Nodes;
   edges: EdgeSpec[];
   groups?: GroupSpec[];
-  layout: { wide: Record<string, { col: number; row: number }> };
+  layout: { wide: Grid; narrow?: NarrowSpec };
 }

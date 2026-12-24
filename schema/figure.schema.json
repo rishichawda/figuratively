@@ -48,23 +48,10 @@
           "type": "object",
           "properties": {
             "wide": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "col": {
-                    "type": "number"
-                  },
-                  "row": {
-                    "type": "number"
-                  }
-                },
-                "required": [
-                  "col",
-                  "row"
-                ],
-                "additionalProperties": false
-              }
+              "$ref": "#/definitions/Grid"
+            },
+            "narrow": {
+              "$ref": "#/definitions/NarrowSpec"
             }
           },
           "required": [
@@ -608,6 +595,79 @@
         "brackets",
         "platform"
       ]
+    },
+    "Grid": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "col": {
+            "type": "number"
+          },
+          "row": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "col",
+          "row"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "NarrowSpec": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/Grid"
+        },
+        "stacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StackSpec"
+          }
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "description": "The 360 px figure: the same nodes on their own grid."
+    },
+    "StackSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
+        },
+        "members": {
+          "$ref": "#/definitions/StackMembers"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "members",
+        "title",
+        "lines"
+      ],
+      "additionalProperties": false,
+      "description": "Identical nodes drawn as one deep object."
+    },
+    "StackMembers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
     }
   }
 }

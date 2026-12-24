@@ -51,55 +51,91 @@ const bezier = (p: number[], t: number): number => {
   return u * u * u * p[0]! + 3 * u * u * t * p[1]! + 3 * u * t * t * p[2]! + t * t * t * p[3]!;
 };
 
-export function route(edges: EdgeSpec[], l: Layout): Cable[] {
-  const spread = fractions(edges, l);
+interface Path { from: Point; to: Point; fromSide: Side; toSide: Side; level: boolean; d: string; samples: Point[] }
+
+const point = (p: Point) => `${fmt(p.x)} ${fmt(p.y)}`;
+
+/** A single bend between two facing sides. */
+function curve(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
+  const level = fromSide === 'left' || fromSide === 'right';
+  const mid = level ? (from.x + to.x) / 2 : (from.y + to.y) / 2;
+  const c1 = level ? { x: mid, y: from.y } : { x: from.x, y: mid };
+  const c2 = level ? { x: mid, y: to.y } : { x: to.x, y: mid };
+  const samples = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
+    x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
+    y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
+  }));
+  return { from, to, fromSide, toSide, level, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
+}
+
+/** Out of one side, along a lane beside everything on the way, and back into the same side. */
+function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right'): Path {
+  const [a, b] = [target(l, edge.from), target(l, edge.to)];
+  const [from, to] = [port(a, side, 0.5), port(b, side, 0.5)];
+  const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
+  const passed = [...l.nodes.values()].filter(n => n.box.y < bottom && n.box.y + n.box.h > top).map(n => n.box);
+  const out = side === 'right' ? 1 : -1;
+  const x = side === 'right'
+    ? Math.max(from.x, to.x, ...passed.map(n => n.x + n.w)) + tokens.space.lane
+    : Math.min(from.x, to.x, ...passed.map(n => n.x)) - tokens.space.lane;
+  const down = to.y > from.y ? 1 : -1;
+  const r = tokens.space.lane;
+  const d = `M${point(from)}H${fmt(x - out * r)}Q${fmt(x)} ${fmt(from.y)} ${fmt(x)} ${fmt(from.y + down * r)}`
+    + `V${fmt(to.y - down * r)}Q${fmt(x)} ${fmt(to.y)} ${fmt(x - out * r)} ${fmt(to.y)}H${fmt(to.x)}`;
+  const along = (p: Point, q: Point) => Array.from({ length: SAMPLES + 1 }, (_, i) => ({ x: p.x + ((q.x - p.x) * i) / SAMPLES, y: p.y + ((q.y - p.y) * i) / SAMPLES }));
+  const samples = [...along(from, { x, y: from.y }), ...along({ x, y: from.y }, { x, y: to.y }), ...along({ x, y: to.y }, to)];
+  return { from, to, fromSide: side, toSide: side, level: true, d, samples };
+}
+
+/** What a path would run into, if anything. */
+function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
   const half = tokens.stroke.cable / 2;
-  const { length, width } = tokens.plug;
+  const crosses = (n: Box) => path.samples.some(p => p.x > n.x - half && p.x < n.x + n.w + half && p.y > n.y - half && p.y < n.y + n.h + half);
+  if (path.samples.some(p => p.x < 0 || (l.width > 0 && p.x > l.width))) return 'would leave the canvas';
+  const ends = new Set([...within(l, edge.from), ...within(l, edge.to)]);
+  for (const node of l.nodes.values()) {
+    if (!ends.has(node.id)) {
+      if (crosses(node.box)) return `would run through "${node.id}"; move one of them in the layout`;
+    } else if (node.labels.some(label => crosses(textBox(label)))) {
+      return `would cross the label of "${node.id}"; shorten it or move one of them in the layout`;
+    }
+  }
+  for (const group of l.groups.values()) {
+    if (crosses(group.titleBox)) return `would cross the title of "${group.id}"; shorten it or move one of them in the layout`;
+    if (!ends.has(group.id) && !within(l, group.id).some(id => id === edge.from || id === edge.to) && crosses(group.box))
+      return `would cross the container "${group.id}"; move one of them in the layout`;
+  }
+  return undefined;
+}
+
+export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
+  const spread = fractions(edges, l);
 
   return edges.map((edge, i) => {
     const name = `edge ${edge.from}->${edge.to}`;
-    const { fromSide, toSide, a, b } = attach(l, edge.from, edge.to);
-    const from = port(a, fromSide, spread.get(`${i}:from`) ?? 0.5);
-    const to = port(b, toSide, spread.get(`${i}:to`) ?? 0.5);
-    const level = fromSide === 'left' || fromSide === 'right';
-    const forward = fromSide === 'right' || fromSide === 'bottom';
-    const run = (level ? to.x - from.x : to.y - from.y) * (forward ? 1 : -1);
-    if (run < tokens.space.minCableRun) throw new SpacingError(`${name}: no room for a cable between them`);
+    const direct = attach(l, edge.from, edge.to);
+    const straight = curve(
+      port(direct.a, direct.fromSide, spread.get(`${i}:from`) ?? 0.5), port(direct.b, direct.toSide, spread.get(`${i}:to`) ?? 0.5),
+      direct.fromSide, direct.toSide);
+    const run = straight.level ? straight.to.x - straight.from.x : straight.to.y - straight.from.y;
+    if (run * (straight.fromSide === 'right' || straight.fromSide === 'bottom' ? 1 : -1) < tokens.space.minCableRun)
+      throw new SpacingError(`${name}: no room for a cable between them`);
 
-    const mid = level ? (from.x + to.x) / 2 : (from.y + to.y) / 2;
-    const c1 = level ? { x: mid, y: from.y } : { x: from.x, y: mid };
-    const c2 = level ? { x: mid, y: to.y } : { x: to.x, y: mid };
-
-    const ends = new Set([...within(l, edge.from), ...within(l, edge.to)]);
-    const curve = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
-      x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
-      y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
-    }));
-    const crosses = (n: Box) => curve.some(p => p.x > n.x - half && p.x < n.x + n.w + half && p.y > n.y - half && p.y < n.y + n.h + half);
-
-    for (const node of l.nodes.values()) {
-      if (!ends.has(node.id)) {
-        if (crosses(node.box)) throw new SpacingError(`${name} would run through "${node.id}"; move one of them in the layout`);
-      } else if (node.labels.some(label => crosses(textBox(label)))) {
-        throw new SpacingError(`${name} would cross the label of "${node.id}"; shorten it or move one of them in the layout`);
-      }
+    let problem = obstacle(l, edge, straight);
+    let chosen = straight;
+    for (const side of around && problem ? (['right', 'left'] as const) : []) {
+      const bypass = lane(l, edge, side);
+      if (obstacle(l, edge, bypass)) continue;
+      [chosen, problem] = [bypass, undefined];
+      break;
     }
-    for (const group of l.groups.values())
-      if (crosses(group.titleBox))
-        throw new SpacingError(`${name} would cross the title of "${group.id}"; shorten it or move one of them in the layout`);
-    for (const group of l.groups.values())
-      if (!ends.has(group.id) && !within(l, group.id).some(id => id === edge.from || id === edge.to) && crosses(group.box))
-        throw new SpacingError(`${name} would cross the container "${group.id}"; move one of them in the layout`);
+    if (problem) throw new SpacingError(`${name} ${problem}`);
 
-    const point = (p: Point) => `${fmt(p.x)} ${fmt(p.y)}`;
-    const plug: Box = level
-      ? { x: forward ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
-      : { x: to.x - width / 2, y: forward ? to.y - length : to.y, w: width, h: length };
-    return {
-      id: `edge-${edge.from}.${edge.to}`,
-      label: edge.label,
-      d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`,
-      from, to, fromSide, toSide, plug,
-    };
+    const { from, to, fromSide, toSide, d } = chosen;
+    const { length, width } = tokens.plug;
+    const plug: Box = toSide === 'left' || toSide === 'right'
+      ? { x: toSide === 'left' ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
+      : { x: to.x - width / 2, y: toSide === 'top' ? to.y - length : to.y, w: width, h: length };
+    return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug };
   });
 }
