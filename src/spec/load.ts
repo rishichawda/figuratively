@@ -42,9 +42,14 @@ function checkReferences(spec: Spec): void {
     if (ids.has(id)) throw new SpecError(`duplicate id "${id}"`);
     ids.add(id);
   }
-  for (const { from, to } of spec.edges)
+  const drawn = new Set<string>();
+  for (const { from, to } of spec.edges) {
     for (const end of [from, to])
       if (!ids.has(end)) throw new SpecError(`edge ${from}->${to}: unknown id "${end}"`);
+    // the pair is the cable's element id
+    if (drawn.has(`${from}->${to}`)) throw new SpecError(`edge ${from}->${to} appears twice`);
+    drawn.add(`${from}->${to}`);
+  }
 
   const parent = new Map<string, string>();
   for (const group of groups)

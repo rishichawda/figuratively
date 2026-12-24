@@ -16,6 +16,7 @@ const bad: [string, (s: any) => void, RegExp][] = [
   ['extra property', s => (s.groups[0].width = 10), /width/],
   ['unknown kind', s => (s.nodes[0].kind = 'blob'), /kind/],
   ['unknown group member', s => s.groups[0].members.push('ghost'), /group "replicas": unknown id "ghost"/],
+  ['the same edge twice', s => s.edges.push({ ...s.edges[0] }), /edge client->lb appears twice/],
 ];
 for (const [name, mutate, message] of bad)
   test(name, () => { const s = spec(); mutate(s); assert.throws(() => parseSpec(s), { name: 'SpecError', message }); });
