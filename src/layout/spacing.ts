@@ -15,7 +15,7 @@ export interface Violation {
   alternative?: Violation;
 }
 
-const EPSILON = 1e-6;
+export const EPSILON = 1e-6;
 
 /** Ids that share a container (or share having none), by container id ('' for the canvas). */
 function siblings(l: Layout): Map<string, string[]> {

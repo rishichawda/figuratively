@@ -1,5 +1,5 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { SpacingError } from '../layout/spacing.ts';
+import { EPSILON, SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
 import { textBox, type Box } from '../objects/index.ts';
 import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
@@ -129,7 +129,7 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
     const name = `edge ${edge.from}->${edge.to}`;
     if (edge.turn) {
       const ends = turnEnds(l, edge.from, edge.to, edge.turn);
-      if (Math.min(ends.x, ends.y) < tokens.space.minCableRun / 2)
+      if (Math.min(ends.x, ends.y) < tokens.space.minCableRun / 2 - EPSILON)
         throw new SpacingError(`${name}: a corner cable needs its ends in different rows and columns`);
       const path = corner(ends.from, ends.to, ends.fromSide, ends.toSide);
       const why = obstacle(l, edge, path);
@@ -141,7 +141,7 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
       port(direct.a, direct.fromSide, spread.get(`${i}:from`) ?? 0.5), port(direct.b, direct.toSide, spread.get(`${i}:to`) ?? 0.5),
       direct.fromSide, direct.toSide);
     const run = straight.level ? straight.to.x - straight.from.x : straight.to.y - straight.from.y;
-    if (run * (straight.fromSide === 'right' || straight.fromSide === 'bottom' ? 1 : -1) < tokens.space.minCableRun)
+    if (run * (straight.fromSide === 'right' || straight.fromSide === 'bottom' ? 1 : -1) < tokens.space.minCableRun - EPSILON)
       throw new SpacingError(`${name}: no room for a cable between them`);
 
     let problem = obstacle(l, edge, straight);
