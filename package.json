@@ -1,0 +1,36 @@
+{
+  "name": "guide-figure",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turns a small JSON spec into a self-contained SVG figure.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "figure": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "schema"
+  ],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "harfbuzzjs": "1.6.4",
+    "subset-font": "2.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "playwright-core": "1.66.1",
+    "ts-json-schema-generator": "3.0.0",
+    "typescript": "7.1.2"
+  }
+}
