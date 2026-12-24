@@ -15,7 +15,7 @@
 
 ## The built skill
 
-`skills/figuratively/scripts`, `assets` and `examples` there, and the licence files are built from the source. Do not edit them, and do not rebuild them in a change: `npm run bundle` runs at release time, and `npm run release:check` fails if the committed files are not what the source builds.
+`skills/figuratively/scripts`, `assets` and `examples` there, and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. `npm run release:check` tells whether the committed files match the source.
 
 ## Sign off
 
