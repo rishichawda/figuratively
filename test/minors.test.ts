@@ -44,3 +44,8 @@ test('schema errors name the node and skip the noise', () => {
   assert.equal(fail(s => delete s.nodes[1].detail.ports), 'node "lb" (switch): /detail must have required property \'ports\'');
   assert.match(fail(s => (s.nodes[1].kind = 'nope')), /^node "lb": unknown kind "nope" \(use terminal, switch, app, chip, database\)$/);
 });
+test('an invisible character is named by code point', () => {
+  const s = spec();
+  s.nodes[1].title = 'a\u0085b';
+  assert.throws(() => layout(parseSpec(s)), { message: /U\+0085/ });
+});

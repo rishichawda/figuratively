@@ -21,11 +21,15 @@ export const outline = (edge: string): string => `stroke="${edge}" stroke-width=
 export const dots = (x: number, y: number, colors: string[], r: number, gap: number): string =>
   colors.map((c, i) => `<circle cx="${fmt(x + i * gap)}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 
+/** A character as a person can read it; invisible ones by code point. */
+const name = (c: string): string =>
+  /[\p{C}\p{Z}]/u.test(c) ? `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}` : `"${c}"`;
+
 /** `subject` names the thing in the error, for example `node "lb"`. */
 export function checkText(subject: string, text: string, face: Face): string {
   const shown = clean(text);
   const missing = missingGlyphs(shown, face);
-  if (missing.length) throw new SpecError(`${subject}: the font has no glyph for ${missing.map(c => `"${c}"`).join(', ')}`);
+  if (missing.length) throw new SpecError(`${subject}: the font has no glyph for ${missing.map(name).join(', ')}`);
   return shown;
 }
 
