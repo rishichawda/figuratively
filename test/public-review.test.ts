@@ -35,3 +35,10 @@ test('the README never shows a figure smaller than it was drawn', () => {
 test('the example alt text reads as a sentence', () => {
   assert.match(read('examples/parcel-journey.json'), /slower than the step before it\./);
 });
+
+test('following the README or the skill writes nothing into the checkout', () => {
+  for (const page of [read('README.md'), skill()]) {
+    for (const [, out] of page.matchAll(/--out (\S+)/g)) assert.ok(out!.startsWith('../'), out);
+    assert.doesNotMatch(page, /(check|build) figure\.json/);
+  }
+});

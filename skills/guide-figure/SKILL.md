@@ -16,6 +16,8 @@ npm install
 npm run build
 ```
 
+Keep the spec and the output outside this checkout, next to the article they belong to. The commands below use `../figures/`.
+
 ## Steps
 
 1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
@@ -23,18 +25,18 @@ npm run build
 3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 360 px figure is a second layout, not a shrunk copy. At 720 px about two columns of objects fit side by side. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 8 replaces it.
 4. **Check it.**
    ```sh
-   node dist/cli.js check figure.json
+   node dist/cli.js check ../figures/figure.json
    ```
    It prints nothing when the figure passes. Every finding names what to change; there is no way to silence one.
 5. **Build.**
    ```sh
-   node dist/cli.js build figure.json --out figures
+   node dist/cli.js build ../figures/figure.json --out ../figures
    ```
    Open the `.html`: if it has no `<picture>`, the wide figure is wider than `meta.column` and readers get the narrow one. Use fewer columns unless that is what you want.
 6. **Look at it.** Render both variants to images and open them:
    ```sh
-   npx playwright-core screenshot --channel=chrome --full-page "file://$PWD/figures/<id>.light.svg" figures/wide.png
-   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=360,800 "file://$PWD/figures/<id>.light.narrow.svg" figures/narrow.png
+   npx playwright-core screenshot --channel=chrome --full-page "file://$PWD/../figures/<id>.light.svg" ../figures/wide.png
+   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=360,800 "file://$PWD/../figures/<id>.light.narrow.svg" ../figures/narrow.png
    ```
 7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
 8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
@@ -43,7 +45,7 @@ npm run build
 For a video of a moving figure:
 
 ```sh
-node dist/cli.js build figure.json --format gif --out figures
+node dist/cli.js build ../figures/figure.json --format gif --out ../figures
 ```
 
 `--format mp4` also works, and `--encoder ffmpeg` uses an installed `ffmpeg` for smaller files.

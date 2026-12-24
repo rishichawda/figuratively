@@ -32,8 +32,8 @@ npm run build
 ```sh
 node dist/cli.js lint  examples/scale-out-lab.json                    # static checks
 node dist/cli.js check examples/scale-out-lab.json                    # the same, then in Chrome
-node dist/cli.js build examples/scale-out-lab.json --out figures
-node dist/cli.js build examples/study-loop.json --format gif --out figures
+node dist/cli.js build examples/scale-out-lab.json --out ../figures
+node dist/cli.js build examples/study-loop.json --format gif --out ../figures
 ```
 
 `check` and video export need an installed Google Chrome. `--format mp4` also works. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files.
