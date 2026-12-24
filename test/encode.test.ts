@@ -55,3 +55,12 @@ test('an mp4 plays for one cycle', async (t: TestContext) => {
     await browser.close();
   }
 });
+test('a gif keeps the near-white steps of a soft shadow apart', () => {
+  const steps = [255, 252, 249, 246];
+  const png = new PNG({ width: 8, height: 8 });
+  for (let i = 0; i < 64; i++) png.data.set([steps[i % 4]!, steps[i % 4]!, steps[i % 4]!, 255], i * 4);
+  const gif = encodeGif({ width: 8, height: 8, pngs: [PNG.sync.write(png)] }, 20);
+  const table = gif.subarray(13, 13 + 3 * (2 << (gif[10]! & 7)));
+  for (const step of steps)
+    assert.ok([...Array(table.length / 3).keys()].some(i => [0, 1, 2].every(k => Math.abs(table[3 * i + k]! - step) <= 1)), `${step} is in the palette`);
+});
