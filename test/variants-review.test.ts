@@ -54,3 +54,24 @@ test('a narrow figure that is too wide names the widest part', () => {
   s.nodes.find((n: any) => n.id === 'redis').lines = ['a shared cache that every one of the app containers writes into all day'];
   assert.ok(lint(parseSpec(s)).some(f => f.gate === 'narrow' && /"redis" is \d+ px wide/.test(f.message)));
 });
+type B = { x: number; y: number; w: number; h: number };
+const gap = (a: B, b: B) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
+/** Where each cable starts and ends, as boxes of no size. */
+const ends = (f: ReturnType<typeof figureOf>) => f.cables.flatMap(c => [c.from, c.to].map(p => ({ ...p, w: 0, h: 0 })));
+
+test('a note on a node with cables above and below stands beside it', () => {
+  const s = parseSpec(column(['c', 'q', 'w'], ['c>q', 'q>w'], { notes: [{ node: 'q', text: 'work waits here until a worker is free' }] }));
+  assert.deepEqual(lint(s), []);
+  const f = figureOf(s);
+  const note = f.layout.notes[0]!;
+  const art = f.layout.nodes.get('q')!.art;
+  assert.ok(gap(note.box, art) >= 16 - 1e-6 && note.box.y < art.y + art.h && note.box.y + note.box.h > art.y);
+  for (const end of ends(f)) assert.ok(gap(note.box, end) >= 16 - 1e-6);
+  for (const cable of f.cables) assert.equal(cable.from.x, cable.to.x);
+});
+test('a cable from a group wall above puts the note below', () => {
+  const at = { a: { col: 0, row: 0 }, b: { col: 1, row: 0 }, s: { col: 0, row: 1 } };
+  const s = column(['a', 'b', 's'], ['workers>s'], { notes: [{ node: 's', text: 'every job ends here' }], groups: [{ id: 'workers', title: 'Workers', members: ['a', 'b'] }] }, at);
+  const f = figureOf(parseSpec(s));
+  assert.ok(f.layout.notes[0]!.box.y > f.layout.nodes.get('s')!.art.y);
+});

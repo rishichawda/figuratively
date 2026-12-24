@@ -38,15 +38,40 @@ export function moveNote(n: PlacedNote, dx: number, dy: number): void {
   for (const at of [n.box, n.mark, ...n.lines]) { at.x += dx; at.y += dy; }
 }
 
-/** Whether a cable meets the node from above, judged from the grid. */
-export function usesTop(spec: Spec, id: string): boolean {
-  const cell = (at: string) => spec.layout.wide[at];
-  return spec.edges.some(e => {
-    const [from, to] = [cell(e.from), cell(e.to)];
-    if (!from || !to) return false;
-    if (e.turn === 'across-down') return e.to === id && to.row > from.row;
-    if (e.turn === 'down-across') return e.from === id && to.row < from.row;
-    const other = e.from === id ? to : e.to === id ? from : undefined;
-    return other !== undefined && other.col === cell(id)!.col && other.row < cell(id)!.row;
-  });
+export type NoteSide = 'above' | 'below' | 'left' | 'right';
+
+/** The sides of a node that cables use, judged from the grid. */
+function sidesUsed(spec: Spec, id: string): Set<'top' | 'bottom' | 'left' | 'right'> {
+  // the cells an end covers: one for a node, several for a group
+  const cells = (at: string): { col: number; row: number }[] => {
+    const group = spec.groups?.find(g => g.id === at);
+    return group ? group.members.flatMap(cells) : [spec.layout.wide[at]!];
+  };
+  const own = spec.layout.wide[id]!;
+  const used = new Set<'top' | 'bottom' | 'left' | 'right'>();
+  for (const e of spec.edges) {
+    // a cable on the wall of a group around the node does not touch the node
+    if (e.from !== id && e.to !== id) continue;
+    const others = cells(e.from === id ? e.to : e.from);
+    if (e.turn) {
+      const other = others[0]!;
+      const sideways = (e.turn === 'across-down') === (e.from === id);
+      if (sideways) used.add(other.col > own.col ? 'right' : 'left');
+      else used.add(other.row > own.row ? 'bottom' : 'top');
+      continue;
+    }
+    const cols = others.map(c => c.col);
+    if (Math.min(...cols) > own.col) used.add('right');
+    else if (Math.max(...cols) < own.col) used.add('left');
+    else used.add(Math.max(...others.map(c => c.row)) < own.row ? 'top' : 'bottom');
+  }
+  return used;
+}
+
+/** Above the object; else below its labels; else beside it, where no cable runs. */
+export function noteSide(spec: Spec, id: string): NoteSide {
+  const used = sidesUsed(spec, id);
+  if (!used.has('top')) return 'above';
+  if (!used.has('bottom')) return 'below';
+  return used.has('right') && !used.has('left') ? 'left' : 'right';
 }

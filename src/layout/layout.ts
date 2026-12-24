@@ -6,7 +6,7 @@ import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Violation } from './spacing.ts';
-import { listEntries, moveNote, noteBlock, usesTop, type Entry, type PlacedNote } from './notes.ts';
+import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
 export interface PlacedNode { id: string; box: Box; art: Box; labels: TextRun[] }
 export interface PlacedGroup {
@@ -61,7 +61,20 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
   // captions are always a list; notes stand by their objects where there is room
   const listed = spec.steps?.length || options.listNotes ? listEntries(spec) : [];
   const notes = new Map((listed.length ? [] : listEntries(spec)).map(n => [n.node, noteBlock(n, p, tokens.space.note.width)]));
-  const noteRoom = (id: string) => (notes.has(id) ? notes.get(id)!.box.h + tokens.space.note.gap : 0);
+  const sides = new Map([...notes.keys()].map(id => [id, noteSide(spec, id)]));
+  /** What a note adds to its node's box: as much on both sides when it stands beside, so the object stays centred. */
+  const room = (id: string) => {
+    const note = notes.get(id);
+    if (!note) return { w: 0, h: 0 };
+    const { gap } = tokens.space.note;
+    const beside = sides.get(id) === 'left' || sides.get(id) === 'right';
+    return beside ? { w: 2 * (note.box.w + gap), h: 0 } : { w: 0, h: note.box.h + gap };
+  };
+  /** The width of a node's box with its note. */
+  const widthOf = (id: string, b: NodeBox) => {
+    const extra = room(id);
+    return extra.w ? b.w + extra.w : Math.max(b.w, notes.get(id)?.box.w ?? 0);
+  };
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
   const gaps: Gaps = {
@@ -75,11 +88,11 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
       // columns joined by no straight cable start close and widen only as needed
       return crossed || !spec.edges.some(e => e.turn) ? gap : tokens.space.sibling;
     }),
-    pitch: Math.max(...[...boxes].map(([id, b]) => b.h + noteRoom(id))) + tokens.space.rowGap,
+    pitch: Math.max(...[...boxes].map(([id, b]) => b.h + room(id).h)) + tokens.space.rowGap,
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
-    const placed = place(spec, boxes, columns, rows, gaps, p, options, notes);
+    const placed = place(spec, boxes, columns, rows, gaps, p, options, notes, widthOf, sides);
     const first = violations(placed, spec.edges)[0];
     if (!first) {
       const done = options.width === undefined ? frame(placed, options) : fit(placed, options.width);
@@ -113,9 +126,10 @@ function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: G
   return true;
 }
 
-function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette, options: LayoutOptions, blocks: Map<string, PlacedNote>): Layout {
+function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette, options: LayoutOptions, blocks: Map<string, PlacedNote>,
+  widthOf: (id: string, b: NodeBox) => number, sides: Map<string, NoteSide>): Layout {
   const col = (id: string) => columns.indexOf(spec.layout.wide[id]!.col);
-  const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => Math.max(boxes.get(n.id)!.w, blocks.get(n.id)?.box.w ?? 0))));
+  const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => widthOf(n.id, boxes.get(n.id)!))));
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
 
   const nodes = new Map<string, PlacedNode>();
@@ -129,7 +143,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const b = boxes.get(id)!;
     const i = col(id);
     const note = blocks.get(id);
-    const w = Math.max(b.w, note?.box.w ?? 0);
+    const w = widthOf(id, b);
     const left = lefts[i]! + (widths[i]! - w) / 2;
     const x = left + (w - b.w) / 2;
     // rows align on the middle of the drawn object, so cables along a row stay level
@@ -140,12 +154,17 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const box = { x: left, y, w, h: b.h + drop };
     if (note) {
       const { gap } = tokens.space.note;
-      // above the object, or below its labels where a cable comes in from above
-      const below = usesTop(spec, id);
-      const at = below ? box.y + box.h + gap : box.y - gap - note.box.h;
-      moveNote(note, left + (w - note.box.w) / 2 - note.box.x, at - note.box.y);
-      box.h += note.box.h + gap;
-      if (!below) box.y = at;
+      const side = sides.get(id)!;
+      if (side === 'above' || side === 'below') {
+        const at = side === 'below' ? box.y + box.h + gap : box.y - gap - note.box.h;
+        moveNote(note, left + (w - note.box.w) / 2 - note.box.x, at - note.box.y);
+        box.h += note.box.h + gap;
+        if (side === 'above') box.y = at;
+      } else {
+        const at = side === 'left' ? x - gap - note.box.w : x + b.w + gap;
+        moveNote(note, at - note.box.x, y + (b.art.h - note.box.h) / 2 - note.box.y);
+        box.h = Math.max(box.h, note.box.y + note.box.h - y);
+      }
       notes.push(note);
     }
     nodes.set(id, {
