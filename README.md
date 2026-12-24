@@ -1,5 +1,7 @@
 # figuratively
 
+**Alpha.** The spec format and the commands may change between versions.
+
 A skill that lets your AI agent draw figures: parts joined by cables, spacing computed, a second layout for phones, and motion or notes when they help. Any topic.
 
 Ask your agent:
@@ -47,7 +49,7 @@ Every spec also gives a 320 px figure. This one is a load balancer in front of t
 
 ## Without an agent
 
-The npm package gives the same generator as a command, `figuratively`, from the first release (`npm install -g figuratively`). From source, with Node 22.18 or later:
+The npm package gives the same generator as a command, `figuratively`, from the first release (`npm install -g figuratively@alpha`). From source, with Node 22.18 or later:
 
 ```sh
 npm install

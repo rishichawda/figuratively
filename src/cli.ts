@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import pkg from '../package.json' with { type: 'json' };
 import tokens from './theme/tokens.json' with { type: 'json' };
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +22,13 @@ import { loadSpec, SpecError } from './spec/load.ts';
 const VARIANTS = ['wide', 'narrow'] as const;
 const USAGE = `usage: figuratively build <spec.json> [--out <dir>] [--format svg|gif|mp4] [--encoder builtin|ffmpeg]
        figuratively lint <spec.json>
-       figuratively check <spec.json>`;
+       figuratively check <spec.json>
+       figuratively --version`;
+
+if (process.argv[2] === '--version') {
+  console.log(pkg.version);
+  process.exit(0);
+}
 
 function arguments_() {
   try {

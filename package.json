@@ -1,6 +1,6 @@
 {
   "name": "figuratively",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.0",
   "description": "Turns a small JSON spec into a self-contained SVG figure.",
   "license": "Apache-2.0",
   "type": "module",
