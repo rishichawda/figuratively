@@ -1,6 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mediabunnyLibrary } from '../assets.ts';
 import { openBrowser } from '../lint/browser.ts';
 import { ExportError, type Frames } from './frames.ts';
 
@@ -8,17 +6,14 @@ const BITRATE = 1_000_000;
 /** A made-up address: every request to it is answered here, nothing leaves the machine. */
 const ORIGIN = 'https://figure.invalid';
 
-function bundle(): string {
-  for (let at = dirname(fileURLToPath(import.meta.resolve('mediabunny'))); at !== dirname(at); at = dirname(at)) {
-    const file = join(at, 'dist/bundles/mediabunny.mjs');
-    if (existsSync(file)) return file;
-  }
-  throw new ExportError('the mediabunny package has no browser bundle');
-}
-
 /** H.264 through the browser's own encoder. */
 export async function encodeMp4({ width, height, pngs }: Frames, fps: number): Promise<Buffer> {
-  const library = readFileSync(bundle());
+  let library: Buffer;
+  try {
+    library = mediabunnyLibrary();
+  } catch (e) {
+    throw new ExportError((e as Error).message);
+  }
   const browser = await openBrowser();
   try {
     const page = await browser.newPage();

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { fontBytes as readFont } from '../assets.ts';
 import { Blob, Buffer as ShapeBuffer, Face as HbFace, Font, shape } from 'harfbuzzjs';
 
 const FILES = {
@@ -15,7 +15,7 @@ const loaded = new Map<Face, { bytes: Buffer; font: Font; upem: number }>();
 function load(face: Face) {
   let entry = loaded.get(face);
   if (!entry) {
-    const bytes = readFileSync(new URL(`../../assets/fonts/${FILES[face]}`, import.meta.url));
+    const bytes = readFont(FILES[face]);
     const hb = new HbFace(new Blob(bytes), 0);
     entry = { bytes, font: new Font(hb), upem: hb.upem };
     loaded.set(face, entry);
