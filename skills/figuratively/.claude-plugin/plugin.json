@@ -1,0 +1,8 @@
+{
+  "name": "figuratively",
+  "version": "0.0.0",
+  "description": "Draws figures on any topic from a short JSON spec: drawn objects, computed spacing, optional motion and notes.",
+  "author": { "name": "rishichawda" },
+  "license": "Apache-2.0",
+  "keywords": ["diagrams", "figures", "svg", "articles"]
+}

@@ -53,7 +53,7 @@ export async function bundleSkill(out: string): Promise<void> {
   for (const made of ['scripts', 'assets', 'examples']) rmSync(join(out, made), { recursive: true, force: true });
   mkdirSync(bin, { recursive: true });
   const { metafile } = await build({
-    absWorkingDir: root, entryPoints: ['src/cli.ts'], outfile: join(bin, 'figure.mjs'),
+    absWorkingDir: root, entryPoints: ['src/cli.ts'], outfile: join(bin, 'figuratively.mjs'),
     bundle: true, minify: true, platform: 'node', format: 'esm', target: 'node22',
     external: ['chromium-bidi/*'], plugins: [swaps], metafile: true, banner: { js: BANNER }, logLevel: 'error',
   });
@@ -70,4 +70,4 @@ export async function bundleSkill(out: string): Promise<void> {
   for (const dir of ['assets', 'examples']) cpSync(join(root, dir), join(out, dir), { recursive: true });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await bundleSkill(join(root, 'skills/guide-figure'));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await bundleSkill(join(root, 'skills/figuratively'));

@@ -1,4 +1,4 @@
-/** assets.ts for the bundled skill: the same files, found beside scripts/bin/figure.mjs. */
+/** assets.ts for the bundled skill: the same files, found beside scripts/bin/figuratively.mjs. */
 import { readFileSync } from 'node:fs';
 
 const beside = (path: string) => new URL(path, import.meta.url);

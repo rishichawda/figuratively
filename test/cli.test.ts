@@ -44,6 +44,6 @@ test('usage', () => {
   for (const args of [[], ['build'], ['draw', 'x.json'], ['build', 'x.json', '--nope']]) {
     const r = run(...args);
     assert.equal(r.status, 2, args.join(' '));
-    assert.match(r.stderr, /usage: guide-figure build/);
+    assert.match(r.stderr, /usage: figuratively build/);
   }
 });

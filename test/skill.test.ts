@@ -6,12 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('the skill has a name and a trigger description', () => {
-  const front = /^---\n([\s\S]*?)\n---\n/.exec(read('skills/guide-figure/SKILL.md'))![1]!;
-  assert.match(front, /^name: guide-figure$/m);
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(read('skills/figuratively/SKILL.md'))![1]!;
+  assert.match(front, /^name: figuratively$/m);
   assert.match(front, /^description: Use when /m);
 });
 test('every spec field and node kind is in the reference', () => {
-  const reference = read('skills/guide-figure/references/spec.md');
+  const reference = read('skills/figuratively/references/spec.md');
   const words = new Set<string>();
   (function walk(part: any) {
     if (!part || typeof part !== 'object') return;
@@ -24,25 +24,25 @@ test('every spec field and node kind is in the reference', () => {
 });
 test('every figure command in the skill exists', () => {
   const usage = read('src/cli.ts');
-  const commands = [...read('skills/guide-figure/SKILL.md').matchAll(/^ *node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/bin\/figure\.mjs" (\w+)([^\n]*)/gm)];
+  const commands = [...read('skills/figuratively/SKILL.md').matchAll(/^ *node "\$\{CLAUDE_SKILL_DIR\}\/scripts\/bin\/figuratively\.mjs" (\w+)([^\n]*)/gm)];
   assert.ok(commands.length >= 2);
   for (const [, command, rest] of commands) {
-    assert.match(usage, new RegExp(`figure ${command} <spec\\.json>`), command);
+    assert.match(usage, new RegExp(`figuratively ${command} <spec\\.json>`), command);
     for (const flag of rest!.match(/--[a-z]+/g) ?? []) assert.ok(usage.includes(`[${flag} `), flag);
   }
 });
 test('the skill needs nothing installed and no checkout', () => {
-  const skill = read('skills/guide-figure/SKILL.md');
+  const skill = read('skills/figuratively/SKILL.md');
   assert.doesNotMatch(skill, /npm (install|run)|dist\/cli|repository root|checkout/);
-  assert.match(skill, /`scripts\/bin\/figure\.mjs` beside this file/);
+  assert.match(skill, /`scripts\/bin\/figuratively\.mjs` beside this file/);
   assert.match(skill, /downloads `playwright-core` the first time/);
 });
 test('the marketplace entry is the skill folder, whose manifest names the plugin', () => {
   const [plugin, ...rest] = JSON.parse(read('.claude-plugin/marketplace.json')).plugins;
   assert.equal(rest.length, 0);
-  assert.equal(plugin.name, 'guide-figure');
-  assert.equal(plugin.source, './skills/guide-figure');
-  assert.equal(JSON.parse(read('skills/guide-figure/.claude-plugin/plugin.json')).name, plugin.name);
+  assert.equal(plugin.name, 'figuratively');
+  assert.equal(plugin.source, './skills/figuratively');
+  assert.equal(JSON.parse(read('skills/figuratively/.claude-plugin/plugin.json')).name, plugin.name);
   assert.ok(!existsSync(new URL('../.claude-plugin/plugin.json', import.meta.url)));
 });
 test('the marketplace passes validation', { skip: spawnSync('claude', ['--version']).status !== 0 && 'no claude' }, () => {

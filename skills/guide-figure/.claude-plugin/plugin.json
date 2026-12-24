@@ -1,8 +1,0 @@
-{
-  "name": "guide-figure",
-  "version": "0.0.0",
-  "description": "Draws figures for guides and articles from a short JSON spec: drawn objects, computed spacing, optional motion and notes.",
-  "author": { "name": "rishichawda" },
-  "license": "Apache-2.0",
-  "keywords": ["diagrams", "figures", "svg", "articles"]
-}

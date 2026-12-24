@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-test('the packed package installs and runs as guide-figure', () => {
+test('the packed package installs and runs as figuratively', () => {
   const temp = mkdtempSync(join(tmpdir(), 'pack-'));
   try {
     const run = (command: string, args: string[], cwd: string) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -19,7 +19,7 @@ test('the packed package installs and runs as guide-figure', () => {
     assert.ok(!JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).private);
     run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', join(temp, packed.filename)], temp);
     copyFileSync(join(root, 'examples/study-loop.json'), join(temp, 's.json'));
-    run('npx', ['--no-install', 'guide-figure', 'build', 's.json', '--out', 'made'], temp);
+    run('npx', ['--no-install', 'figuratively', 'build', 's.json', '--out', 'made'], temp);
     assert.equal(readFileSync(join(temp, 'made', 'study-loop.light.svg'), 'utf8'), readFileSync(join(root, 'gallery/study-loop.light.svg'), 'utf8'));
   } finally {
     rmSync(temp, { recursive: true, force: true });

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const skill = () => read('skills/guide-figure/SKILL.md');
+const skill = () => read('skills/figuratively/SKILL.md');
 
 test('the skill asks for a draft alt before the first check', () => {
-  assert.match(skill(), /draft `meta\.alt`[\s\S]*figure\.mjs" check/);
+  assert.match(skill(), /draft `meta\.alt`[\s\S]*figuratively\.mjs" check/);
 });
 
 test('the skill says what happens to a wide figure that does not fit', () => {

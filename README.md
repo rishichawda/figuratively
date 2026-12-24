@@ -1,6 +1,6 @@
-# guide-figure
+# figuratively
 
-Turns a short JSON spec into a self-contained SVG figure for a guide or an article: drawn objects joined by cables, spacing computed for you, a second layout for phones, and optional motion and notes.
+Turns a short JSON spec into a self-contained SVG figure on any topic: drawn objects joined by cables, spacing computed for you, a second layout for phones, and optional motion and notes.
 
 <img src="gallery/study-loop.light.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers.">
 
@@ -41,7 +41,7 @@ node dist/cli.js build examples/study-loop.json --format gif --out ../figures
 From code:
 
 ```js
-import { loadSpec, renderSvg } from 'guide-figure';
+import { loadSpec, renderSvg } from 'figuratively';
 
 const svg = await renderSvg(loadSpec('figure.json'), 'light');
 ```
@@ -50,7 +50,7 @@ const svg = await renderSvg(loadSpec('figure.json'), 'light');
 
 ## The spec
 
-[Every field](skills/guide-figure/references/spec.md), and three working [examples](examples/). The [skill](skills/guide-figure/SKILL.md) tells Claude how to write a spec from a claim, look at the result and write its alt text.
+[Every field](skills/figuratively/references/spec.md), and three working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells Claude how to write a spec from a claim, look at the result and write its alt text.
 
 ## Limits
 

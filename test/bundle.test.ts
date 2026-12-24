@@ -20,7 +20,7 @@ before(async () => {
 });
 after(() => rmSync(temp, { recursive: true, force: true }));
 
-const cli = (args: string[], at = skill) => spawnSync(process.execPath, [join(at, 'scripts/bin/figure.mjs'), ...args], { cwd: project, encoding: 'utf8' });
+const cli = (args: string[], at = skill) => spawnSync(process.execPath, [join(at, 'scripts/bin/figuratively.mjs'), ...args], { cwd: project, encoding: 'utf8' });
 const example = (name: string) => join(skill, 'examples', `${name}.json`);
 const files = (dir: string): string[] => readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter(e => e.isFile()).map(e => relative(dir, join(e.parentPath, e.name))).sort();
