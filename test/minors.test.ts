@@ -49,3 +49,8 @@ test('an invisible character is named by code point', () => {
   s.nodes[1].title = 'a\u0085b';
   assert.throws(() => layout(parseSpec(s)), { message: /U\+0085/ });
 });
+test('empty rows take no more room than one', () => {
+  const height = (row: number) => layout(figure([['a', 0, 0], ['b', 0, row]], [])).height;
+  assert.equal(height(7), height(1));
+  assert.equal(height(1e9), height(1));
+});

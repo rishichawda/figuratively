@@ -21,6 +21,14 @@ const TITLE_CLEAR = 12;
 
 interface Gaps { columns: number[]; pitch: number }
 
+/** Grid rows as drawn: fractions are kept, empty rows are closed up. */
+function compactRows(spec: Spec): Map<number, number> {
+  const rows = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.row))].sort((a, b) => a - b);
+  const at = new Map<number, number>();
+  rows.forEach((row, i) => at.set(row, i ? at.get(rows[i - 1]!)! + Math.min(1, row - rows[i - 1]!) : 0));
+  return at;
+}
+
 const union = (boxes: Box[]): Box => {
   const x = Math.min(...boxes.map(b => b.x));
   const y = Math.min(...boxes.map(b => b.y));
@@ -32,16 +40,17 @@ const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w 
 export function layout(spec: Spec): Layout {
   const boxes = new Map(spec.nodes.map(n => [n.id, nodeBox(n)]));
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
+  const rows = compactRows(spec);
   const gaps: Gaps = {
     columns: columns.slice(1).map(() => tokens.space.columnGap),
     pitch: Math.max(...[...boxes.values()].map(b => b.h)) + tokens.space.rowGap,
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
-    const placed = place(spec, boxes, columns, gaps);
+    const placed = place(spec, boxes, columns, rows, gaps);
     const first = violations(placed, spec.edges)[0];
     if (!first) return placed;
-    if (round === rounds || !widen(spec, columns, gaps, first))
+    if (round === rounds || !widen(spec, columns, rows, gaps, first))
       throw new SpacingError(`cannot keep ${first.required} px between "${first.a}" and "${first.b}"; move one of them in the layout`);
   }
 }
@@ -53,7 +62,7 @@ function cells(spec: Spec, id: string): { col: number; row: number }[] {
 }
 
 /** Widens the grid between the two items; false when they share the column or row. */
-function widen(spec: Spec, columns: number[], gaps: Gaps, v: Violation): boolean {
+function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: Gaps, v: Violation): boolean {
   const deficit = v.required - v.actual;
   const [a, b] = [cells(spec, v.a), cells(spec, v.b)];
   if (v.axis === 'x') {
@@ -62,13 +71,13 @@ function widen(spec: Spec, columns: number[], gaps: Gaps, v: Violation): boolean
     gaps.columns[from]! += deficit;
     return true;
   }
-  const rows = Math.min(...b.map(c => c.row)) - Math.max(...a.map(c => c.row));
-  if (rows < 0.1) return false;
-  gaps.pitch += deficit / rows;
+  const apart = Math.min(...b.map(c => rows.get(c.row)!)) - Math.max(...a.map(c => rows.get(c.row)!));
+  if (apart < 0.1) return false;
+  gaps.pitch += deficit / apart;
   return true;
 }
 
-function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], gaps: Gaps): Layout {
+function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps): Layout {
   const col = (id: string) => columns.indexOf(spec.layout.wide[id]!.col);
   const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => boxes.get(n.id)!.w)));
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
@@ -85,7 +94,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], gaps:
     const x = lefts[i]! + (widths[i]! - b.w) / 2;
     // rows align on the middle of the drawn object, so cables along a row stay level
     const { row } = spec.layout.wide[id]!;
-    const y = row * gaps.pitch - b.art.h / 2;
+    const y = rows.get(row)! * gaps.pitch - b.art.h / 2;
     // labels hang below the tallest object of the row
     const drop = (rowArt.get(row)! - b.art.h) / 2;
     nodes.set(id, {
