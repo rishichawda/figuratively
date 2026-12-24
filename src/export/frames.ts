@@ -10,13 +10,13 @@ export interface Frames { width: number; height: number; pngs: Buffer[] }
 export async function frames(svg: string, seconds: number, fps = 20): Promise<Frames> {
   if (!seconds) throw new ExportError('the figure does not move; set meta.motion to film it');
   const size = /<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(svg)!;
-  // H.264 needs even sides
-  const [width, height] = [size[1]!, size[2]!].map(n => 2 * Math.ceil(Number(n) / 2)) as [number, number];
+  // H.264 needs even sides, and Chrome's encoder blurs sideways unless the width divides by four
+  const [width, height] = ([[size[1]!, 4], [size[2]!, 2]] as const).map(([n, by]) => by * Math.ceil(Number(n) / by)) as [number, number];
   const browser = await openBrowser();
   try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    // the padding added for even sides takes the figure's own background
+    // the padding added to the sides takes the figure's own background
     // paused from the first paint, or a busy machine captures a frame from before the pause
     await page.setContent(`<body style="margin:0"><style>*{animation-play-state:paused !important}</style>${svg}</body>`);
     await page.evaluate(async () => {

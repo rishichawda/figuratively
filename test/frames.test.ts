@@ -15,8 +15,8 @@ test('a cycle becomes even-sized frames that move and repeat exactly', async t =
   if (!(await chrome(t))) return;
   const [a, b] = [await frames(SVG, 1), await frames(SVG, 1)];
   assert.equal(a.pngs.length, 20);
-  assert.deepEqual([a.width, a.height], [102, 52]);
-  assert.equal(a.pngs[0]!.readUInt32BE(16), 102);
+  assert.deepEqual([a.width, a.height], [104, 52]);
+  assert.equal(a.pngs[0]!.readUInt32BE(16), 104);
   assert.equal(a.pngs[0]!.readUInt32BE(20), 52);
   assert.ok(!a.pngs[0]!.equals(a.pngs[10]!));
   assert.ok(a.pngs.every((png, i) => png.equals(b.pngs[i]!)));
