@@ -20,3 +20,14 @@ test('the Lucide licence is given in full, with the Feather part', () => {
     assert.ok(notice.includes(line), line);
   assert.doesNotMatch(notice, /not copied into this repository:\n- Lucide/);
 });
+
+test('the README never shows a figure smaller than it was drawn', () => {
+  const images = [...read('README.md').matchAll(/<img src="(gallery\/[^"]+)"([^>]*)>/g)];
+  assert.ok(images.length >= 3);
+  for (const [, file, attributes] of images) {
+    const natural = Number(/width="([\d.]+)"/.exec(read(file!))![1]);
+    const shown = Number(/ width="(\d+)"/.exec(attributes!)?.[1] ?? natural);
+    // 720 px is about what a README column holds
+    assert.ok(shown >= natural && natural <= 720, `${file}: ${natural} shown at ${shown}`);
+  }
+});

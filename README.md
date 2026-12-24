@@ -2,15 +2,13 @@
 
 Turns a short JSON spec into a self-contained SVG figure for a guide or an article: drawn objects joined by cables, spacing computed for you, a second layout for phones, and optional motion and notes.
 
-<img src="gallery/scale-out-lab.light.svg" alt="A load generator sends requests to a load balancer, which shares them between three app replicas using one cache and one database.">
+<img src="gallery/study-loop.light.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers.">
 
-<img src="gallery/study-loop.light.svg" width="480" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers.">
+<img src="gallery/parcel-journey.light.svg" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver.">
 
-<img src="gallery/parcel-journey.light.svg" width="480" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver.">
+Every spec also gives a 360 px figure. This one is a load balancer in front of three app replicas ([wide version](gallery/scale-out-lab.light.svg)):
 
-The same spec also gives a 360 px figure:
-
-<img src="gallery/scale-out-lab.light.narrow.svg" width="360" alt="The load balancer figure as one column, with the three app replicas drawn as a stack.">
+<img src="gallery/scale-out-lab.light.narrow.svg" width="360" alt="A load generator, a load balancer, three app replicas drawn as a stack, a cache and a database, in one column.">
 
 ## What you get
 
