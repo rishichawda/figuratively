@@ -30,8 +30,8 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
    Open the `.html`: if it has no `<picture>`, the wide figure is wider than `meta.column` and readers get the narrow one. Use fewer columns unless that is what you want.
 6. **Look at it.** Render both variants to images and open them. `npx` downloads `playwright-core` the first time; say so before running it.
    ```sh
-   npx playwright-core screenshot --channel=chrome --full-page "file://$PWD/figures/<id>.light.svg" figures/wide.png
-   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=320,800 "file://$PWD/figures/<id>.light.narrow.svg" figures/narrow.png
+   npx playwright-core screenshot --channel=chrome --full-page "$(node -p 'require("url").pathToFileURL(process.argv[1]).href' "figures/<id>.light.svg")" figures/wide.png
+   npx playwright-core screenshot --channel=chrome --full-page --viewport-size=320,800 "$(node -p 'require("url").pathToFileURL(process.argv[1]).href' "figures/<id>.light.narrow.svg")" figures/narrow.png
    ```
 7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
 8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
