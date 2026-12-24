@@ -26,3 +26,13 @@ test('lint refuses what build would refuse', () => {
     assert.ok(found.some(f => f.gate === 'cues'), 'other findings are still listed');
   }
 });
+test('text that draws nothing is blank', () => {
+  for (const blank of ['\u0001', '\u200B', '\u00AD', ' \u2060']) {
+    const s = spec();
+    s.nodes[0].title = blank; s.edges[0].label = blank;
+    assert.equal(cues({ spec: parseSpec(s) }).length, 2, JSON.stringify(blank));
+  }
+  const s = spec();
+  s.meta.alt = ' ';
+  assert.ok(cues({ spec: parseSpec(s) }).some(f => /alt/.test(f.message)));
+});

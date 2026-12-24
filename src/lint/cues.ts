@@ -3,8 +3,10 @@ import type { Finding } from './lint.ts';
 
 /** Colour is never the only signal: everything drawn is also named in text. */
 export function cues({ spec }: { spec: Spec }): Finding[] {
-  const blank = (text: string) => text.trim() === '';
+  // control, format and space characters draw nothing
+  const blank = (text: string) => text.replace(/[\p{C}\p{Z}]/gu, '') === '';
   return [
+    ...(['title', 'alt'] as const).filter(k => blank(spec.meta[k])).map(k => ({ ids: [spec.meta.id], message: `meta.${k} is empty` })),
     ...spec.nodes.filter(n => blank(n.title)).map(n => ({ ids: [n.id], message: `node "${n.id}" has no title` })),
     ...(spec.groups ?? []).filter(g => blank(g.title)).map(g => ({ ids: [g.id], message: `group "${g.id}" has no title` })),
     ...spec.edges.filter(e => blank(e.label)).map(e => ({ ids: [`edge-${e.from}.${e.to}`], message: `edge ${e.from}->${e.to} has no label` })),
