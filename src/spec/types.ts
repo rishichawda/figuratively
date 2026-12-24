@@ -19,8 +19,11 @@ export type NodeSpec = Base & (
   | { kind: 'database'; detail: { table: string } }
 );
 
+/** @minItems 1 */
+export type AtLeastOne = string[];
+
 export interface EdgeSpec { from: string; to: string; label: string }
-export interface GroupSpec { id: string; title: string; members: string[]; container?: Container; role?: Role }
+export interface GroupSpec { id: string; title: string; members: AtLeastOne; container?: Container; role?: Role }
 
 export interface Spec {
   meta: { id: string; title: string; alt: string; themes: Theme[] };

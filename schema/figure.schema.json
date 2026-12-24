@@ -342,10 +342,7 @@
           "type": "string"
         },
         "members": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "$ref": "#/definitions/AtLeastOne"
         },
         "container": {
           "$ref": "#/definitions/Container"
@@ -360,6 +357,13 @@
         "members"
       ],
       "additionalProperties": false
+    },
+    "AtLeastOne": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
     },
     "Container": {
       "type": "string",

@@ -1,0 +1,57 @@
+import tokens from '../theme/tokens.json' with { type: 'json' };
+import type { Box } from '../objects/index.ts';
+import type { Layout } from './layout.ts';
+
+export class SpacingError extends Error {
+  override name = 'SpacingError';
+}
+
+/** `a` is left of or above `b` for axis x or y. */
+export interface Violation { a: string; b: string; required: number; actual: number; axis: 'x' | 'y' }
+
+const EPSILON = 1e-6;
+
+/** Ids that share a container (or share having none), by container id ('' for the canvas). */
+function siblings(l: Layout): Map<string, string[]> {
+  const parent = new Map<string, string>();
+  for (const g of l.groups.values()) for (const member of g.members) parent.set(member, g.id);
+  const families = new Map<string, string[]>();
+  for (const id of [...l.nodes.keys(), ...l.groups.keys()]) {
+    const key = parent.get(id) ?? '';
+    families.set(key, [...(families.get(key) ?? []), id]);
+  }
+  return families;
+}
+
+export function violations(l: Layout): Violation[] {
+  const found: Violation[] = [];
+  const box = (id: string): Box => (l.nodes.get(id) ?? l.groups.get(id))!.box;
+  const { sibling, wallToChild } = tokens.space;
+  for (const [parentId, ids] of siblings(l)) {
+    for (const [i, first] of ids.entries()) {
+      for (const second of ids.slice(i + 1)) {
+        const [p, q] = [box(first), box(second)];
+        const dx = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w));
+        const dy = Math.max(q.y - (p.y + p.h), p.y - (q.y + q.h));
+        const required = l.groups.has(first) || l.groups.has(second) ? wallToChild : sibling;
+        const actual = Math.max(dx, dy);
+        if (actual >= required - EPSILON) continue;
+        const axis = dx >= dy ? 'x' : 'y';
+        const ordered = p[axis] + (axis === 'x' ? p.w : p.h) / 2 <= q[axis] + (axis === 'x' ? q.w : q.h) / 2;
+        const [a, b] = ordered ? [first, second] : [second, first];
+        found.push({ a, b, required, actual, axis });
+      }
+    }
+    if (!parentId) continue;
+    const wall = box(parentId);
+    for (const id of ids) {
+      const c = box(id);
+      const insets = [
+        ['x', c.x - wall.x], ['x', wall.x + wall.w - c.x - c.w], ['y', c.y - wall.y], ['y', wall.y + wall.h - c.y - c.h],
+      ] as const;
+      for (const [axis, actual] of insets)
+        if (actual < wallToChild - EPSILON) found.push({ a: parentId, b: id, required: wallToChild, actual, axis });
+    }
+  }
+  return found;
+}

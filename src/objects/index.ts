@@ -32,7 +32,7 @@ export function drawObject(node: NodeSpec): string {
 
 /** The text drawn inside the object, for font subsetting. */
 export const detailRuns = (node: NodeSpec): { text: string; face: Face }[] =>
-  drawing(node).slots.map(s => ({ text: checkText(node.id, s.text, s.face), face: s.face }));
+  drawing(node).slots.map(s => ({ text: checkText(`node "${node.id}"`, s.text, s.face), face: s.face }));
 
 export function nodeBox(node: NodeSpec): NodeBox {
   const size = tokens.objects[node.kind];
@@ -42,7 +42,7 @@ export function nodeBox(node: NodeSpec): NodeBox {
   const lines = [
     { text: node.title, face: 'sans700' as const, size: title.size, y: top + 20, fill: tokens.light.ink },
     ...node.lines.map((text, i) => ({ text, face: 'sans500' as const, size: sub.size, y: top + title.line + sub.size + i * sub.line, fill: tokens.light.sub })),
-  ].map(run => ({ ...run, text: checkText(node.id, run.text, run.face) }));
+  ].map(run => ({ ...run, text: checkText(`node "${node.id}"`, run.text, run.face) }));
   const w = Math.max(art.w, ...lines.map(l => textWidth(l.text, l.face, l.size)));
   return {
     w,

@@ -21,16 +21,17 @@ export const outline = (edge: string): string => `stroke="${edge}" stroke-width=
 export const dots = (x: number, y: number, colors: string[], r: number, gap: number): string =>
   colors.map((c, i) => `<circle cx="${fmt(x + i * gap)}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 
-export function checkText(nodeId: string, text: string, face: Face): string {
+/** `subject` names the thing in the error, for example `node "lb"`. */
+export function checkText(subject: string, text: string, face: Face): string {
   const shown = clean(text);
   const missing = missingGlyphs(shown, face);
-  if (missing.length) throw new SpecError(`node "${nodeId}": the font has no glyph for ${missing.map(c => `"${c}"`).join(', ')}`);
+  if (missing.length) throw new SpecError(`${subject}: the font has no glyph for ${missing.map(c => `"${c}"`).join(', ')}`);
   return shown;
 }
 
 export function slotSvg(nodeId: string, s: Slot): string {
   const size = s.size ?? tokens.type.mono.size;
-  const text = checkText(nodeId, s.text, s.face);
+  const text = checkText(`node "${nodeId}"`, s.text, s.face);
   if (textWidth(text, s.face, size) > s.max) throw new SpecError(`node "${nodeId}": "${text}" is too wide for its slot`);
   const anchor = s.anchor ? ` text-anchor="${s.anchor}"` : '';
   const weight = s.face === 'mono700' ? 700 : 500;
