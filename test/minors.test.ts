@@ -69,3 +69,11 @@ test('opposite cables do not share a path', () => {
   const [there, back] = route(s.edges, layout(s));
   assert.notEqual(there!.from.y, back!.to.y);
 });
+test('a cable on a wall that is not drawn gets a piece of wall', async () => {
+  const count = async (container: string) => {
+    const s = spec();
+    s.groups[0].container = container;
+    return ((await renderSvg(parseSpec(s), 'light')).match(/id="group-replicas\.port-\d+"/g) ?? []).length;
+  };
+  assert.deepEqual([await count('flat'), await count('brackets'), await count('well')], [2, 2, 0]);
+});

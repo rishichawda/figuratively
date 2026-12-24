@@ -29,7 +29,7 @@ test('each container style', async () => {
     return /<g id="group-replicas">.*?<\/g>/s.exec(s)![0];
   };
   assert.match(await group('well'), /<rect[^>]*filter="url\(#well-replicas\)"/);
-  assert.doesNotMatch(await group('flat'), /filter|stroke/);
+  assert.doesNotMatch(/<rect[^>]*>/.exec(await group('flat'))![0], /filter|stroke/);
   assert.match(await group('brackets'), /<path/);
   assert.doesNotMatch(await group('brackets'), /<rect/);
   assert.match(await group('platform'), /filter="url\(#object-shadow\)"/);

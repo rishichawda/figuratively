@@ -39,6 +39,20 @@ function container(g: PlacedGroup): string {
   }
 }
 
+/** A short piece of wall where a cable meets a container that draws none. */
+function wallPieces(g: PlacedGroup, spec: Spec, cables: Cable[]): string {
+  if (g.container !== 'flat' && g.container !== 'brackets') return '';
+  const ends = spec.edges.flatMap((e, i) => [
+    ...(e.from === g.id ? [{ at: cables[i]!.from, side: cables[i]!.fromSide }] : []),
+    ...(e.to === g.id ? [{ at: cables[i]!.to, side: cables[i]!.toSide }] : []),
+  ]);
+  const half = 13;
+  return ends.map(({ at, side }, i) => {
+    const d = side === 'left' || side === 'right' ? `M${fmt(at.x)} ${fmt(at.y - half)}v${2 * half}` : `M${fmt(at.x - half)} ${fmt(at.y)}h${2 * half}`;
+    return `<path id="group-${g.id}.port-${i + 1}" d="${d}" stroke="${softEdge(groupHue(g), theme.zone)}" stroke-width="3" stroke-linecap="round"/>`;
+  }).join('');
+}
+
 const cable = (c: Cable): string =>
   `<g id="${c.id}" aria-label="${esc(c.label)}"><path d="${c.d}" fill="none" stroke="${theme.cable}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"/>`
   + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
@@ -67,7 +81,7 @@ export async function renderSvg(spec: Spec, _theme: Theme): Promise<string> {
     `<style>${await fontFaces(runs)}</style>`,
     `<defs>${objectShadow()}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
-    ...groups.map(g => `<g id="group-${g.id}">${container(g)}${text(g.title, `group-${g.id}.title`)}</g>`),
+    ...groups.map(g => `<g id="group-${g.id}">${container(g)}${wallPieces(g, spec, cables)}${text(g.title, `group-${g.id}.title`)}</g>`),
     ...cables.map(cable),
     ...spec.nodes.map(n => object(n, l)),
     '</svg>\n',

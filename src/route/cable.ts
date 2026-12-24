@@ -7,7 +7,7 @@ import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
 interface Point { x: number; y: number }
-export interface Cable { id: string; label: string; d: string; from: Point; to: Point; plug: Box }
+export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; plug: Box }
 
 const SAMPLES = 50;
 
@@ -99,7 +99,7 @@ export function route(edges: EdgeSpec[], l: Layout): Cable[] {
       id: `edge-${edge.from}.${edge.to}`,
       label: edge.label,
       d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`,
-      from, to, plug,
+      from, to, fromSide, toSide, plug,
     };
   });
 }
