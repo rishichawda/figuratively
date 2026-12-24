@@ -3,8 +3,9 @@ import { slotsOf } from '../objects/index.ts';
 import type { Figure, Finding } from './lint.ts';
 
 /** Every text size in the figure, in figure px. */
-export function typeSizes({ spec, layout }: Figure): { id: string; size: number }[] {
+export function typeSizes({ spec, layout, cables }: Figure): { id: string; size: number }[] {
   return [
+    ...cables.flatMap(c => (c.tag ? [{ id: `${c.id}.text`, size: c.tag.run.size }] : [])),
     ...spec.nodes.flatMap(node => [
       ...layout.nodes.get(node.id)!.labels.map((label, i) => ({ id: `node-${node.id}.${i ? `line-${i}` : 'title'}`, size: label.size })),
       ...slotsOf(node).map((slot, i) => ({ id: `node-${node.id}.detail-${i + 1}`, size: (slot.size ?? tokens.type.mono.size) * tokens.objects[node.kind].scale })),

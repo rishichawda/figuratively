@@ -34,6 +34,8 @@ export function contrastPairs(figure: Figure): Pair[] {
       .map(g => ({ id: `outline-group-${g.id}`, fg: groupEdge(palette, g.role), bg: behind(figure, g.id), floor: mark })),
   ];
   return [
+    // a label may lie on the page or on any surface
+    ...figure.cables.filter(c => c.tag).flatMap(c => [...grounds].map(bg => ({ id: `${c.id}.text`, fg: palette.ink, bg, floor: text }))),
     ...spec.nodes.flatMap(node => {
       const ground = behind(figure, node.id);
       return [

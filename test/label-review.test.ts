@@ -65,3 +65,9 @@ test('a drawn label gets the same text checks as a title', () => {
   assert.match(said(spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true, label: '重试' })])), /edge a->b: the font has no glyph/);
   assert.equal(wide(spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true, label: 'a\tb' })])).cables[0]!.tag!.run.text, 'a b');
 });
+
+test('the type and contrast gates see a drawn label', () => {
+  const f = figureOf(spec({ a: [0, 0], b: [1, 0] }, [edge('a', 'b', { show: true })]), 'light', 'wide');
+  assert.ok(typeSizes(f).some(t => t.id === 'edge-a.b.text'));
+  assert.ok(contrastPairs(f).some(p => p.id === 'edge-a.b.text'));
+});

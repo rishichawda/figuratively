@@ -21,9 +21,10 @@ export async function openBrowser(): Promise<Browser> {
 const DRIFT = 1.5;
 
 /** The labels as the generator measured them. */
-function measured({ spec, layout }: Figure): Map<string, { width: number; max?: number }> {
+function measured({ spec, layout, cables }: Figure): Map<string, { width: number; max?: number }> {
   const width = (l: { text: string; face: Face; size: number }) => textWidth(l.text, l.face, l.size);
   return new Map<string, { width: number; max?: number }>([
+    ...cables.flatMap(c => (c.tag ? [[`${c.id}.text`, { width: width(c.tag.run) }] as const] : [])),
     ...[...layout.nodes.values()].flatMap(n => n.labels.map((l, i) => [`node-${n.id}.${i ? `line-${i}` : 'title'}`, { width: width(l) }] as const)),
     ...[...layout.groups.values()].flatMap(g => g.titles.map((t, i) => [`group-${g.id}.title${i ? `-${i + 1}` : ''}`, { width: width(t) }] as const)),
     ...spec.nodes.flatMap(node => slotsOf(node).map((slot, i) => [`node-${node.id}.detail-${i + 1}`,
