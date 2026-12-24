@@ -29,7 +29,8 @@
     "check": "npm run typecheck && npm test && npm run build",
     "schema": "node scripts/gen-schema.ts",
     "bundle": "node scripts/bundle.ts",
-    "prepack": "tsc -p ."
+    "prepack": "tsc -p .",
+    "release:check": "node scripts/release-check.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",

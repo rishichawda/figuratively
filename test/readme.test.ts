@@ -29,3 +29,10 @@ test('the gallery shows what the generator draws now', async () => {
     assert.equal(read(`gallery/${name}`), await renderSvg(spec, theme as 'light', narrow === 'narrow' ? 'narrow' : 'wide'), `${name}: run node scripts/gallery.ts`);
   }
 });
+test('the README starts with asking the agent, then installing, before any command or JSON', () => {
+  const readme = read('README.md');
+  const order = ['> ', '/plugin marketplace add rishichawda/figuratively', '/plugin install figuratively@figuratively', 'npx skills add rishichawda/figuratively', '.json'].map(mark => readme.indexOf(mark));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
+  assert.ok(order[0]! < readme.indexOf('\n## '), 'the request comes before any section');
+  assert.match(readme.slice(0, order[4]), /from the first release/i);
+});

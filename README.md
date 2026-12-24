@@ -1,6 +1,33 @@
 # figuratively
 
-Turns a short JSON spec into a self-contained SVG figure on any topic: drawn objects joined by cables, spacing computed for you, a second layout for phones, and optional motion and notes.
+A skill that lets your AI agent draw figures: parts joined by cables, spacing computed, a second layout for phones, and motion or notes when they help. Any topic.
+
+Ask your agent:
+
+> Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.
+
+The agent writes a short JSON spec, builds the SVG, looks at the result, fixes what is wrong and writes the alt text.
+
+## Install
+
+The repository is not public yet; these commands work from the first release.
+
+Claude Code:
+
+```text
+/plugin marketplace add rishichawda/figuratively
+/plugin install figuratively@figuratively
+```
+
+Other agents that read `SKILL.md`:
+
+```sh
+npx skills add rishichawda/figuratively --skill figuratively
+```
+
+The skill needs Node 22.18 or later and nothing installed beside it. Checking a figure and making GIF or MP4 also need an installed Google Chrome.
+
+## What it draws
 
 <img src="gallery/study-loop.light.svg" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers.">
 
@@ -18,16 +45,14 @@ Every spec also gives a 320 px figure. This one is a load balancer in front of t
 - GIF or MP4 of a moving figure.
 - A lint gate for overlaps, spacing, text size and contrast. There is no flag to silence it.
 
-## Install
+## Without an agent
 
-From source, with Node 22.18 or later:
+The npm package gives the same generator as a command, `figuratively`, from the first release (`npm install -g figuratively`). From source, with Node 22.18 or later:
 
 ```sh
 npm install
 npm run build
 ```
-
-## Use
 
 ```sh
 node dist/cli.js lint  examples/scale-out-lab.json                    # static checks
@@ -50,7 +75,7 @@ const svg = await renderSvg(loadSpec('figure.json'), 'light');
 
 ## The spec
 
-[Every field](skills/figuratively/references/spec.md), and three working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells Claude how to write a spec from a claim, look at the result and write its alt text.
+[Every field](skills/figuratively/references/spec.md), and three working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells the agent how to write a spec from a claim, look at the result and write its alt text.
 
 ## Limits
 

@@ -13,6 +13,10 @@
 - If figures look different, run `node scripts/gallery.ts` and look at the pictures.
 - After a change to `src/spec/types.ts`, run `npm run schema`.
 
+## The built skill
+
+`skills/figuratively/scripts`, `assets` and `examples` there, and the licence files are built from the source. Do not edit them, and do not rebuild them in a change: `npm run bundle` runs at release time, and `npm run release:check` fails if the committed files are not what the source builds.
+
 ## Sign off
 
 Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/). Sign each commit:
