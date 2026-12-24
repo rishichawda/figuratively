@@ -42,6 +42,10 @@ export function contrastPairs(figure: Figure): Pair[] {
       ];
     }),
     ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.titles[0]!.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),
+    ...layout.notes.flatMap(n => [
+      { id: `note-${n.number}.line-1`, fg: palette.noteInk, bg: behind(figure, n.node), floor: text },
+      { id: `note-${n.number}.number`, fg: palette.page, bg: palette.noteMark, floor: text },
+    ]),
     ...marks.flatMap(m => [...grounds].map(bg => ({ ...m, bg, floor: mark }))),
     ...outlines,
   ];

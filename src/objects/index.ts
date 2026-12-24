@@ -16,7 +16,7 @@ import { question } from './question.ts';
 
 export interface Box { x: number; y: number; w: number; h: number }
 /** x is the centre of the run, y its baseline. */
-export interface TextRun { text: string; face: Face; size: number; x: number; y: number; fill: string }
+export interface TextRun { text: string; face: Face; size: number; x: number; y: number; fill: string; anchor?: 'start' }
 /** Art plus labels, origin at the box's top left. */
 export interface NodeBox { w: number; h: number; art: Box; labels: TextRun[] }
 

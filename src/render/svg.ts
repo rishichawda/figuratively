@@ -15,7 +15,7 @@ const rect = (b: Box, radius: number, attrs: string): string =>
 
 const text = (run: TextRun, id: string): string => {
   const { family, weight } = FAMILY[run.face];
-  return `<text id="${id}" x="${fmt(run.x)}" y="${fmt(run.y)}" text-anchor="middle" font-family="${family}" font-size="${run.size}" font-weight="${weight}" fill="${run.fill}">${esc(run.text)}</text>`;
+  return `<text id="${id}" x="${fmt(run.x)}" y="${fmt(run.y)}" text-anchor="${run.anchor ?? 'middle'}" font-family="${family}" font-size="${run.size}" font-weight="${weight}" fill="${run.fill}">${esc(run.text)}</text>`;
 };
 
 const groupHue = (g: PlacedGroup, theme: Palette): string => (g.role ? (theme.roles[g.role][1] as string) : theme.neutralHue);
@@ -57,6 +57,11 @@ const cable = (c: Cable, theme: Palette): string =>
   `<g id="${c.id}" aria-label="${esc(c.label)}"><path d="${c.d}" fill="none" stroke="${theme.cable}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"/>`
   + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
 
+/** A note's number in a flat disc. */
+const mark = (n: number, x: number, y: number, id: string, theme: Palette): string =>
+  `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${tokens.space.note.radius}" fill="${theme.noteMark}"/>`
+  + text({ text: String(n), face: 'sans700', size: tokens.lint.minType, x, y: y + 4.5, fill: theme.page }, id);
+
 function object(node: NodeSpec, l: Layout, theme: Palette, stacked: boolean): string {
   const { art, labels } = l.nodes.get(node.id)!;
   const { scale } = tokens.objects[node.kind];
@@ -76,6 +81,8 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     ...[...l.nodes.values()].flatMap(n => n.labels),
     ...groups.flatMap(g => g.titles),
     ...spec.nodes.flatMap(detailRuns),
+    ...l.notes.flatMap(n => n.lines),
+    ...[...l.notes, ...l.markers].map(n => ({ text: String(n.number), face: 'sans700' as const, size: 0, x: 0, y: 0, fill: '' })),
   ];
   const [w, h] = [fmt(l.width), fmt(l.height)];
   const svg = [
@@ -89,6 +96,8 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
     ...cables.map(c => cable(c, theme)),
     ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
+    ...l.notes.map(n => `<g id="note-${n.number}">${mark(n.number, n.mark.x, n.mark.y, `note-${n.number}.number`, theme)}${n.lines.map((t, i) => text(t, `note-${n.number}.line-${i + 1}`)).join('')}</g>`),
+    ...l.markers.map(m => `<g id="marker-${m.number}">${mark(m.number, m.x, m.y, `marker-${m.number}.number`, theme)}</g>`),
     '</svg>\n',
   ].join('\n');
   return name === 'mono' ? monotone(svg) : svg;

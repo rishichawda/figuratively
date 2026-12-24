@@ -58,10 +58,16 @@ export interface StackSpec { id: Id; members: StackMembers; title: string; lines
 /** The 360 px figure: the same nodes on their own grid. */
 export interface NarrowSpec { at: Grid; stacks?: StackSpec[] }
 
+/** A numbered remark tied to a node. */
+export interface Note { node: string; text: string }
+
 export interface Spec {
-  meta: { id: Id; title: string; alt: string; themes: Themes };
+  meta: { id: Id; title: string; alt: string; themes: Themes;
+    /** Width of the column the figure sits in, in px. */
+    column?: number };
   nodes: Nodes;
   edges: EdgeSpec[];
   groups?: GroupSpec[];
   layout: { wide: Grid; narrow?: NarrowSpec };
+  notes?: Note[];
 }

@@ -16,7 +16,7 @@ export function place(source: Spec, palette: Palette, variant: Variant): Placed 
   }
   const { spec, stacks } = narrowSpec(source);
   const { width, margin, columnGap } = tokens.space.narrow;
-  const placed = layout(spec, palette, { width, margin, columnGap, stacks });
+  const placed = layout(spec, palette, { width, margin, columnGap, stacks, listNotes: true });
   // one column has no room to spare, so cables may go around
   return { spec, layout: placed, cables: route(spec.edges, placed, true), stacks };
 }

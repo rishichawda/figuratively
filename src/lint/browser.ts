@@ -28,6 +28,7 @@ function measured({ spec, layout }: Figure): Map<string, { width: number; max?: 
     ...[...layout.groups.values()].flatMap(g => g.titles.map((t, i) => [`group-${g.id}.title${i ? `-${i + 1}` : ''}`, { width: width(t) }] as const)),
     ...spec.nodes.flatMap(node => slotsOf(node).map((slot, i) => [`node-${node.id}.detail-${i + 1}`,
       { width: textWidth(slot.text, slot.face, slot.size ?? tokens.type.mono.size), max: slot.max }] as const)),
+    ...layout.notes.flatMap(n => n.lines.map((l, i) => [`note-${n.number}.line-${i + 1}`, { width: width(l) }] as const)),
   ]);
 }
 

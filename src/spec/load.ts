@@ -93,6 +93,13 @@ function checkReferences(spec: Spec): void {
   for (const id of Object.keys(spec.layout.wide))
     if (!placed.has(id)) throw new SpecError(`layout: "${id}" is not a node`);
 
+  const noted = new Set<string>();
+  for (const { node } of spec.notes ?? []) {
+    if (!placed.has(node)) throw new SpecError(`note on "${node}": it is not a node`);
+    if (noted.has(node)) throw new SpecError(`"${node}" has two notes`);
+    noted.add(node);
+  }
+
   const cells = new Map<string, string>();
   for (const { id } of spec.nodes) {
     const cell = Object.hasOwn(spec.layout.wide, id) ? spec.layout.wide[id] : undefined;

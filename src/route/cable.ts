@@ -112,6 +112,7 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
     } else if (node.labels.some(label => crosses(textBox(label)))) {
       return `would cross the label of "${node.id}"; shorten it or move one of them in the layout`;
     }
+    if (l.notes.some(n => n.node === node.id && crosses(n.box))) return `would cross the note on "${node.id}"; move one of them in the layout`;
   }
   for (const group of l.groups.values()) {
     if (crosses(group.titleBox)) return `would cross the title of "${group.id}"; shorten it or move one of them in the layout`;

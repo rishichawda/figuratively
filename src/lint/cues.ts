@@ -6,6 +6,7 @@ export function cues({ spec }: { spec: Spec }): Finding[] {
   // control, format and space characters draw nothing
   const blank = (text: string) => text.replace(/[\p{C}\p{Z}]/gu, '') === '';
   return [
+    ...(spec.notes ?? []).filter(n => blank(n.text)).map(n => ({ ids: [n.node], message: `the note on "${n.node}" is empty` })),
     ...(['title', 'alt'] as const).filter(k => blank(spec.meta[k])).map(k => ({ ids: [spec.meta.id], message: `meta.${k} is empty` })),
     ...spec.nodes.filter(n => blank(n.title)).map(n => ({ ids: [n.id], message: `node "${n.id}" has no title` })),
     ...(spec.groups ?? []).filter(g => blank(g.title)).map(g => ({ ids: [g.id], message: `group "${g.id}" has no title` })),

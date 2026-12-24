@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { SpacingError } from './layout/spacing.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
+import { description, pictureSnippet } from './render/describe.ts';
 import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
@@ -51,7 +52,13 @@ async function main(): Promise<number> {
         writeFileSync(file, await renderSvg(spec, theme, variant));
         console.log(file);
       }
+      const snippet = join(args.out, `${spec.meta.id}.${theme}.html`);
+      writeFileSync(snippet, pictureSnippet(figureOf(spec, theme), figureOf(spec, theme, 'narrow'), theme));
+      console.log(snippet);
     }
+    const about = join(args.out, `${spec.meta.id}.md`);
+    writeFileSync(about, description(spec));
+    console.log(about);
     return 0;
   } catch (e) {
     // system errors carry `syscall`: an unwritable --out, a full disk

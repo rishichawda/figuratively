@@ -10,6 +10,7 @@ export function typeSizes({ spec, layout }: Figure): { id: string; size: number 
       ...slotsOf(node).map((slot, i) => ({ id: `node-${node.id}.detail-${i + 1}`, size: (slot.size ?? tokens.type.mono.size) * tokens.objects[node.kind].scale })),
     ]),
     ...[...layout.groups.values()].map(g => ({ id: `group-${g.id}.title`, size: g.titles[0]!.size })),
+    ...layout.notes.flatMap(n => n.lines.map((l, i) => ({ id: `note-${n.number}.line-${i + 1}`, size: l.size }))),
   ];
 }
 
