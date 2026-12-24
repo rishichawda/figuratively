@@ -215,6 +215,16 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await page.close();
   });
 
+  test('gives a reader who asked for less motion the still copy of every moving drawing', async () => {
+    // not every browser tells a drawing inside an image what the reader asked for
+    const page = await open({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' });
+    await loaded(page);
+    const moving = await page.$$eval('.landing img', (all: any[]) => all.filter(i => i.checkVisibility())
+      .map(i => i.currentSrc || i.src).filter(at => /\/(part-|request-path\.)[^/]*\.svg$/.test(at)));
+    assert.deepEqual(moving, []);
+    await page.close();
+  });
+
   test('has no pause button for a reader who already asked for less motion', async () => {
     const page = await open({ reducedMotion: 'reduce' });
     assert.equal(await page.locator('.landing .motion:visible').count(), 0);

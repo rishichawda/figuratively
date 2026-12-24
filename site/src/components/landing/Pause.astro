@@ -12,9 +12,7 @@ const { pause, play } = data.motion;
   const stills: Record<string, string> = JSON.parse(button.dataset.stills!);
   const REDUCED = '(prefers-reduced-motion: reduce)';
 
-  button.addEventListener('click', () => {
-    const still = page.toggleAttribute('data-still');
-    button.textContent = (still ? button.dataset.play : button.dataset.pause)!;
+  function hold(still: boolean) {
     // a paused animation is swapped for the still drawing the reduced-motion source already names
     for (const source of page.querySelectorAll('source')) {
       const media = (source.dataset.media ??= source.media);
@@ -27,5 +25,15 @@ const { pause, play } = data.motion;
       const moving = (element.dataset.moving ??= element.getAttribute(attribute)!);
       element.setAttribute(attribute, (still && stills[moving]) || moving);
     }
+  }
+
+  button.addEventListener('click', () => {
+    const still = page.toggleAttribute('data-still');
+    button.textContent = (still ? button.dataset.play : button.dataset.pause)!;
+    hold(still);
   });
+  // not every browser passes the reader's setting on to a drawing inside an image
+  const reduced = matchMedia(REDUCED);
+  if (reduced.matches) hold(true);
+  reduced.addEventListener('change', () => hold(reduced.matches || page.hasAttribute('data-still')));
 </script>
