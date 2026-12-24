@@ -60,6 +60,16 @@ test('a linked skill folder works', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(project, 'linked/study-loop.light.svg')));
 });
+test('the licence of everything copied in travels with the skill', () => {
+  for (const file of ['LICENSE', 'NOTICE']) assert.equal(readFileSync(join(skill, file), 'utf8'), readFileSync(join(root, file), 'utf8'));
+  const notices = readFileSync(join(skill, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  const sections = new Map(notices.split(/^## /m).slice(1).map(s => [s.split(' ')[0]!, s]));
+  for (const name of ['ajv', 'fast-deep-equal', 'fast-uri', 'fontverter', 'gifenc', 'harfbuzzjs', 'json-schema-traverse', 'lucide-static',
+    'mediabunny', 'p-limit', 'pako', 'playwright-core', 'pngjs', 'subset-font', 'wawoff2', 'woff2sfnt-sfnt2woff', 'yocto-queue', 'HarfBuzz', 'woff2', 'Brotli'])
+    assert.ok((sections.get(name)?.length ?? 0) > 400, name);
+  assert.match(sections.get('playwright-core')!, /NOTICE[\s\S]*ThirdPartyNotices\.txt/);
+  assert.match(sections.get('mediabunny')!, /Source: https:/);
+});
 test('two builds give the same files', async () => {
   const again = join(temp, 'again');
   await bundleSkill(again);

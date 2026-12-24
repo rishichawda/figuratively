@@ -9,7 +9,8 @@ Bundled material:
   Every figure embeds a subset of both fonts.
 - Lucide icons (lucide-static): a figure of kind `icon` holds the icon's shapes, as some gallery figures do. Licence text below.
 
-Installed with the generator, not copied into this repository:
+Installed with the npm package, and built into the skill folder, whose
+THIRD_PARTY_NOTICES.md holds every licence text:
 - mediabunny, MPL-2.0; gifenc, MIT; pngjs, MIT: video export.
 - harfbuzzjs, MIT; subset-font, BSD-3-Clause; ajv, MIT: text measuring, font subsetting, spec checking.
 - playwright-core, Apache-2.0: the browser check and video frames.

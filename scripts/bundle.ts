@@ -3,6 +3,7 @@ import { build, type Plugin } from 'esbuild';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import licences from './licences.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fromRoot = (path: string) => join(root, path);
@@ -24,14 +25,37 @@ const swaps: Plugin = {
   },
 };
 
+/** Packages copied beside the bundle, which its list of inputs does not show. */
+const COPIED = ['lucide-static', 'mediabunny'];
+
+/** One section per package and compiled library the skill folder carries, each with its licence text. */
+function notices(inputs: string[]): string {
+  const dirs = new Set(COPIED.map(name => `node_modules/${name}`));
+  for (const input of inputs) {
+    const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
+    if (dir) dirs.add(dir);
+  }
+  const sections = [...dirs].map(dir => {
+    const { name, version, license, repository } = JSON.parse(readFileSync(fromRoot(`${dir}/package.json`), 'utf8'));
+    const texts = readdirSync(fromRoot(dir)).filter(f => /^(licen[sc]e|notice|copying|thirdparty)/i.test(f)).sort()
+      .map(f => `${f}\n\n${readFileSync(fromRoot(`${dir}/${f}`), 'utf8').trim()}`);
+    const missing = (licences.missing as Record<string, string>)[name];
+    if (!texts.length && !missing) throw new Error(`no licence text for ${name}`);
+    const source = String(repository?.url ?? repository ?? `https://www.npmjs.com/package/${name}`).replace(/^git\+/, '');
+    return `## ${name} ${version} (${license})\n\nSource: ${source.startsWith('http') ? source : `https://www.npmjs.com/package/${name}`}\n\n${texts.join('\n\n') || missing!.trim()}\n`;
+  });
+  sections.push(...licences.compiled.map(c => `## ${c.name} (compiled into ${c.inside})\n\nSource: ${c.source}\n\n${c.text.trim()}\n`));
+  return `# Third-party notices\n\n${sections.sort().join('\n')}`;
+}
+
 export async function bundleSkill(out: string): Promise<void> {
   const scripts = join(out, 'scripts'), bin = join(scripts, 'bin');
   for (const made of ['scripts', 'assets', 'examples']) rmSync(join(out, made), { recursive: true, force: true });
   mkdirSync(bin, { recursive: true });
-  await build({
+  const { metafile } = await build({
     absWorkingDir: root, entryPoints: ['src/cli.ts'], outfile: join(bin, 'figure.mjs'),
     bundle: true, minify: true, platform: 'node', format: 'esm', target: 'node22',
-    external: ['chromium-bidi/*'], plugins: [swaps], banner: { js: BANNER }, logLevel: 'error',
+    external: ['chromium-bidi/*'], plugins: [swaps], metafile: true, banner: { js: BANNER }, logLevel: 'error',
   });
   for (const wasm of ['harfbuzz.wasm', 'harfbuzz-subset.wasm']) cpSync(fromRoot(`node_modules/harfbuzzjs/dist/${wasm}`), join(bin, wasm));
   cpSync(fromRoot('node_modules/mediabunny/dist/bundles/mediabunny.mjs'), join(bin, 'mediabunny.mjs'));
@@ -41,6 +65,8 @@ export async function bundleSkill(out: string): Promise<void> {
   writeFileSync(join(scripts, 'icons.json'), JSON.stringify(Object.fromEntries(
     readdirSync(icons).filter(f => f.endsWith('.svg')).sort().map(f => [f.slice(0, -4), readFileSync(join(icons, f), 'utf8')]),
   )));
+  for (const file of ['LICENSE', 'NOTICE']) cpSync(fromRoot(file), join(out, file));
+  writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), notices(Object.keys(metafile.inputs)));
   for (const dir of ['assets', 'examples']) cpSync(join(root, dir), join(out, dir), { recursive: true });
 }
 
