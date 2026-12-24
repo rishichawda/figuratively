@@ -29,6 +29,14 @@ test('the gallery shows what the generator draws now', async () => {
     assert.equal(read(`gallery/${name}`), await renderSvg(spec, theme as 'light', narrow === 'narrow' ? 'narrow' : 'wide'), `${name}: run node scripts/gallery.ts`);
   }
 });
+test('the gallery holds what the pages show', () => {
+  const names = new Set(readdirSync(at('gallery')));
+  for (const id of ['request-path', 'scale-out-lab', 'study-loop', 'parcel-journey'])
+    for (const theme of ['light', 'dusk'])
+      for (const end of ['svg', 'narrow.svg']) assert.ok(names.has(`${id}.${theme}.${end}`), `${id}.${theme}.${end}`);
+  for (const end of ['light.gif', 'dusk.gif', 'light.mp4', 'dusk.mp4']) assert.ok(names.has(`request-path.${end}`), end);
+  assert.ok(names.has('request-path.mono.svg'));
+});
 test('the README starts with asking the agent, then installing, before any command or JSON', () => {
   const readme = read('README.md');
   const order = ['> ', '/plugin marketplace add rishichawda/figuratively', '/plugin install figuratively@figuratively', 'npx skills add rishichawda/figuratively', '.json'].map(mark => readme.indexOf(mark));

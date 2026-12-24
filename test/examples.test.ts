@@ -12,6 +12,13 @@ test('every example passes every gate', () => {
   assert.ok(names.length >= 3);
   for (const name of names) assert.deepEqual(lint(read(name)), [], name);
 });
+test('every example also passes in light and dusk, which the site draws', () => {
+  for (const name of readdirSync(folder).filter(n => n.endsWith('.json'))) {
+    const spec = read(name);
+    spec.meta.themes = ['light', 'dusk'];
+    assert.deepEqual(lint(spec), [], name);
+  }
+});
 test('the parcel example is a story that fits its column', () => {
   const spec = read('parcel-journey.json');
   assert.equal(spec.meta.motion, 'story');
