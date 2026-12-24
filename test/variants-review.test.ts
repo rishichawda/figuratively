@@ -39,3 +39,13 @@ test('the question mark is drawn, not set in a font that may lack it', async () 
   const svg = await renderSvg(parseSpec(s), 'light');
   assert.doesNotMatch(svg, />\?<\/text>/);
 });
+test('a word longer than the line breaks and stays on the canvas', () => {
+  const note = { node: 'redis', text: 'run with POSTGRES_INITDB_ARGS=--data-checksums--auth-host=scram-sha-256 and https://example.com/averyveryveryveryveryveryveryveryveryverylongpathsegmentwithoutanybreak' };
+  const s = parseSpec({ ...spec(), notes: [note] });
+  assert.deepEqual(lint(s), []);
+  for (const variant of ['wide', 'narrow'] as const) {
+    const f = figureOf(s, 'light', variant);
+    for (const n of f.layout.notes) assert.ok(n.box.x >= 0 && n.box.x + n.box.w <= f.layout.width, variant);
+  }
+  assert.ok(figureOf(s).layout.notes[0]!.box.w <= 200);
+});
