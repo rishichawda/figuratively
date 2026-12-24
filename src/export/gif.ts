@@ -7,18 +7,20 @@ const SAMPLES = 8;
 
 export function encodeGif({ pngs }: Frames, fps: number): Buffer {
   const { GIFEncoder, quantize, applyPalette } = gifenc;
-  // gifenc reads the whole ArrayBuffer behind what it is given, so each image needs its own
-  const pixels = pngs.map(png => {
+  // gifenc reads the whole ArrayBuffer behind what it is given, so each image needs its own.
+  // One image at a time: decoded frames are large.
+  const decode = (png: Buffer) => {
     const { data, width, height } = PNG.sync.read(png);
     return { data: new Uint8Array(data), width, height };
-  });
+  };
   // a colour that only shows later, such as a filling cable, needs its place too
-  const step = Math.max(1, Math.floor(pixels.length / SAMPLES));
-  const colours = quantize(new Uint8Array(Buffer.concat(pixels.filter((_, i) => i % step === 0).map(p => p.data))), 255);
+  const step = Math.max(1, Math.floor(pngs.length / SAMPLES));
+  const colours = quantize(new Uint8Array(Buffer.concat(pngs.filter((_, i) => i % step === 0).map(png => decode(png).data))), 255);
   const clear = colours.length;
   const gif = GIFEncoder();
   let last: Uint8Array | undefined;
-  for (const { data, width, height } of pixels) {
+  for (const png of pngs) {
+    const { data, width, height } = decode(png);
     const index = applyPalette(data, colours);
     // pixels that did not change are left transparent, which compresses well
     const out = last ? index.map((colour, i) => (colour === last![i] ? clear : colour)) : index;

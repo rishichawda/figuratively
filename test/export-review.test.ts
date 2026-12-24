@@ -1,5 +1,6 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { PNG } from 'pngjs';
 import { frames } from '../src/export/frames.ts';
 import { encodeMp4 } from '../src/export/mp4.ts';
@@ -37,4 +38,18 @@ test('an mp4 keeps upright lines sharp at any figure width', async (t: TestConte
   } finally {
     await browser.close();
   }
+});
+
+test('a long gif is encoded without holding every decoded frame', () => {
+  // 100 frames of a million pixels are 400 MB once decoded
+  const script = `
+    import { PNG } from 'pngjs';
+    import { encodeGif } from './src/export/gif.ts';
+    const png = new PNG({ width: 1000, height: 1000 });
+    png.data.fill(200);
+    const one = PNG.sync.write(png);
+    encodeGif({ width: 1000, height: 1000, pngs: Array(100).fill(one) }, 20);
+    console.log(process.resourceUsage().maxRSS);`;
+  const peak = Number(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: new URL('..', import.meta.url) })) / 1024;
+  assert.ok(peak < 320, `${peak.toFixed(0)} MB`);
 });
