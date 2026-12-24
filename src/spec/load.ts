@@ -42,15 +42,6 @@ function checkReferences(spec: Spec): void {
     if (ids.has(id)) throw new SpecError(`duplicate id "${id}"`);
     ids.add(id);
   }
-  const drawn = new Set<string>();
-  for (const { from, to } of spec.edges) {
-    for (const end of [from, to])
-      if (!ids.has(end)) throw new SpecError(`edge ${from}->${to}: unknown id "${end}"`);
-    // the pair is the cable's element id
-    if (drawn.has(`${from}->${to}`)) throw new SpecError(`edge ${from}->${to} appears twice`);
-    drawn.add(`${from}->${to}`);
-  }
-
   const parent = new Map<string, string>();
   for (const group of groups)
     for (const member of group.members) {
@@ -64,6 +55,19 @@ function checkReferences(spec: Spec): void {
       if (seen.has(at)) throw new SpecError(`group cycle at "${at}"`);
       seen.add(at);
     }
+  }
+
+  const drawn = new Set<string>();
+  for (const { from, to } of spec.edges) {
+    for (const end of [from, to])
+      if (!ids.has(end)) throw new SpecError(`edge ${from}->${to}: unknown id "${end}"`);
+    if (from === to) throw new SpecError(`edge ${from}->${to}: joins "${from}" to itself`);
+    for (const [inner, outer] of [[from, to], [to, from]] as const)
+      for (let at = parent.get(inner); at; at = parent.get(at))
+        if (at === outer) throw new SpecError(`edge ${from}->${to}: "${inner}" is inside "${outer}"`);
+    // the pair is the cable's element id
+    if (drawn.has(`${from}->${to}`)) throw new SpecError(`edge ${from}->${to} appears twice`);
+    drawn.add(`${from}->${to}`);
   }
 
   const cells = new Map<string, string>();

@@ -1,0 +1,29 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as api from '../src/index.ts';
+import { layout } from '../src/layout/layout.ts';
+import { route } from '../src/route/cable.ts';
+import { renderSvg } from '../src/render/svg.ts';
+import { parseSpec } from '../src/spec/load.ts';
+import { example, spec } from './helpers.ts';
+
+const chip = (id: string) => ({ id, kind: 'chip', title: id, lines: [], detail: { label: 'a', value: '1' } });
+const figure = (nodes: [string, number, number][], edges: [string, string][], groups: any[] = []) => parseSpec({
+  meta: { id: 'f', title: 't', alt: 'a', themes: ['light'] },
+  nodes: nodes.map(([id]) => chip(id)),
+  edges: edges.map(([from, to]) => ({ from, to, label: 'x' })),
+  groups,
+  layout: { wide: Object.fromEntries(nodes.map(([id, col, row]) => [id, { col, row }])) },
+});
+
+test('edges that cannot be drawn say why', () => {
+  const bad = (from: string, to: string) => () => { const s = spec(); s.edges.push({ from, to, label: 'x' }); parseSpec(s); };
+  assert.throws(bad('lb', 'lb'), { message: /edge lb->lb: joins "lb" to itself/ });
+  assert.throws(bad('replicas', 'app1'), { message: /"app1" is inside "replicas"/ });
+  assert.throws(bad('app1', 'network'), { message: /"app1" is inside "network"/ });
+});
