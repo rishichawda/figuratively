@@ -61,18 +61,19 @@ function cells(spec: Spec, id: string): { col: number; row: number }[] {
   return group ? group.members.flatMap(m => cells(spec, m)) : [spec.layout.wide[id]!];
 }
 
-/** Widens the grid between the two items; false when they share the column or row. */
+/** Widens the grid between the two items, on the other axis if this one cannot move; false when neither can. */
 function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: Gaps, v: Violation): boolean {
+  const other = () => v.alternative !== undefined && widen(spec, columns, rows, gaps, v.alternative);
   const deficit = v.required - v.actual;
   const [a, b] = [cells(spec, v.a), cells(spec, v.b)];
   if (v.axis === 'x') {
     const from = columns.indexOf(Math.max(...a.map(c => c.col)));
-    if (from >= columns.indexOf(Math.min(...b.map(c => c.col)))) return false;
+    if (from >= columns.indexOf(Math.min(...b.map(c => c.col)))) return other();
     gaps.columns[from]! += deficit;
     return true;
   }
   const apart = Math.min(...b.map(c => rows.get(c.row)!)) - Math.max(...a.map(c => rows.get(c.row)!));
-  if (apart < 0.1) return false;
+  if (apart < 0.1) return other();
   gaps.pitch += deficit / apart;
   return true;
 }

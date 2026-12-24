@@ -9,7 +9,11 @@ export class SpacingError extends Error {
 }
 
 /** `a` is left of or above `b` for axis x or y. */
-export interface Violation { a: string; b: string; required: number; actual: number; axis: 'x' | 'y' }
+export interface Violation {
+  a: string; b: string; required: number; actual: number; axis: 'x' | 'y';
+  /** The same shortfall measured along the other axis. */
+  alternative?: Violation;
+}
 
 const EPSILON = 1e-6;
 
@@ -38,10 +42,13 @@ export function violations(l: Layout, edges: EdgeSpec[] = []): Violation[] {
         const required = l.groups.has(first) || l.groups.has(second) ? wallToChild : sibling;
         const actual = Math.max(dx, dy);
         if (actual >= required - EPSILON) continue;
-        const axis = dx >= dy ? 'x' : 'y';
-        const ordered = p[axis] + (axis === 'x' ? p.w : p.h) / 2 <= q[axis] + (axis === 'x' ? q.w : q.h) / 2;
-        const [a, b] = ordered ? [first, second] : [second, first];
-        found.push({ a, b, required, actual, axis });
+        const along = (axis: 'x' | 'y'): Violation => {
+          const ordered = p[axis] + (axis === 'x' ? p.w : p.h) / 2 <= q[axis] + (axis === 'x' ? q.w : q.h) / 2;
+          const [a, b] = ordered ? [first, second] : [second, first];
+          return { a, b, required, actual: axis === 'x' ? dx : dy, axis };
+        };
+        const [axis, other] = dx >= dy ? ['x', 'y'] as const : ['y', 'x'] as const;
+        found.push({ ...along(axis), alternative: along(other) });
       }
     }
     if (!parentId) continue;

@@ -54,3 +54,9 @@ test('empty rows take no more room than one', () => {
   assert.equal(height(7), height(1));
   assert.equal(height(1e9), height(1));
 });
+test('a very long container title widens the grid', () => {
+  const s = spec();
+  s.groups[1].title = 'a very long network title '.repeat(16);
+  const x = parseSpec(s);
+  assert.doesNotThrow(() => route(x.edges, layout(x)));
+});
