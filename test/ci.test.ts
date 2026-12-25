@@ -11,9 +11,9 @@ test('every push is tested on Linux, macOS and Windows', () => {
   for (const use of workflow.match(/uses: .*/g)!) assert.match(use, /@[0-9a-f]{40} # v\d/);
 });
 
-for (const [name, job] of [['release', 'built-files'], ['publish', 'stage']])
+for (const [name, job, needs] of [['release', 'built-files', 'test'], ['publish', 'stage', '\\[tag, test\\]']])
   test(`${name} waits for the tests on all three systems`, () => {
     const workflow = readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
     assert.match(workflow, /\n  test:\n    uses: \.\/\.github\/workflows\/test\.yml\n/);
-    assert.match(workflow, new RegExp(`\n  ${job}:\n    needs: test\n`));
+    assert.match(workflow, new RegExp(`\n  ${job}:\n    needs: ${needs}\n`));
   });

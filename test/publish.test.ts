@@ -27,3 +27,13 @@ test('the README is made ready for npm after the checks and before the package i
   assert.ok(at('npm run check') < at('node scripts/npm-readme.ts'));
   assert.ok(at('node scripts/npm-readme.ts') < at('npm stage publish'));
 });
+
+test('a release whose tag is not signed never reaches npm', () => {
+  // `gh release create` makes a plain, unsigned tag when none was pushed first
+  assert.match(workflow, /stage:\n\s+needs: \[tag, test\]\n/);
+  const job = workflow.slice(workflow.indexOf('\n  tag:\n'), workflow.indexOf('\n  test:\n'));
+  assert.match(job, /git\/ref\/tags\/\$TAG/);
+  assert.match(job, /test "\$type" = tag/);
+  assert.match(job, /verification\.verified/);
+  assert.doesNotMatch(job, /continue-on-error|\n\s+(?:- )?if:/);
+});

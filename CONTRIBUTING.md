@@ -21,6 +21,18 @@
 
 `skills/figuratively/scripts`, `assets`, `examples` and `schema` there, and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
 
+## A release
+
+Push a signed tag before making the release. Without one, `gh release create` makes a plain tag, and the `publish` workflow refuses it. For version 1.2.3, on the commit to release:
+
+```sh
+git tag -s v1.2.3 -m 1.2.3
+git push origin v1.2.3
+gh release create v1.2.3 --verify-tag --title 1.2.3 --notes-file notes.md
+```
+
+Add `--prerelease` for an alpha: npm then tags the version `alpha`, not `latest`.
+
 ## Sign off
 
 Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/). Sign each commit:

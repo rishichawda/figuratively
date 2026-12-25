@@ -7,10 +7,22 @@ on:
 permissions:
   contents: read
 jobs:
+  # `gh release create` makes a plain tag when none was pushed first, so the signature is checked here
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The tag is signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          read -r type sha <<< "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object | .type + " " + .sha')"
+          test "$type" = tag
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .verification.verified)" = true
   test:
     uses: ./.github/workflows/test.yml
   stage:
-    needs: test
+    needs: [tag, test]
     runs-on: ubuntu-latest
     environment: npm
     permissions:
