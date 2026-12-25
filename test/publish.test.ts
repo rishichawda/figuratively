@@ -21,3 +21,9 @@ test('the publish workflow checks before it stages, on an npm that can, with eve
   assert.ok(at('npm run check') > 0 && at('npm run check') < at('npm stage publish'));
   for (const use of workflow.match(/uses: (?!\.\/).*/g)!) assert.match(use, /@[0-9a-f]{40} # v\d/);
 });
+
+test('the README is made ready for npm after the checks and before the package is staged', () => {
+  const at = (part: string) => workflow.indexOf(part);
+  assert.ok(at('npm run check') < at('node scripts/npm-readme.ts'));
+  assert.ok(at('node scripts/npm-readme.ts') < at('npm stage publish'));
+});

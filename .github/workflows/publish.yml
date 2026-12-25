@@ -34,6 +34,8 @@ jobs:
       # the browser tests skip without Chrome; this step fails instead
       - run: node src/cli.ts check examples/scale-out-lab.json
       - run: npm run check
+      # npm shows both of each light and dark pair of images, so its README holds the light ones
+      - run: node scripts/npm-readme.ts
       - name: Stage the package
         env:
           DIST_TAG: ${{ github.event.release.prerelease && 'alpha' || 'latest' }}
