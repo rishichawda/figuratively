@@ -1,6 +1,6 @@
 {
   "name": "figuratively",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Draws figures on any topic from a short JSON spec: drawn objects, computed spacing, optional motion and notes.",
   "author": { "name": "rishichawda" },
   "homepage": "https://figuratively.dev",
