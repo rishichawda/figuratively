@@ -33,4 +33,6 @@ figuratively --version
 | `--format` | `svg` (default), `gif`, `mp4` |
 | `--encoder` | `builtin` (default), `ffmpeg`, which uses the `ffmpeg` on your `PATH` |
 
+A `gif` or `mp4` build writes only the videos, for example `request-path.light.gif` and `request-path.light.narrow.gif`. Run `build` again without `--format` for the SVGs. `lint` and `check` take no options.
+
 The exit code is `0` on success, `1` for findings or a failed build, and `2` for a wrong command line.

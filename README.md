@@ -72,7 +72,7 @@ figuratively build my-spec.json --out ../figures
 figuratively build my-spec.json --format gif --out ../figures   # or --format mp4
 ```
 
-`check` and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
+`check` and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A GIF or MP4 build writes the videos only, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`; run `build` without `--format` for the SVGs. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
 
 From code:
 
