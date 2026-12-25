@@ -52,6 +52,13 @@ test('the marketplace entry is the skill folder, whose manifest names the plugin
   assert.equal(JSON.parse(read('skills/figuratively/.claude-plugin/plugin.json')).name, plugin.name);
   assert.ok(!existsSync(new URL('../.claude-plugin/plugin.json', import.meta.url)));
 });
+test('the plugin manifest points where the package does', () => {
+  const plugin = JSON.parse(read('skills/figuratively/.claude-plugin/plugin.json'));
+  const own = JSON.parse(read('package.json'));
+  assert.equal(plugin.homepage, own.homepage);
+  assert.equal(`git+${plugin.repository}.git`, own.repository.url);
+  assert.equal(plugin.version, own.version);
+});
 const chrome = await openBrowser().then(async b => (await b.close(), true), () => false);
 const noShell = process.platform === 'win32' && 'the commands are for a POSIX shell';
 test('the screenshot commands in the skill give both pictures', { skip: noShell || (!chrome && 'no installed Chrome') }, async t => {
