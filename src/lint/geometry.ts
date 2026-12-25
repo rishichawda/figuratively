@@ -35,6 +35,15 @@ export function geometry({ spec, layout, cables, margin }: Figure): Finding[] {
   for (const [i, a] of nodes.entries())
     for (const b of nodes.slice(i + 1))
       if (overlaps(a.box, b.box)) add([a.id, b.id], `"${a.id}" and "${b.id}" overlap`);
+  const { radius } = tokens.space.note;
+  const { clear } = tokens.edgeLabel;
+  const texts = [...nodes.flatMap(n => n.labels.map(textBox)), ...[...layout.groups.values()].map(g => g.titleBox)];
+  for (const m of layout.markers) {
+    const disc = { x: m.x - radius, y: m.y - radius, w: 2 * radius, h: 2 * radius };
+    if (Math.min(disc.x, disc.y, layout.width - disc.x - disc.w, layout.height - disc.y - disc.h) < clear - TOLERANCE)
+      add([m.node], `the number ${m.number} on "${m.node}" reaches the edge of the canvas`);
+    if (texts.some(t => overlaps(disc, t))) add([m.node], `the number ${m.number} on "${m.node}" covers other text`);
+  }
   for (const cable of cables)
     if (!onEdge(cable.to, cable.plug)) add([cable.id], `the plug of ${cable.id} is off its cable end`);
   spec.edges.forEach((edge, i) => {

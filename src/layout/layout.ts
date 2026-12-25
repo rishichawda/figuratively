@@ -8,8 +8,8 @@ import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
-/** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways. */
-export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; labels: TextRun[] }
+/** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways; `corner` is its top left as the eye sees it, where a number goes. */
+export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; corner: { x: number; y: number }; labels: TextRun[] }
 export interface PlacedGroup {
   id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
 }
@@ -18,7 +18,7 @@ export interface Layout {
   width: number; height: number; nodes: Map<string, PlacedNode>; groups: Map<string, PlacedGroup>;
   notes: PlacedNote[];
   /** Numbers on the objects, where the notes are listed under the figure. */
-  markers: { number: number; x: number; y: number }[];
+  markers: { number: number; node: string; x: number; y: number }[];
 }
 
 /** Each round settles one shortfall, so the limit grows with the figure. */
@@ -28,7 +28,8 @@ const TITLE_LEFT = 24;
 /** Distance a container title keeps from a cable coming down past it. */
 const TITLE_CLEAR = 12;
 
-interface Gaps { columns: number[]; pitch: number }
+/** `columns` are the gaps between columns; `rows` how far each row's middle is below the one before. */
+interface Gaps { columns: number[]; rows: number[] }
 
 export interface LayoutOptions {
   /** A fixed canvas width; a figure that needs more is an error. */
@@ -78,6 +79,11 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
   };
   const columns = [...new Set(spec.nodes.map(n => spec.layout.wide[n.id]!.col))].sort((a, b) => a - b);
   const rows = compactRows(spec);
+  const order = [...rows.keys()];
+  const pitch = Math.max(...[...boxes.values()].map(b => b.h)) + tokens.space.rowGap;
+  /** The most room a note takes on one side of a row. */
+  const noted = (row: number, side: NoteSide) =>
+    Math.max(0, ...spec.nodes.filter(n => spec.layout.wide[n.id]!.row === row && sides.get(n.id) === side).map(n => room(n.id).h));
   const gaps: Gaps = {
     columns: columns.slice(1).map((col, i) => {
       const crossed = spec.edges.some(e => {
@@ -89,11 +95,12 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
       // columns joined by no straight cable start close and widen only as needed
       return crossed || !spec.edges.some(e => e.turn) ? gap : tokens.space.sibling;
     }),
-    pitch: Math.max(...[...boxes].map(([id, b]) => b.h + room(id).h)) + tokens.space.rowGap,
+    // an even pitch, plus room for a note only where one stands
+    rows: order.slice(1).map((row, i) => (rows.get(row)! - rows.get(order[i]!)!) * pitch + noted(order[i]!, 'below') + noted(row, 'above')),
   };
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
-    const placed = place(spec, boxes, columns, rows, gaps, p, options, notes, widthOf, sides);
+    const placed = place(spec, boxes, columns, order, gaps, p, options, notes, widthOf, sides, new Set(listed.map(n => n.node)));
     const first = violations(placed, spec.edges)[0];
     if (!first) {
       const done = options.width === undefined ? frame(placed, options) : fit(placed, options.width);
@@ -123,15 +130,24 @@ function widen(spec: Spec, columns: number[], rows: Map<number, number>, gaps: G
   }
   const apart = Math.min(...b.map(c => rows.get(c.row)!)) - Math.max(...a.map(c => rows.get(c.row)!));
   if (apart < 0.1) return other();
-  gaps.pitch += deficit / apart;
+  // only the rows between the two move apart
+  const order = [...rows.keys()];
+  const [top, bottom] = [Math.max(...a.map(c => rows.get(c.row)!)), Math.min(...b.map(c => rows.get(c.row)!))];
+  order.slice(1).forEach((row, i) => {
+    const [from, to] = [rows.get(order[i]!)!, rows.get(row)!];
+    if (from >= top - 1e-9 && to <= bottom + 1e-9) gaps.rows[i]! += (deficit * (to - from)) / apart;
+  });
   return true;
 }
 
-function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows: Map<number, number>, gaps: Gaps, p: Palette, options: LayoutOptions, blocks: Map<string, PlacedNote>,
-  widthOf: (id: string, b: NodeBox) => number, sides: Map<string, NoteSide>): Layout {
+function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order: number[], gaps: Gaps, p: Palette, options: LayoutOptions, blocks: Map<string, PlacedNote>,
+  widthOf: (id: string, b: NodeBox) => number, sides: Map<string, NoteSide>, numbered: Set<string>): Layout {
   const col = (id: string) => columns.indexOf(spec.layout.wide[id]!.col);
   const widths = columns.map((_, i) => Math.max(...spec.nodes.filter(n => col(n.id) === i).map(n => widthOf(n.id, boxes.get(n.id)!))));
   const lefts = widths.map((_, i) => widths.slice(0, i).reduce((sum, w, j) => sum + w + gaps.columns[j]!, 0));
+
+  /** The middle of each row's objects. */
+  const middles = new Map(order.map((row, i) => [row, gaps.rows.slice(0, i).reduce((sum, gap) => sum + gap, 0)]));
 
   const nodes = new Map<string, PlacedNode>();
   const rowArt = new Map<number, number>();
@@ -150,10 +166,13 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const x = left + (w - b.w) / 2;
     // rows align on the middle of the drawn object, so cables along a row stay level
     const { row } = spec.layout.wide[id]!;
-    const y = rows.get(row)! * gaps.pitch - b.art.h / 2;
+    const y = middles.get(row)! - b.art.h / 2;
     // labels hang below the tallest object of the row
     const drop = (rowArt.get(row)! - b.art.h) / 2;
-    const box = { x: left, y, w, h: b.h + drop };
+    // a number on the corner reaches a little above the object
+    const size = tokens.objects[kinds.get(id)!];
+    const lift = numbered.has(id) ? Math.max(0, tokens.space.note.radius - size.corner[1]! * size.scale) : 0;
+    const box = { x: left, y: y - lift, w, h: b.h + drop + lift };
     if (note) {
       const { gap } = tokens.space.note;
       const side = sides.get(id)!;
@@ -170,11 +189,11 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
       notes.push(note);
     }
     const art = { x: x + b.art.x, y, w: b.art.w, h: b.art.h };
-    const size = tokens.objects[kinds.get(id)!];
     const inset = ('inset' in size ? size.inset : 0) * size.scale;
     nodes.set(id, {
       id,
       box,
+      corner: { x: art.x + size.corner[0]! * size.scale, y: art.y + size.corner[1]! * size.scale },
       shape: { ...art, x: art.x + inset, w: art.w - 2 * inset },
       art,
       labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y + drop })),
@@ -188,7 +207,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], rows:
     const done = groups.get(g.id);
     if (done) return done;
     const children = g.members.map(m => (specs.has(m) ? build(specs.get(m)!) : nodes.get(m)!).box);
-    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p, limit);
+    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p, limit, notes.filter(n => g.members.includes(n.node)).map(n => n.box));
     groups.set(g.id, group);
     return group;
   };
@@ -204,8 +223,8 @@ const extent = (l: Layout): Box => union([...l.nodes.values(), ...l.groups.value
 function move(l: Layout, x: number, y: number): void {
   const all = extent(l);
   const [dx, dy] = [x - all.x, y - all.y];
-  const shift = (b: Box | TextRun) => { b.x += dx; b.y += dy; };
-  for (const n of l.nodes.values()) [n.box, n.art, n.shape, ...n.labels].forEach(shift);
+  const shift = (b: { x: number; y: number }) => { b.x += dx; b.y += dy; };
+  for (const n of l.nodes.values()) [n.box, n.art, n.shape, n.corner, ...n.labels].forEach(shift);
   for (const g of l.groups.values()) [g.box, g.titleBox, ...g.titles].forEach(shift);
   for (const n of l.notes) moveNote(n, dx, dy);
 }
@@ -224,8 +243,11 @@ function fit(l: Layout, width: number): Layout {
   if (all.w + 2 * margin > width + 1e-6)
   {
     const widest = [...l.nodes.values()].reduce((a, b) => (b.box.w > a.box.w ? b : a));
+    // text wider than the canvas is the trouble even in one column
+    const beside = widest.box.w + 2 * margin <= width && [...l.nodes.values()].some(a => [...l.nodes.values()].some(b => a.box.x + a.box.w <= b.box.x));
     throw new SpacingError(`the figure is ${Math.ceil(all.w + 2 * margin)} px wide; it has to fit ${width} px. `
-      + `"${widest.id}" is ${Math.ceil(widest.box.w)} px wide; shorten its text, or give it a row of its own`);
+      + (beside ? 'Drawn objects seldom fit side by side there: give each a row of its own in layout.narrow'
+        : `"${widest.id}" is ${Math.ceil(widest.box.w)} px wide; shorten its text`));
   }
   move(l, (width - all.w) / 2, margin);
   return { ...l, width, height: all.h + 2 * margin };
@@ -239,9 +261,9 @@ function listNotes(l: Layout, listed: Entry[], p: Palette, options: LayoutOption
   const notes: PlacedNote[] = [];
   let y = l.height - margin + gap;
   listed.forEach((entry, i) => {
-    const art = l.nodes.get(entry.node)!.art;
+    const { corner } = l.nodes.get(entry.node)!;
     const taken = listed.slice(0, i).filter(n => n.node === entry.node).length;
-    markers.push({ number: entry.number, x: Math.max(art.x, radius) + taken * (2 * radius + 2), y: Math.max(art.y, radius) });
+    markers.push({ number: entry.number, node: entry.node, x: Math.max(corner.x, radius + tokens.edgeLabel.clear) + taken * (2 * radius + 2), y: corner.y });
     const block = noteBlock(entry, p, Math.min(l.width - 2 * margin, tokens.space.note.listWidth));
     moveNote(block, margin, y);
     notes.push(block);
@@ -270,7 +292,7 @@ function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: Gr
 }
 
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number, remarks: Box[] = []): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
@@ -294,7 +316,11 @@ function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, inc
   const titleAt = (pad: number): Box => ({ x: titleX, y: content.y - pad + titleInset, w: titleWidth, h: lines.length * line });
   const grown = (b: Box): Box => ({ x: b.x - titleInset, y: b.y - titleInset, w: b.w + 2 * titleInset, h: b.h + 2 * titleInset });
   // the same padding top and bottom, so the gaps around a nested container match
-  const pad = children.some(c => touches(grown(titleAt(wallToChild)), c)) || lines.length > 1 ? titleBand + (lines.length - 1) * line : wallToChild;
+  const band = children.some(c => touches(grown(titleAt(wallToChild)), c)) || lines.length > 1 ? titleBand + (lines.length - 1) * line : wallToChild;
+  // text under text needs more air than an object does
+  const { gap } = tokens.space.note;
+  const title = titleAt(band);
+  const pad = Math.max(band, ...remarks.filter(n => n.x < title.x + title.w + gap && n.x + n.w > title.x - gap).map(n => titleInset + title.h + gap - (n.y - content.y)));
   const titleBox = titleAt(pad);
   return {
     id: g.id,
