@@ -23,8 +23,13 @@ function load(face: Face) {
   return entry;
 }
 
+/** One for every text: a buffer is freed only when the program rests, which a long loop never does. */
+let buffer: ShapeBuffer | undefined;
+
+/** The shaped text, to be read before the next one is shaped. */
 function shaped(text: string, face: Face) {
-  const buffer = new ShapeBuffer();
+  buffer ??= new ShapeBuffer();
+  buffer.reset();
   buffer.addText(text);
   buffer.guessSegmentProperties();
   shape(load(face).font, buffer);
