@@ -77,12 +77,15 @@ figuratively build my-spec.json --format gif --out ../figures   # or --format mp
 From code:
 
 ```js
-import { loadSpec, renderSvg } from 'figuratively';
+import { formatFindings, lint, loadSpec, renderSvg } from 'figuratively';
 
-const svg = await renderSvg(loadSpec('my-spec.json'), 'light');
+const spec = loadSpec('my-spec.json');
+const findings = lint(spec);
+if (findings.length) throw new Error(formatFindings(findings));
+const svg = await renderSvg(spec, 'light');
 ```
 
-`renderSvg` does not run the lint gate; use the command for that.
+`renderSvg` does not run the lint gate itself, so call `lint` first.
 
 [Every field of the spec](skills/figuratively/references/spec.md), and working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells the agent how to write a spec from a claim, look at the result and write its alt text.
 

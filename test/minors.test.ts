@@ -89,5 +89,5 @@ test('an unwritable output is a message, not a stack', t => {
 });
 
 test('the package can be used from code', () => {
-  for (const name of ['loadSpec', 'parseSpec', 'renderSvg', 'SpecError', 'SpacingError']) assert.equal(typeof (api as any)[name], 'function', name);
+  for (const name of ['loadSpec', 'parseSpec', 'lint', 'formatFindings', 'renderSvg', 'SpecError', 'SpacingError']) assert.equal(typeof (api as any)[name], 'function', name);
 });
