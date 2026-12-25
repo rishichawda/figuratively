@@ -54,6 +54,7 @@ test('an option that would do nothing is a usage error naming it', () => {
     [['check', lab, '--format', 'gif'], /^--format does nothing with check\nusage: /],
     [['lint', lab, '--encoder', 'builtin'], /^--encoder does nothing with lint\nusage: /],
     [['build', lab, '--out', join(tmp, 'idle'), '--encoder', 'ffmpeg'], /^--encoder does nothing without --format gif or mp4\nusage: /],
+    [['build', lab, '--out', join(tmp, 'idle'), '--format', 'png', '--encoder', 'ffmpeg'], /^--encoder does nothing without --format gif or mp4\nusage: /],
   ] as const) {
     const r = run(...args);
     assert.equal(r.status, 2, args.join(' '));

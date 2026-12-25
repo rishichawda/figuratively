@@ -1,4 +1,6 @@
+import type { Page } from 'playwright-core';
 import { openBrowser } from '../lint/browser.ts';
+import { unmoving } from '../render/still.ts';
 
 export class ExportError extends Error {
   override name = 'ExportError';
@@ -12,20 +14,23 @@ export function mustMove(seconds: number): void {
   if (!seconds) throw new ExportError('the figure does not move; set meta.motion to film it ("flow" needs at least one edge)');
 }
 
-/** The size a figure is filmed at. */
-export function frameSize(svg: string): { width: number; height: number } {
+interface Size { width: number; height: number }
+
+/** A figure's size, with each side rounded up to a multiple of the number given for it. */
+function sizeOf(svg: string, across: number, down: number): Size {
   const size = /<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/.exec(svg)!;
-  // H.264 needs even sides, and Chrome's encoder blurs sideways unless the width divides by four
-  const [width, height] = ([[size[1]!, 4], [size[2]!, 2]] as const).map(([n, by]) => by * Math.ceil(Number(n) / by)) as [number, number];
-  return { width, height };
+  const up = (n: string, by: number) => by * Math.ceil(Number(n) / by);
+  return { width: up(size[1]!, across), height: up(size[2]!, down) };
 }
 
-export async function frames(svg: string, seconds: number, fps = 20): Promise<Frames> {
-  mustMove(seconds);
-  const { width, height } = frameSize(svg);
+/** The size a figure is filmed at: H.264 needs even sides, and Chrome's encoder blurs sideways unless the width divides by four. */
+export const frameSize = (svg: string): Size => sizeOf(svg, 4, 2);
+
+/** Opens a figure in Chrome, alone on a page of the given size, and hands the page to `use`. */
+async function onPage<T>(svg: string, viewport: Size, scale: number, use: (page: Page) => Promise<T>): Promise<T> {
   const browser = await openBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport, deviceScaleFactor: scale });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     // the padding added to the sides takes the figure's own background
     // paused from the first paint, or a busy machine captures a frame from before the pause
@@ -38,6 +43,20 @@ export async function frames(svg: string, seconds: number, fps = 20): Promise<Fr
     });
     // the first capture of a page is not always fully painted
     await page.screenshot({ type: 'png' });
+    return await use(page);
+  } finally {
+    await browser.close();
+  }
+}
+
+/** A figure at rest as one PNG image, at twice its size so that text stays sharp. */
+export const picture = (svg: string): Promise<Buffer> =>
+  onPage(unmoving(svg) ?? svg, sizeOf(svg, 1, 1), 2, page => page.screenshot({ type: 'png' }));
+
+export async function frames(svg: string, seconds: number, fps = 20): Promise<Frames> {
+  mustMove(seconds);
+  const size = frameSize(svg);
+  return onPage(svg, size, 1, async page => {
     const pngs: Buffer[] = [];
     for (let i = 0; i < Math.round(seconds * fps); i++) {
       // two animation frames: the new time is on screen before it is captured
@@ -48,8 +67,6 @@ export async function frames(svg: string, seconds: number, fps = 20): Promise<Fr
       }), (i * 1000) / fps);
       pngs.push(await page.screenshot({ type: 'png' }));
     }
-    return { width, height, pngs };
-  } finally {
-    await browser.close();
-  }
+    return { ...size, pngs };
+  });
 }

@@ -5,14 +5,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkFfmpeg, encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
-import { ExportError, frames, frameSize, mustMove } from './export/frames.ts';
+import { ExportError, frames, frameSize, mustMove, picture } from './export/frames.ts';
 import { encodeGif } from './export/gif.ts';
 import { checkMp4, encodeMp4 } from './export/mp4.ts';
-import { place } from './layout/variant.ts';
+import { place, type Variant } from './layout/variant.ts';
 import { SpacingError } from './layout/spacing.ts';
 import { timeline } from './motion/timeline.ts';
 import { themePalette } from './theme/theme.ts';
-import type { Spec } from './spec/types.ts';
+import type { Spec, Theme } from './spec/types.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
 import { description, pictureSnippet } from './render/describe.ts';
@@ -21,7 +21,7 @@ import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
 const VARIANTS = ['wide', 'narrow'] as const;
-const USAGE = `usage: figuratively build <spec.json> [--out <dir>] [--format svg|gif|mp4] [--encoder builtin|ffmpeg]
+const USAGE = `usage: figuratively build <spec.json> [--out <dir>] [--format svg|png|gif|mp4] [--encoder builtin|ffmpeg]
        figuratively lint <spec.json>
        figuratively check <spec.json>
        figuratively --version`;
@@ -31,7 +31,7 @@ if (process.argv[2] === '--version') {
   process.exit(0);
 }
 
-interface Arguments { command: 'build' | 'lint' | 'check'; path: string; out: string; format: 'svg' | VideoFormat; encoder: 'builtin' | 'ffmpeg' }
+interface Arguments { command: 'build' | 'lint' | 'check'; path: string; out: string; format: 'svg' | 'png' | VideoFormat; encoder: 'builtin' | 'ffmpeg' }
 
 /** What the command line asks for, or the text that says why it cannot be done. */
 function arguments_(): Arguments | string {
@@ -43,36 +43,40 @@ function arguments_(): Arguments | string {
   }
   const { values, positionals: [command, path, ...rest] } = parsed;
   const { out = 'out', format = 'svg', encoder = 'builtin' } = values;
-  if (!(format === 'svg' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return USAGE;
+  if (!(format === 'svg' || format === 'png' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return USAGE;
   if (!(command === 'build' || command === 'lint' || command === 'check') || !path || rest.length) return USAGE;
   const [given] = Object.keys(values);
   if (command !== 'build' && given) return `--${given} does nothing with ${command}\n${USAGE}`;
-  if (format === 'svg' && values.encoder) return `--encoder does nothing without --format gif or mp4\n${USAGE}`;
+  if ((format === 'svg' || format === 'png') && values.encoder) return `--encoder does nothing without --format gif or mp4\n${USAGE}`;
   return { command, path, out, format, encoder };
 }
 
-/** One video per theme and variant, from the moving SVG. Written only when all of them are made. */
+/** Makes one file per theme and variant from its SVG. They are written only when all of them are made. */
+async function photograph(spec: Spec, format: 'png' | VideoFormat, out: string, make: (svg: string, theme: Theme, variant: Variant) => Promise<Buffer>): Promise<void> {
+  const made: { file: string; bytes: Buffer }[] = [];
+  for (const theme of spec.meta.themes)
+    for (const variant of VARIANTS)
+      made.push({ file: join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`), bytes: await make(await renderSvg(spec, theme, variant), theme, variant) });
+  mkdirSync(out, { recursive: true });
+  for (const { file, bytes } of made) {
+    writeFileSync(file, bytes);
+    console.log(file);
+  }
+}
+
+/** The moving figures as videos. */
 async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpeg', out: string): Promise<void> {
   const fps = 20;
   const { seconds } = timeline(spec);
   mustMove(seconds);
   // filming takes a while, so what would stop the encoder is found first
   if (encoder === 'ffmpeg') checkFfmpeg();
-  const films: { file: string; bytes: Buffer }[] = [];
-  for (const theme of spec.meta.themes)
-    for (const variant of VARIANTS) {
-      const svg = await renderSvg(spec, theme, variant);
-      if (encoder === 'builtin' && format === 'mp4') await checkMp4(frameSize(svg));
-      const shot = await frames(svg, timeline(place(spec, themePalette(theme), variant).spec).seconds, fps);
-      const bytes = encoder === 'ffmpeg' ? encodeFfmpeg(shot, fps, format)
-        : format === 'gif' ? encodeGif(shot, fps) : await encodeMp4(shot, fps);
-      films.push({ file: join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`), bytes });
-    }
-  mkdirSync(out, { recursive: true });
-  for (const { file, bytes } of films) {
-    writeFileSync(file, bytes);
-    console.log(file);
-  }
+  await photograph(spec, format, out, async (svg, theme, variant) => {
+    if (encoder === 'builtin' && format === 'mp4') await checkMp4(frameSize(svg));
+    const shot = await frames(svg, timeline(place(spec, themePalette(theme), variant).spec).seconds, fps);
+    if (encoder === 'ffmpeg') return encodeFfmpeg(shot, fps, format);
+    return format === 'gif' ? encodeGif(shot, fps) : encodeMp4(shot, fps);
+  });
 }
 
 async function main(): Promise<number> {
@@ -96,6 +100,10 @@ async function main(): Promise<number> {
       return 1;
     }
     if (args.command !== 'build') return 0;
+    if (args.format === 'png') {
+      await photograph(spec, 'png', args.out, picture);
+      return 0;
+    }
     if (args.format !== 'svg') {
       await film(spec, args.format, args.encoder, args.out);
       return 0;

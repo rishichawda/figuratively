@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { PNG } from 'pngjs';
+import { picture } from '../src/export/frames.ts';
 import { checkMp4 } from '../src/export/mp4.ts';
 import { openBrowser } from '../src/lint/browser.ts';
 import { spec } from './helpers.ts';
@@ -45,6 +47,23 @@ test('the built-in encoder writes both variants', (t: TestContext) => {
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(r.files, [`scale-out-lab.light.${format}`, `scale-out-lab.light.narrow.${format}`]);
   }
+});
+test('a still or moving figure becomes a picture of each variant, twice its size', (t: TestContext) => {
+  if (!chrome) return t.skip('no installed Chrome');
+  for (const motion of [undefined, 'ambient']) {
+    const r = run(['--format', 'png'], motion);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.files, ['scale-out-lab.light.narrow.png', 'scale-out-lab.light.png']);
+    assert.equal(PNG.sync.read(readFileSync(join(r.out, r.files[0]!))).width, 640);
+  }
+});
+test('a picture shows the figure at rest', async (t: TestContext) => {
+  if (!chrome) return t.skip('no installed Chrome');
+  const moving = '<svg xmlns="http://www.w3.org/2000/svg" width="10.5" height="8"><rect width="10.5" height="8" fill="#0000FF"/>'
+    + '<style>@keyframes red{from,to{fill:#FF0000}}rect{animation:red 1s infinite}</style></svg>';
+  const { width, height, data } = PNG.sync.read(await picture(moving));
+  assert.deepEqual([width, height], [22, 16]);
+  for (const at of [0, data.length - 4]) assert.deepEqual([...data.subarray(at, at + 4)], [0, 0, 255, 255]);
 });
 /** A folder with nothing in it but, if asked, an `ffmpeg` that runs `script`. */
 function toolFolder(script?: string, mode = 0o755): string {

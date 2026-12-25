@@ -29,7 +29,7 @@
 npx skills add rishichawda/figuratively --skill figuratively
 ```
 
-The skill needs Node 22.18 or later and nothing installed beside it. Checking a figure and making GIF or MP4 also need an installed Google Chrome.
+The skill needs Node 22.18 or later and nothing installed beside it. Checking a figure and making PNG, GIF or MP4 also need an installed Google Chrome.
 
 ## Ask your agent
 
@@ -53,7 +53,7 @@ The agent writes a short JSON spec, builds the figure, looks at the result, fixe
 |---|---|
 | SVG, `light`, `dusk` or `mono`, fonts embedded | articles and docs |
 | 320 px SVG and an HTML `<picture>` snippet | phones |
-| GIF, MP4 | posts, slides, chat |
+| PNG, GIF, MP4 | posts, slides, chat |
 | A still copy of a moving SVG | readers who ask for less motion |
 | Alt text and descriptions | screen readers |
 
@@ -70,10 +70,10 @@ npm install -g figuratively@alpha
 figuratively lint  my-spec.json                              # static checks
 figuratively check my-spec.json                              # the same, then in Chrome
 figuratively build my-spec.json --out ../figures
-figuratively build my-spec.json --format gif --out ../figures   # or --format mp4
+figuratively build my-spec.json --format gif --out ../figures   # or png, mp4
 ```
 
-`check` and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A GIF or MP4 build writes the videos only, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`; run `build` without `--format` for the SVGs. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
+`check`, pictures and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A GIF or MP4 build writes the videos only, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`; a PNG build writes only the pictures, a moving figure at rest. Run `build` without `--format` for the SVGs. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
 
 From code:
 

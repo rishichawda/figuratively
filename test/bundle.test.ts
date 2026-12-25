@@ -38,10 +38,10 @@ test('every example builds into the same SVG as the gallery', () => {
     assert.equal(cli(['lint', example(name)]).status, 0);
   }
 });
-test('check and video run with no packages installed', { skip: !chrome && 'no Chrome' }, () => {
+test('check, pictures and video run with no packages installed', { skip: !chrome && 'no Chrome' }, () => {
   assert.ok(!files(skill).some(f => f.includes('node_modules')));
   for (const name of ['payment-retry', 'scale-out-lab']) assert.equal(cli(['check', example(name)]).status, 0, name);
-  for (const format of ['gif', 'mp4']) {
+  for (const format of ['png', 'gif', 'mp4']) {
     const r = cli(['build', example('payment-retry'), '--format', format, '--out', format]);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(readdirSync(join(project, format)).some(f => f.endsWith(`.${format}`)));

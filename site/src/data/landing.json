@@ -165,7 +165,7 @@
   },
   "closing": {
     "title": "Draw your first figure",
-    "note": "Parts and connections only: no sequence, class, entity or Gantt diagrams. GIF, MP4 and the browser check need Google Chrome."
+    "note": "Parts and connections only: no sequence, class, entity or Gantt diagrams. PNG, GIF, MP4 and the browser check need Google Chrome."
   },
   "footer": "Apache-2.0 · Icons by Lucide · Inter and JetBrains Mono"
 }
