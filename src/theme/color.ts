@@ -1,3 +1,7 @@
+import tokens from './tokens.json' with { type: 'json' };
+import type { Role } from '../spec/types.ts';
+import type { Palette } from './theme.ts';
+
 type Rgb = [number, number, number];
 
 const channels = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
@@ -43,4 +47,19 @@ export function softEdge(color: string, ground: string, floor = 3.2): string {
     if (contrast(edge, ground) >= floor) return edge;
   }
   throw new RangeError(`no colour of ${color} reaches ${floor} on ${ground}`);
+}
+
+/** The colour a moving cable fills in: the role's own, moved away from the page until lightness alone tells it from a resting cable. */
+export function flowFill(role: Role | undefined, p: Palette): string {
+  if (!role) return p.ink;
+  const darkPage = contrast('#FFFFFF', p.page) > contrast('#000000', p.page);
+  const own = (p.roles[role] as [string, string])[darkPage ? 0 : 1];
+  const [most, least] = [Math.max(...channels(own)), Math.min(...channels(own))];
+  const lightness = (most + least) / 2;
+  const saturation = (most - least) / (1 - Math.abs(2 * lightness - 1));
+  for (let step = 0; step <= 100; step++) {
+    const fill = step ? hsl(own, lightness + ((darkPage ? 1 : 0) - lightness) * (step / 100), saturation) : own;
+    if (contrast(fill, p.page) > contrast(p.cable, p.page) && contrast(fill, p.cable) >= tokens.lint.flow) return fill;
+  }
+  throw new RangeError(`no colour of ${own} stands out from ${p.cable}`);
 }

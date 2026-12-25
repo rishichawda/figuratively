@@ -3,9 +3,10 @@ import { softEdge } from '../theme/color.ts';
 import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { place, type Variant } from '../layout/variant.ts';
 import type { Cable } from '../route/cable.ts';
+import { fills } from '../motion/fills.ts';
 import { timeline } from '../motion/timeline.ts';
 import { motionCss } from './motion.ts';
-import { detailRuns, drawObject, roleOf, shapesOf, type Box, type TextRun } from '../objects/index.ts';
+import { detailRuns, drawObject, shapesOf, type Box, type TextRun } from '../objects/index.ts';
 import type { NodeSpec, Spec, Theme } from '../spec/types.ts';
 import { monotone, themePalette, type Palette } from '../theme/theme.ts';
 import { FAMILY, fontFaces } from './fonts.ts';
@@ -97,15 +98,7 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
   const [w, h] = [fmt(l.width), fmt(l.height)];
   const moving = timeline(spec);
   const lit = new Set(moving.cues.map(c => c.id));
-  const roleAt = (id: string) => {
-    const node = spec.nodes.find(n => n.id === id);
-    return node ? roleOf(node) : l.groups.get(id)?.role;
-  };
-  // monotone moves in black
-  const fillOf = (to: string) => {
-    const role = roleAt(to);
-    return name === 'mono' || !role ? theme.ink : (theme.roles[role][1] as string);
-  };
+  const filled = fills(spec, l, theme);
   const highlights = lit.size && spec.meta.motion === 'story'
     ? l.notes.map(n => rect({ x: n.box.x - 4, y: n.box.y - 2, w: n.box.w + 8, h: n.box.h + 4 }, 6, `id="note-${n.number}.highlight" fill="${theme.noteMark}" opacity="0"`))
     : [];
@@ -118,7 +111,8 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
-    ...cables.map((c, i) => cable(c, theme, lit.has(c.id) ? fillOf(spec.edges[i]!.to) : undefined)),
+    // monotone moves in black
+    ...cables.map(c => cable(c, theme, name === 'mono' && filled.has(c.id) ? '#000000' : filled.get(c.id))),
     ...cables.filter(c => c.tag).map(c => beside(c, theme)),
     ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
     ...highlights,
