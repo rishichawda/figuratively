@@ -2,10 +2,20 @@
 :root, :root[data-theme='light'] {
   --fig-page: #FFFFFF; --fig-zone: #F4F6FB; --fig-ink: #1E2A3A; --fig-sub: #4A586E; --fig-line: #DCE1EC; --fig-dot: #DDE2EE;
   --fig-accent: #5B3BC4; --fig-on-accent: #FFFFFF; --fig-term: #1E2A3A; --fig-hover: #FFFFFF;
+  --fig-good: #116B4A; --fig-bad: #B4233F;
 }
 :root[data-theme='dark'] {
   --fig-page: #1B2233; --fig-zone: #222A40; --fig-ink: #EEF2FB; --fig-sub: #B4BED4; --fig-line: #353F5C; --fig-dot: #2E3752;
   --fig-accent: #B7A3FB; --fig-on-accent: #1B2233; --fig-term: #10151F; --fig-hover: #1B2233;
+  --fig-good: #5FD3A2; --fig-bad: #FF8FA3;
+}
+/* The same in both: terminals, the dark bands at the foot of the landing page, and shadows. */
+:root {
+  --fig-term-ink: #DDE3F3; --fig-term-dim: #8D99B5; --fig-term-line: #35415E; --fig-term-string: #86DDAE;
+  --fig-red: #FF8FA3; --fig-yellow: #F6C453; --fig-green: #5FD3A2; --fig-violet: #B7A3FB;
+  --fig-slab: #151B2B; --fig-slab-deep: #0C101B; --fig-slab-ink: #EEF2FB; --fig-slab-sub: #B4BED4; --fig-slab-line: #2E3752;
+  --fig-cable: #7E8AA0;
+  --fig-shade-soft: rgba(20,28,45,.06); --fig-shade: rgba(20,28,45,.28); --fig-shade-strong: rgba(20,28,45,.45); --fig-shade-button: rgb(12 16 27 / .18);
 }
 :root, :root[data-theme='light'], :root[data-theme='dark'] {
   --sl-font: Inter, system-ui, sans-serif;
