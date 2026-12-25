@@ -20,11 +20,11 @@ function port(b: Box, side: Side, fraction: number): Point {
   return { x: b.x + b.w * fraction, y: side === 'top' ? b.y : b.y + b.h };
 }
 
-/** Where each edge end sits on its side: the middle for objects (thirds for opposite pairs), spread out along a container wall. */
-function fractions(edges: EdgeSpec[], l: Layout): Map<string, number> {
+/** Where each edge end sits on its side: the middle for objects (thirds for opposite pairs), spread out along a container wall. Edges in `round` leave by another side. */
+function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Map<string, number> {
   const walls = new Map<string, { key: string; order: number }[]>();
   for (const [i, e] of edges.entries()) {
-    if (e.turn) continue;
+    if (e.turn || round.has(e)) continue;
     const { fromSide, toSide } = attach(l, e.from, e.to);
     for (const [end, other, side, key] of [[e.from, e.to, fromSide, `${i}:from`], [e.to, e.from, toSide, `${i}:to`]] as const) {
       if (!l.groups.has(end)) continue;
@@ -38,7 +38,7 @@ function fractions(edges: EdgeSpec[], l: Layout): Map<string, number> {
     ends.sort((a, b) => a.order - b.order).forEach((end, i) => out.set(end.key, (i + 1) / (ends.length + 1)));
   // a cable and its return would otherwise draw one path
   for (const [i, e] of edges.entries()) {
-    if (!edges.some(o => o.from === e.to && o.to === e.from)) continue;
+    if (round.has(e) || !edges.some(o => o.from === e.to && o.to === e.from && !round.has(o))) continue;
     for (const [end, key] of [[e.from, `${i}:from`], [e.to, `${i}:to`]] as const)
       if (!l.groups.has(end)) out.set(key, e.from < e.to ? 1 / 3 : 2 / 3);
   }
@@ -136,8 +136,21 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
   return undefined;
 }
 
+/** The single bend between two ends, before anything in its way is considered. */
+function direct(l: Layout, edge: EdgeSpec, i: number, spread: Map<string, number>): Path {
+  const { a, b, fromSide, toSide } = attach(l, edge.from, edge.to);
+  return curve(port(a, fromSide, spread.get(`${i}:from`) ?? 0.5), port(b, toSide, spread.get(`${i}:to`) ?? 0.5), fromSide, toSide);
+}
+
 export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
-  const spread = fractions(edges, l);
+  const round = new Set<EdgeSpec>();
+  let spread = fractions(edges, l, round);
+  // an edge that goes round frees its place on the wall, which moves the ones that stay
+  for (let before = -1; around && before < round.size; spread = fractions(edges, l, round)) {
+    before = round.size;
+    const blocked = edges.filter((e, i) => !e.turn && !round.has(e) && obstacle(l, e, direct(l, e, i, spread)));
+    blocked.forEach(e => round.add(e));
+  }
 
   const taken: Lane[] = [];
   // short spans first, so that they get the inner lanes
@@ -154,10 +167,7 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
       if (why) throw new SpacingError(`${name} ${why}`);
       return finished(edge, path);
     }
-    const direct = attach(l, edge.from, edge.to);
-    const straight = curve(
-      port(direct.a, direct.fromSide, spread.get(`${i}:from`) ?? 0.5), port(direct.b, direct.toSide, spread.get(`${i}:to`) ?? 0.5),
-      direct.fromSide, direct.toSide);
+    const straight = direct(l, edge, i, spread);
     const run = straight.level ? straight.to.x - straight.from.x : straight.to.y - straight.from.y;
     if (run * (straight.fromSide === 'right' || straight.fromSide === 'bottom' ? 1 : -1) < tokens.space.minCableRun - EPSILON)
       throw new SpacingError(`${name}: no room for a cable between them`);
@@ -165,7 +175,10 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
     let problem = obstacle(l, edge, straight);
     let chosen = straight;
     let lanes = false;
-    for (const side of around && problem ? (['right', 'left'] as const) : []) {
+    // two that meet at one object would share a port on the same side
+    const meeting = (side: Side) => [...routed].filter(([e, c]) => c.fromSide === side && c.toSide === side
+      && [e.from, e.to].some(id => id === edge.from || id === edge.to)).length;
+    for (const side of around && problem ? (['right', 'left'] as const).toSorted((p, q) => meeting(p) - meeting(q)) : []) {
       lanes = true;
       const bypass = lane(l, edge, side, taken);
       if (obstacle(l, edge, bypass)) continue;
