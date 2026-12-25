@@ -22,7 +22,7 @@ function port(b: Box, side: Side, fraction: number): Point {
   return { x: b.x + b.w * fraction, y: side === 'top' ? b.y : b.y + b.h };
 }
 
-/** Where each edge end sits on its side: the middle for objects (thirds for opposite pairs), spread out along a container wall. Edges in `round` leave by another side. */
+/** Where each edge end sits on its side: the middle for objects (apart for opposite pairs), spread out along a container wall. Edges in `round` leave by another side. */
 function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Map<string, number> {
   const walls = new Map<string, { key: string; order: number }[]>();
   for (const [i, e] of edges.entries()) {
@@ -38,11 +38,12 @@ function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Map<stri
   const out = new Map<string, number>();
   for (const ends of walls.values())
     ends.sort((a, b) => a.order - b.order).forEach((end, i) => out.set(end.key, (i + 1) / (ends.length + 1)));
-  // a cable and its return would otherwise draw one path
+  // a cable and its return would otherwise draw one path; arrows go further apart, for a label between two heads
   for (const [i, e] of edges.entries()) {
     if (round.has(e) || !edges.some(o => o.from === e.to && o.to === e.from && !round.has(o))) continue;
+    const part = isArrow(e) ? 1 / 4 : 1 / 3;
     for (const [end, key] of [[e.from, `${i}:from`], [e.to, `${i}:to`]] as const)
-      if (!l.groups.has(end)) out.set(key, e.from < e.to ? 1 / 3 : 2 / 3);
+      if (!l.groups.has(end)) out.set(key, e.from < e.to ? part : 1 - part);
   }
   return out;
 }

@@ -119,6 +119,11 @@ test('an arrow and its return are two lines with their heads apart', () => {
   assert.ok(Math.abs(out!.to.y - back!.to.y) >= 18 + 4);
   assert.deepEqual([out!.toSide, back!.toSide], ['left', 'right']);
 });
+test('a label fits beside an arrow with a return wherever it fits beside two cables', () => {
+  const pair = (line: string) => figure(['a', 'b', 'c'], [{ from: 'b', to: 'a', line, show: true, label: 'goes on' }, { from: 'a', to: 'b', line }],
+    { wide: { a: { col: 1, row: 0 }, b: { col: 2, row: 2 }, c: { col: 2, row: 0 } } });
+  for (const line of ['cable', 'arrow', 'dashed']) assert.deepEqual(lint(parseSpec(pair(line))), [], line);
+});
 test('a turn leaves an arrow room to straighten before its head', () => {
   for (const line of ['arrow', 'dashed']) {
     // half a row down leaves a cable a shorter leg than this
