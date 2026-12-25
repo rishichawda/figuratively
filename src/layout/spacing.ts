@@ -1,3 +1,4 @@
+import { leg } from '../route/arrow.ts';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import type { Box } from '../objects/index.ts';
 import type { Layout } from './layout.ts';
@@ -83,13 +84,14 @@ export function violations(l: Layout, edges: EdgeSpec[] = [], runs: Runs = new M
   for (const edge of edges) {
     const { from, to, turn } = edge;
     const minCableRun = runs.get(edge) ?? tokens.space.minCableRun;
+    const minLeg = leg(edge, minCableRun);
     if (turn) {
       const ends = turnEnds(l, from, to, turn);
       for (const axis of ['x', 'y'] as const) {
         const actual = ends[axis];
-        if (actual < 0 || actual >= minCableRun / 2 - EPSILON) continue;
+        if (actual < 0 || actual >= minLeg - EPSILON) continue;
         const forward = axis === 'x' ? ends.right : ends.below;
-        found.push({ a: forward ? from : to, b: forward ? to : from, required: minCableRun / 2, actual, axis });
+        found.push({ a: forward ? from : to, b: forward ? to : from, required: minLeg, actual, axis });
       }
       continue;
     }

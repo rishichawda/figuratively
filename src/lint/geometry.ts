@@ -44,8 +44,10 @@ export function geometry({ spec, layout, cables, margin }: Figure): Finding[] {
       add([m.node], `the number ${m.number} on "${m.node}" reaches the edge of the canvas`);
     if (texts.some(t => overlaps(disc, t))) add([m.node], `the number ${m.number} on "${m.node}" covers other text`);
   }
-  for (const cable of cables)
-    if (!onEdge(cable.to, cable.plug)) add([cable.id], `the plug of ${cable.id} is off its cable end`);
+  for (const { id, arrow, to, end } of cables) {
+    if (arrow && Math.abs(Math.hypot(to.x - arrow.tip.x, to.y - arrow.tip.y) - tokens.arrow.gap) > TOLERANCE) add([id], `the head of ${id} is off its target`);
+    if (!arrow && !onEdge(to, end)) add([id], `the plug of ${id} is off its cable end`);
+  }
   spec.edges.forEach((edge, i) => {
     const cable = cables[i]!;
     const lane = cable.fromSide === cable.toSide;

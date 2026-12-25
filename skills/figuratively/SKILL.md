@@ -19,25 +19,26 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
 
 1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
 2. **Pick kinds and motion.** Each thing gets the drawn object closest to what it is; use `icon` when none fits. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
-3. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 320 px figure is a second layout, not a shrunk copy. At 720 px about two columns of objects fit side by side. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 8 replaces it.
-4. **Check it.**
+3. **Pick a line for each connection.** `line` on an edge: `cable` (the default) for parts that are wired together, `arrow` for a step or a direction, `dashed` for what happens sometimes or later, such as a retry, a reminder or going round again. Steps, loops and stories want arrows; one figure can mix all three.
+4. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Give it a `layout.narrow`: the 320 px figure is a second layout, not a shrunk copy. At 720 px about two columns of objects fit side by side. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 9 replaces it.
+5. **Check it.**
    ```sh
    node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" check figures/figure.json
    ```
    It prints nothing when the figure passes. Every finding names what to change; there is no way to silence one.
-5. **Build.**
+6. **Build.**
    ```sh
    node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" build figures/figure.json --out figures
    ```
    Open the `.html`: if it names only `.narrow` files, the wide figure is wider than `meta.column` and readers get the narrow one. Use fewer columns unless that is what you want.
-6. **Look at it.** Render both variants to images and open them. `npx` downloads `playwright-core` the first time; say so before running it.
+7. **Look at it.** Render both variants to images and open them. `npx` downloads `playwright-core` the first time; say so before running it.
    ```sh
    npx playwright-core screenshot --channel=chrome --full-page "$(node -p 'require("url").pathToFileURL(process.argv[1]).href' "figures/<id>.light.svg")" figures/wide.png
    npx playwright-core screenshot --channel=chrome --full-page --viewport-size=320,800 "$(node -p 'require("url").pathToFileURL(process.argv[1]).href' "figures/<id>.light.narrow.svg")" figures/narrow.png
    ```
-7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
-8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
-9. **Hand over** the SVG files, the `.html` snippet (only the narrow figure when the wide one does not fit; for a moving figure also its `.still.svg` files, which it serves to readers who ask for less motion) and the `.md` descriptions.
+8. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
+9. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
+10. **Hand over** the SVG files, the `.html` snippet (only the narrow figure when the wide one does not fit; for a moving figure also its `.still.svg` files, which it serves to readers who ask for less motion) and the `.md` descriptions.
 
 For a video of a moving figure:
 
@@ -62,6 +63,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" build figures/figure.jso
 
 ## Common mistakes
 
+- Cables between the steps of a process. A step is an `arrow`.
 - A title that is a sentence. Titles are names; put one detail in `lines`.
 - Drawing identical copies in the narrow layout. Use `layout.narrow.stacks`.
 - Motion that carries a fact the still figure lacks.

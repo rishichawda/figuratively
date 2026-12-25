@@ -5,10 +5,12 @@ import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
 import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
+import { arrow, endBox, isArrow, leg, reach, type Arrow, type Shape } from './arrow.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
-export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; plug: Box; samples: Point[]; tag?: { box: Box; run: Omit<TextRun, 'fill'> } }
+/** A drawn connection. `end` holds the plug, or the head of an arrow. */
+export interface Cable { id: string; label: string; d: string; from: Point; to: Point; fromSide: Side; toSide: Side; end: Box; samples: Point[]; arrow?: Arrow; tag?: { box: Box; run: Omit<TextRun, 'fill'> } }
 
 const SAMPLES = 50;
 
@@ -53,41 +55,43 @@ const bezier = (p: number[], t: number): number => {
   return u * u * u * p[0]! + 3 * u * u * t * p[1]! + 3 * u * t * t * p[2]! + t * t * t * p[3]!;
 };
 
-interface Path { from: Point; to: Point; fromSide: Side; toSide: Side; level: boolean; d: string; samples: Point[] }
+interface Path { from: Point; to: Point; fromSide: Side; toSide: Side; level: boolean; d: string; samples: Point[]; end: Box; arrow?: Arrow }
+
+/** A cable from edge to edge with its plug, or an arrow that stops short of both. */
+function ended(edge: EdgeSpec, from: Point, to: Point, fromSide: Side, toSide: Side, shape: Shape): Path {
+  const ends = { from, to, fromSide, toSide, level: fromSide === 'left' || fromSide === 'right' };
+  const { length, width } = tokens.plug;
+  return isArrow(edge) ? { ...ends, ...arrow(edge, from, to, fromSide, toSide, shape) } : { ...ends, ...shape(from, to), end: endBox(to, toSide, length, width) };
+}
 
 const point = (p: Point) => `${fmt(p.x)} ${fmt(p.y)}`;
 
-/** A single bend between two facing sides. */
-function curve(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
-  const level = fromSide === 'left' || fromSide === 'right';
-  const mid = level ? (from.x + to.x) / 2 : (from.y + to.y) / 2;
-  const c1 = level ? { x: mid, y: from.y } : { x: from.x, y: mid };
-  const c2 = level ? { x: mid, y: to.y } : { x: to.x, y: mid };
-  const samples = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
+const cubic = (from: Point, c1: Point, c2: Point, to: Point) => ({
+  d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`,
+  samples: Array.from({ length: SAMPLES + 1 }, (_, step) => ({
     x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
     y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
-  }));
-  return { from, to, fromSide, toSide, level, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
-}
+  })),
+});
+
+/** A single bend between two facing sides. */
+const bend = (level: boolean): Shape => (from, to) => {
+  const mid = level ? (from.x + to.x) / 2 : (from.y + to.y) / 2;
+  return cubic(from, level ? { x: mid, y: from.y } : { x: from.x, y: mid }, level ? { x: mid, y: to.y } : { x: to.x, y: mid }, to);
+};
 
 /** One quarter curve: both control points pull towards the corner. */
-function corner(from: Point, to: Point, fromSide: Side, toSide: Side): Path {
-  const across = fromSide === 'left' || fromSide === 'right';
+const corner = (across: boolean): Shape => (from, to) => {
   const at = across ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
   const pull = (p: Point) => ({ x: p.x + (at.x - p.x) * 0.7, y: p.y + (at.y - p.y) * 0.7 });
-  const [c1, c2] = [pull(from), pull(to)];
-  const samples = Array.from({ length: SAMPLES + 1 }, (_, step) => ({
-    x: bezier([from.x, c1.x, c2.x, to.x], step / SAMPLES),
-    y: bezier([from.y, c1.y, c2.y, to.y], step / SAMPLES),
-  }));
-  return { from, to, fromSide, toSide, level: across, d: `M${point(from)}C${point(c1)} ${point(c2)} ${point(to)}`, samples };
-}
+  return cubic(from, pull(from), pull(to), to);
+};
 
 /** A lane already taken: its side, its distance out and the stretch it covers. */
 interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number }
 
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
-function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): Path & { lane: Lane } {
+function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): { path: Path; taking: Lane } {
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
   const [from, to] = [port(a, side, 0.5), port(b, side, 0.5)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
@@ -98,20 +102,25 @@ function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]):
     ...[...l.groups.values()].filter(g => ![edge.from, edge.to].some(end => g.id === end || holds(g.id, end))).map(g => g.box),
   ].filter(box => box.y < bottom && box.y + box.h > top);
   const out = side === 'right' ? 1 : -1;
+  // a head needs a straight stretch between the bend and its target
+  const arriving = tokens.space.lane + (isArrow(edge) ? reach : 0);
   let x = side === 'right'
-    ? Math.max(from.x, to.x, ...passed.map(n => n.x + n.w)) + tokens.space.lane
-    : Math.min(from.x, to.x, ...passed.map(n => n.x)) - tokens.space.lane;
+    ? Math.max(from.x + tokens.space.lane, to.x + arriving, ...passed.map(n => n.x + n.w + tokens.space.lane))
+    : Math.min(from.x - tokens.space.lane, to.x - arriving, ...passed.map(n => n.x - tokens.space.lane));
   // two cables in one lane would read as one, so the next one goes further out
   const step = tokens.stroke.cable + tokens.space.lane / 2;
   const clash = (other: Lane) => other.side === side && other.top < bottom && top < other.bottom && (x - other.x) * out < step - EPSILON;
   for (let other = taken.find(clash); other; other = taken.find(clash)) x = other.x + out * step;
   const down = to.y > from.y ? 1 : -1;
-  const r = tokens.space.lane;
-  const d = `M${point(from)}H${fmt(x - out * r)}Q${fmt(x)} ${fmt(from.y)} ${fmt(x)} ${fmt(from.y + down * r)}`
-    + `V${fmt(to.y - down * r)}Q${fmt(x)} ${fmt(to.y)} ${fmt(x - out * r)} ${fmt(to.y)}H${fmt(to.x)}`;
+  // an arrow sets off closer to the lane, so its first bend is tighter
+  const round = (p: Point) => Math.min(tokens.space.lane, Math.abs(x - p.x));
   const along = (p: Point, q: Point) => Array.from({ length: SAMPLES + 1 }, (_, i) => ({ x: p.x + ((q.x - p.x) * i) / SAMPLES, y: p.y + ((q.y - p.y) * i) / SAMPLES }));
-  const samples = [...along(from, { x, y: from.y }), ...along({ x, y: from.y }, { x, y: to.y }), ...along({ x, y: to.y }, to)];
-  return { from, to, fromSide: side, toSide: side, level: true, d, samples, lane: { side, x, top, bottom } };
+  const path = ended(edge, from, to, side, side, (p, q) => ({
+    d: `M${point(p)}H${fmt(x - out * round(p))}Q${fmt(x)} ${fmt(p.y)} ${fmt(x)} ${fmt(p.y + down * round(p))}`
+      + `V${fmt(q.y - down * round(q))}Q${fmt(x)} ${fmt(q.y)} ${fmt(x - out * round(q))} ${fmt(q.y)}H${fmt(q.x)}`,
+    samples: [...along(p, { x, y: p.y }), ...along({ x, y: p.y }, { x, y: q.y }), ...along({ x, y: q.y }, q)],
+  }));
+  return { path, taking: { side, x, top, bottom } };
 }
 
 /** What a path would run into, if anything. */
@@ -139,7 +148,7 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
 /** The single bend between two ends, before anything in its way is considered. */
 function direct(l: Layout, edge: EdgeSpec, i: number, spread: Map<string, number>): Path {
   const { a, b, fromSide, toSide } = attach(l, edge.from, edge.to);
-  return curve(port(a, fromSide, spread.get(`${i}:from`) ?? 0.5), port(b, toSide, spread.get(`${i}:to`) ?? 0.5), fromSide, toSide);
+  return ended(edge, port(a, fromSide, spread.get(`${i}:from`) ?? 0.5), port(b, toSide, spread.get(`${i}:to`) ?? 0.5), fromSide, toSide, bend(fromSide === 'left' || fromSide === 'right'));
 }
 
 export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
@@ -158,14 +167,15 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   const routed = new Map<EdgeSpec, Cable>();
   const one = (edge: EdgeSpec, i: number): Cable => {
     const name = `edge ${edge.from}->${edge.to}`;
+    const cable = ({ level: _level, ...path }: Path): Cable => ({ id: `edge-${edge.from}.${edge.to}`, label: edge.label, ...path });
     if (edge.turn) {
       const ends = turnEnds(l, edge.from, edge.to, edge.turn);
-      if (Math.min(ends.x, ends.y) < tokens.space.minCableRun / 2 - EPSILON)
+      if (Math.min(ends.x, ends.y) < leg(edge, tokens.space.minCableRun) - EPSILON)
         throw new SpacingError(`${name}: a corner cable needs its ends in different rows and columns`);
-      const path = corner(ends.from, ends.to, ends.fromSide, ends.toSide);
+      const path = ended(edge, ends.from, ends.to, ends.fromSide, ends.toSide, corner(edge.turn === 'across-down'));
       const why = obstacle(l, edge, path);
       if (why) throw new SpacingError(`${name} ${why}`);
-      return finished(edge, path);
+      return cable(path);
     }
     const straight = direct(l, edge, i, spread);
     const run = straight.level ? straight.to.x - straight.from.x : straight.to.y - straight.from.y;
@@ -180,15 +190,15 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
       && [e.from, e.to].some(id => id === edge.from || id === edge.to)).length;
     for (const side of around && problem ? (['right', 'left'] as const).toSorted((p, q) => meeting(p) - meeting(q)) : []) {
       lanes = true;
-      const bypass = lane(l, edge, side, taken);
-      if (obstacle(l, edge, bypass)) continue;
-      [chosen, problem] = [bypass, undefined];
-      taken.push(bypass.lane);
+      const { path, taking } = lane(l, edge, side, taken);
+      if (obstacle(l, edge, path)) continue;
+      [chosen, problem] = [path, undefined];
+      taken.push(taking);
       break;
     }
     if (problem) throw new SpacingError(`${name} ${problem}${lanes ? ', and neither side has a free lane' : ''}`);
 
-    return finished(edge, chosen);
+    return cable(chosen);
   };
   for (const [edge, i] of edges.map((e, i) => [e, i] as const).sort((a, b) => span(a[0]) - span(b[0])))
     routed.set(edge, one(edge, i));
@@ -226,8 +236,8 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
   const width = textWidth(shown, 'sans500', size);
   const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
   const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
-  // far enough from the middle of the cable to clear a plug as well
-  const aside = tokens.plug.width / 2 + clear;
+  // far enough from the middle of the cable to clear its plug or head as well
+  const aside = (cable.toSide === 'left' || cable.toSide === 'right' ? cable.end.h : cable.end.w) / 2 + clear;
   const path = dense(cable.samples);
   const places = SPOTS.flatMap(fraction => {
     const mid = along(cable.samples, fraction);
@@ -246,7 +256,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
       // all inside or all outside, never across the wall
       near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
+    || cables.some(other => near(other.end, box, other.arrow ? clear : 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
   /** How far a label hangs over the side of the canvas. */
   const outside = (box: Box) => Math.max(0, clear - box.x, l.width > 0 ? box.x + box.w - (l.width - clear) : 0);
   const walls = (): LabelError['walls'] => {
@@ -264,12 +274,4 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
   const free = inside.find(box => !texts.some(t => near(t, box, air))) ?? inside[0];
   if (!free) throw new LabelError(edge, clearOfAll.length ? Math.min(...clearOfAll.map(outside)) : undefined, walls());
   return { box: free, run: { text: shown, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
-}
-
-function finished(edge: EdgeSpec, { from, to, fromSide, toSide, d, samples }: Path): Cable {
-  const { length, width } = tokens.plug;
-  const plug: Box = toSide === 'left' || toSide === 'right'
-    ? { x: toSide === 'left' ? to.x - length : to.x, y: to.y - width / 2, w: length, h: width }
-    : { x: to.x - width / 2, y: toSide === 'top' ? to.y - length : to.y, w: width, h: length };
-  return { id: `edge-${edge.from}.${edge.to}`, label: edge.label, d, from, to, fromSide, toSide, plug, samples };
 }

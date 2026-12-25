@@ -2,6 +2,7 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { softEdge } from '../theme/color.ts';
 import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { place, type Variant } from '../layout/variant.ts';
+import type { Arrow } from '../route/arrow.ts';
 import type { Cable } from '../route/cable.ts';
 import { fills } from '../motion/fills.ts';
 import { timeline } from '../motion/timeline.ts';
@@ -45,10 +46,11 @@ function container(g: PlacedGroup, theme: Palette): string {
 /** A short piece of wall where a cable meets a container that draws none. */
 function wallPieces(g: PlacedGroup, spec: Spec, cables: Cable[], theme: Palette): string {
   if (g.container !== 'flat' && g.container !== 'brackets') return '';
-  const ends = spec.edges.flatMap((e, i) => [
+  // an arrow stops short of the wall
+  const ends = spec.edges.flatMap((e, i) => (cables[i]!.arrow ? [] : [
     ...(e.from === g.id ? [{ at: cables[i]!.from, side: cables[i]!.fromSide }] : []),
     ...(e.to === g.id ? [{ at: cables[i]!.to, side: cables[i]!.toSide }] : []),
-  ]);
+  ]));
   const half = 13;
   return ends.map(({ at, side }, i) => {
     const d = side === 'left' || side === 'right' ? `M${fmt(at.x)} ${fmt(at.y - half)}v${2 * half}` : `M${fmt(at.x - half)} ${fmt(at.y)}h${2 * half}`;
@@ -56,13 +58,35 @@ function wallPieces(g: PlacedGroup, spec: Spec, cables: Cable[], theme: Palette)
   }).join('');
 }
 
-const stroked = (d: string, stroke: string): string => `d="${d}" fill="none" stroke="${stroke}" stroke-width="${tokens.stroke.cable}" stroke-linecap="round"`;
+const stroked = (d: string, stroke: string, width: number): string => `d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"`;
+/** Hidden at rest; its dash offset draws it from its source. */
+const filling = (id: string): string => `id="${id}.fill"`;
+const HIDDEN = 'pathLength="100" stroke-dasharray="100" opacity="0"';
+
+function arrowShape({ line, length, dashes, head }: Arrow, colour: string): string {
+  const { width } = tokens.arrow;
+  const dashed = dashes ? ` pathLength="${fmt(length)}" stroke-dasharray="${dashes.map(fmt).join(' ')}"` : '';
+  const tip = dashes
+    ? `<path ${stroked(head, colour, width)} stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="${head}" fill="${colour}" stroke="${colour}" stroke-width="${tokens.arrow.outline}" stroke-linejoin="round"/>`;
+  return `<path ${stroked(line, colour, width)}${dashed}/>${tip}`;
+}
+
+/** The moving colour runs under a mask of the arrow's own shape. The mask covers the canvas, because a straight line has no height of its own. */
+function arrow(c: Cable, shape: Arrow, l: Layout, theme: Palette, fill?: string): string {
+  const mask = `${c.id}.shape`;
+  const moving = fill
+    ? `<mask id="${mask}" maskUnits="userSpaceOnUse" x="0" y="0" width="${fmt(l.width)}" height="${fmt(l.height)}">${arrowShape(shape, '#FFFFFF')}</mask>`
+      + `<g mask="url(#${mask})"><path ${filling(c.id)} ${stroked(c.d, fill, 2 * tokens.arrow.half + 4)} ${HIDDEN}/></g>`
+    : '';
+  return `<g id="${c.id}" aria-label="${esc(c.label)}">${arrowShape(shape, theme.sub)}${moving}</g>`;
+}
 
 /** `fill` is the colour the cable draws itself in when it moves. */
 const cable = (c: Cable, theme: Palette, fill?: string): string =>
-  `<g id="${c.id}" aria-label="${esc(c.label)}"><path ${stroked(c.d, theme.cable)}/>`
-  + (fill ? `<path id="${c.id}.fill" ${stroked(c.d, fill)} pathLength="100" stroke-dasharray="100" opacity="0"/>` : '')
-  + `${rect(c.plug, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
+  `<g id="${c.id}" aria-label="${esc(c.label)}"><path ${stroked(c.d, theme.cable, tokens.stroke.cable)} stroke-linecap="round"/>`
+  + (fill ? `<path ${filling(c.id)} ${stroked(c.d, fill, tokens.stroke.cable)} stroke-linecap="round" ${HIDDEN}/>` : '')
+  + `${rect(c.end, tokens.plug.radius, `fill="${theme.cable}"`)}</g>`;
 
 /** A drawn edge label, beside its cable. */
 const beside = (c: Cable, theme: Palette): string => (c.tag ? `<g id="${c.id}.label">${text({ ...c.tag.run, fill: theme.ink }, `${c.id}.text`)}</g>` : '');
@@ -112,7 +136,10 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
     // monotone moves in black
-    ...cables.map(c => cable(c, theme, name === 'mono' && filled.has(c.id) ? '#000000' : filled.get(c.id))),
+    ...cables.map(c => {
+      const fill = name === 'mono' && filled.has(c.id) ? '#000000' : filled.get(c.id);
+      return c.arrow ? arrow(c, c.arrow, l, theme, fill) : cable(c, theme, fill);
+    }),
     ...cables.filter(c => c.tag).map(c => beside(c, theme)),
     ...spec.nodes.map(n => object(n, l, theme, stacks.has(n.id))),
     ...highlights,

@@ -15,10 +15,10 @@ function checkStack(spec: Spec, stack: StackSpec): void {
   if (holders.size > 1) throw bad('its members must be in the same group');
   const cables = (id: string) => spec.edges
     .filter(e => e.from === id || e.to === id)
-    .map(e => (e.from === id ? `>${e.to}` : `<${e.from}`))
+    .map(e => `${e.from === id ? `>${e.to}` : `<${e.from}`} ${e.line ?? 'cable'}`)
     .sort()
     .join();
-  if (new Set(stack.members.map(cables)).size > 1) throw bad('its members must have the same cables');
+  if (new Set(stack.members.map(cables)).size > 1) throw bad('its members must have the same cables and lines');
 }
 
 export function narrowSpec(spec: Spec): Narrowed {

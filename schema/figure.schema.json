@@ -1060,6 +1060,10 @@
           ],
           "description": "Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it."
         },
+        "line": {
+          "$ref": "#/definitions/Line",
+          "description": "How it is drawn, and what that says. A cable unless named."
+        },
         "turn": {
           "type": "string",
           "enum": [
@@ -1075,6 +1079,15 @@
         "label"
       ],
       "additionalProperties": false
+    },
+    "Line": {
+      "type": "string",
+      "enum": [
+        "cable",
+        "arrow",
+        "dashed"
+      ],
+      "description": "A cable joins parts that are wired together. An arrow is a step or a direction; a dashed one happens sometimes or later."
     },
     "GroupSpec": {
       "type": "object",

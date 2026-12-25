@@ -2,6 +2,7 @@ import { fills } from '../motion/fills.ts';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { contrast, softEdge } from '../theme/color.ts';
 import { roleOf, shapesOf, slotsOf } from '../objects/index.ts';
+import { isArrow, restingColour } from '../route/arrow.ts';
 import type { Role } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import type { Figure, Finding } from './lint.ts';
@@ -27,8 +28,16 @@ export function contrastPairs(figure: Figure): Pair[] {
   const groups = [...layout.groups.values()];
   // brackets paint nothing
   const grounds = new Set([palette.page, ...groups.filter(g => g.container !== 'brackets').map(g => fill(palette, g.role))]);
-  const moving = [...fills(spec, layout, palette)].map(([id, fg]) => ({ id: `${id}.fill`, fg }));
-  const marks = [{ id: 'cable', fg: palette.cable }, ...moving];
+  const filled = fills(spec, layout, palette);
+  const moving = spec.edges.flatMap(e => {
+    const id = `edge-${e.from}.${e.to}`;
+    return filled.has(id) ? [{ id: `${id}.fill`, fg: filled.get(id)!, resting: restingColour(e, palette) }] : [];
+  });
+  const marks = [
+    ...(spec.edges.some(e => !isArrow(e)) ? [{ id: 'cable', fg: palette.cable }] : []),
+    ...(spec.edges.some(isArrow) ? [{ id: 'arrow', fg: palette.sub }] : []),
+    ...moving.map(({ id, fg }) => ({ id, fg })),
+  ];
   const outlines = [
     ...spec.nodes.flatMap(node => [...shapesOf(node, palette).matchAll(/ stroke="(#[0-9A-Fa-f]{6})"/g)]
       .map(m => ({ id: `outline-${roleOf(node)}`, fg: m[1]!, bg: behind(figure, node.id), floor: mark }))),
@@ -51,8 +60,8 @@ export function contrastPairs(figure: Figure): Pair[] {
       { id: `note-${n.number}.line-1`, fg: palette.noteInk, bg: figure.spec.steps?.length ? palette.page : behind(figure, n.node), floor: text },
       { id: `note-${n.number}.number`, fg: palette.page, bg: palette.noteMark, floor: text },
     ]),
-    // a cable that fills must differ from its resting colour by more than hue
-    ...moving.map(m => ({ ...m, bg: palette.cable, floor: flow })),
+    // one that fills must differ from its resting colour by more than hue
+    ...moving.map(({ id, fg, resting }) => ({ id, fg, bg: resting, floor: flow })),
     ...marks.flatMap(m => [...grounds].map(bg => ({ ...m, bg, floor: mark }))),
     ...outlines,
   ];

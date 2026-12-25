@@ -53,10 +53,15 @@ export type Themes = Theme[];
 /** @minItems 1 */
 export type Nodes = NodeSpec[];
 
+/** A cable joins parts that are wired together. An arrow is a step or a direction; a dashed one happens sometimes or later. */
+export type Line = 'cable' | 'arrow' | 'dashed';
+
 export interface EdgeSpec {
   from: string; to: string; label: string;
   /** Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it. */
   show?: boolean | 'wide' | 'narrow';
+  /** How it is drawn, and what that says. A cable unless named. */
+  line?: Line;
   /** A corner cable: which way it sets off. */
   turn?: 'across-down' | 'down-across';
 }

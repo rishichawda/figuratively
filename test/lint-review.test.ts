@@ -48,7 +48,7 @@ test('margin, container title, labels and plug are gated', () => {
   f.layout.nodes.get('client')!.labels[0]!.y -= 60;
   assert.ok(geometry(f).some(x => /label of "client"/.test(x.message)));
   f = lab();
-  f.cables[0]!.plug.x -= 100;
+  f.cables[0]!.end.x -= 100;
   assert.ok(geometry(f).some(x => /plug/.test(x.message)));
 });
 test('every outline the figure draws has a contrast pair', () => {

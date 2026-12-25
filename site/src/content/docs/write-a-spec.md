@@ -25,6 +25,14 @@ An edge joins two things. Its `label` is read by screen readers. Add `"show": tr
 { "from": "app", "to": "cache", "label": "read" }
 ```
 
+`line` says what kind of connection it is. One figure can mix them.
+
+| `line` | Draws | Says |
+|---|---|---|
+| `cable`, or left out | a cable with a plug | these parts are wired together |
+| `arrow` | a line with a solid head | a step, or a direction |
+| `dashed` | a dashed line with an open head | this happens sometimes, or later: a retry, a reminder, going round again |
+
 ## Place them twice
 
 `layout.wide` puts each node on a grid. `layout.narrow` is a second layout for the 320 px figure, usually one column.
