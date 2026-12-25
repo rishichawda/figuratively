@@ -22,7 +22,8 @@
             },
             "column": {
               "type": "number",
-              "description": "Width of the column the figure sits in, in px."
+              "description": "Width of the column the figure sits in, in px; the narrow figure needs 320.",
+              "minimum": 320
             },
             "motion": {
               "type": "string",

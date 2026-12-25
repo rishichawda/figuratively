@@ -28,3 +28,7 @@ test('a missing file and broken JSON are spec errors', () => {
   assert.throws(() => loadSpec(fileURLToPath(import.meta.url)), { name: 'SpecError', message: /not valid JSON/ });
 });
 test('committed schema matches the types', () => assert.equal(generateSchema(), readFileSync(new URL('../schema/figure.schema.json', import.meta.url), 'utf8')));
+test('a column too narrow for the 320 px figure is refused', () => {
+  for (const column of [-1, 0, 319]) assert.throws(() => parseSpec({ ...spec(), meta: { ...spec().meta, column } }), { name: 'SpecError', message: /\/meta\/column must be >= 320/ });
+  assert.equal(parseSpec({ ...spec(), meta: { ...spec().meta, column: 320 } }).meta.column, 320);
+});

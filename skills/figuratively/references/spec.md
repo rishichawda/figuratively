@@ -19,7 +19,7 @@ The schema is `schema/figure.schema.json`. A working example is `examples/scale-
 - `id`: file name stem; letters, digits, `-`, `_`.
 - `title`: the name of the figure. `alt`: what a reader who cannot see it needs.
 - `themes`: any of `light`, `dusk`, `mono`, each once.
-- `column`: width of the article column in px. A wide figure too big for it is left out of the snippet.
+- `column`: width of the article column in px, 320 or more. A wide figure too big for it is left out of the snippet.
 - `motion`: `none`, `flow`, `story` (needs `steps`) or `ambient`.
 
 ## `nodes`

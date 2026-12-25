@@ -80,7 +80,10 @@ export interface Step { node: string; caption: string }
 
 export interface Spec {
   meta: { id: Id; title: string; alt: string; themes: Themes;
-    /** Width of the column the figure sits in, in px. */
+    /**
+     * Width of the column the figure sits in, in px; the narrow figure needs 320.
+     * @minimum 320
+     */
     column?: number;
     motion?: 'none' | 'flow' | 'story' | 'ambient' };
   nodes: Nodes;
