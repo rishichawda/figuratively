@@ -5,7 +5,7 @@ import { checkText } from '../objects/shared.ts';
 import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
-import { SpacingError, violations, type Violation } from './spacing.ts';
+import { SpacingError, violations, type Runs, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
 /** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways; `corner` is its top left as the eye sees it, where a number goes. */
@@ -36,6 +36,9 @@ export interface LayoutOptions {
   width?: number;
   margin?: number;
   columnGap?: number;
+  /** More canvas on the left and on the right, for a label that hangs out there. */
+  side?: number;
+  runs?: Runs;
   /** Ids of nodes drawn three deep. */
   stacks?: Set<string>;
   /** Notes go in a list under the figure instead of beside their objects. */
@@ -101,7 +104,7 @@ export function layout(spec: Spec, p: Palette = tokens.light, options: LayoutOpt
   const rounds = SPARE_ROUNDS + spec.nodes.length + (spec.groups?.length ?? 0) + spec.edges.length;
   for (let round = 0; ; round++) {
     const placed = place(spec, boxes, columns, order, gaps, p, options, notes, widthOf, sides, new Set(listed.map(n => n.node)));
-    const first = violations(placed, spec.edges)[0];
+    const first = violations(placed, spec.edges, options.runs)[0];
     if (!first) {
       const done = options.width === undefined ? frame(placed, options) : fit(placed, options.width);
       return listed.length ? listNotes(done, listed, p, options) : done;
@@ -230,10 +233,10 @@ function move(l: Layout, x: number, y: number): void {
 }
 
 /** The canvas around the content, with the margin on every side. */
-function frame(l: Layout, { margin = tokens.space.margin }: LayoutOptions): Layout {
-  move(l, margin, margin);
+function frame(l: Layout, { margin = tokens.space.margin, side = 0 }: LayoutOptions): Layout {
+  move(l, margin + side, margin);
   const all = extent(l);
-  return { ...l, width: all.w + 2 * margin, height: all.h + 2 * margin };
+  return { ...l, width: all.w + 2 * (margin + side), height: all.h + 2 * margin };
 }
 
 /** A canvas of a fixed width with the content centred. */
@@ -265,7 +268,7 @@ function listNotes(l: Layout, listed: Entry[], p: Palette, options: LayoutOption
     const taken = listed.slice(0, i).filter(n => n.node === entry.node).length;
     markers.push({ number: entry.number, node: entry.node, x: Math.max(corner.x, radius + tokens.edgeLabel.clear) + taken * (2 * radius + 2), y: corner.y });
     const block = noteBlock(entry, p, Math.min(l.width - 2 * margin, tokens.space.note.listWidth));
-    moveNote(block, margin, y);
+    moveNote(block, margin + (options.side ?? 0), y);
     notes.push(block);
     y += block.box.h + gap / 2;
   });

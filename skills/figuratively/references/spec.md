@@ -57,9 +57,11 @@ Detail text sits inside the object and is short, about 6 to 14 characters.
 
 ## `edges`
 
-`from` and `to` (a node or group id), `label` (read by screen readers), and optionally `show`: `true` also draws the label beside the cable, where it needs free room, and `turn`: `across-down` or `down-across` for a corner cable between different rows and columns. One edge per direction between two things.
+`from` and `to` (a node or group id), `label` (read by screen readers), and optionally `show`: `true` also draws the label beside the cable, `"wide"` or `"narrow"` only in that figure, and `turn`: `across-down` or `down-across` for a corner cable between different rows and columns. One edge per direction between two things. The wide figure grows for a label that has no room; the narrow one cannot, so a long label there needs `"wide"`.
 
 ## `groups`
+
+Drawn in both figures, so the members have to be neighbours in `layout.narrow` too.
 
 `id`, `title`, `members` (node or group ids), optionally `role` (`client`, `lb`, `app`, `cache`, `db`) and `container`:
 
@@ -70,7 +72,7 @@ Detail text sits inside the object and is short, about 6 to 14 characters.
 
 ## `layout`
 
-- `wide`: for every node, `col` and `row`. Fractions are allowed; empty rows and columns close up.
+- `wide`: for every node, `col` and `row`. Empty rows and columns close up. `row` 0.5 sits halfway between rows 0 and 1. A fraction in `col` is not half a step: it makes a column of its own between the two.
 - `narrow`: `at` (the same, for the 320 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind, the same `detail` and the same cables. A cable that would cross something goes around it.
 
 ## `notes` and `steps`

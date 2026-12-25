@@ -1,5 +1,5 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { EPSILON, SpacingError } from '../layout/spacing.ts';
+import { EPSILON, LabelError, SpacingError } from '../layout/spacing.ts';
 import type { Layout } from '../layout/layout.ts';
 import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
@@ -226,17 +226,21 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
   }).map(p => ({ ...p, w: width, h: size }));
   const texts = [...[...l.nodes.values()].flatMap(n => n.labels.map(textBox)), ...[...l.groups.values()].map(g => g.titleBox)];
   const open = (box: Box) => !(
-    box.x < clear || box.y < clear || (l.width > 0 && (box.x + box.w > l.width - clear || box.y + box.h > l.height - clear))
+    box.y < clear || (l.width > 0 && box.y + box.h > l.height - clear)
     || [...l.nodes.values()].some(n => near(n.shape, box, clear))
     || texts.some(t => near(t, box, clear))
     || [...l.groups.values()].some(g =>
       // all inside or all outside, never across the wall
       near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 : aside)) || (other.tag && near(other.tag.box, box, clear))));
+    || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
+  /** How far a label hangs over the side of the canvas. */
+  const outside = (box: Box) => Math.max(0, clear - box.x, l.width > 0 ? box.x + box.w - (l.width - clear) : 0);
+  const clearOfAll = places.filter(open);
+  const inside = clearOfAll.filter(box => outside(box) <= EPSILON);
   // text too close by would claim the label as its own
-  const free = places.find(box => open(box) && !texts.some(t => near(t, box, air))) ?? places.find(open);
-  if (!free) throw new SpacingError(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
+  const free = inside.find(box => !texts.some(t => near(t, box, air))) ?? inside[0];
+  if (!free) throw new LabelError(edge, clearOfAll.length ? Math.min(...clearOfAll.map(outside)) : undefined);
   return { box: free, run: { text: shown, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }
 

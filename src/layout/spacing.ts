@@ -8,6 +8,21 @@ export class SpacingError extends Error {
   override name = 'SpacingError';
 }
 
+/** A drawn edge label that fits nowhere along its cable. */
+export class LabelError extends SpacingError {
+  readonly edge: EdgeSpec;
+  /** How much further the canvas would have to reach on each side; undefined when that would not help. */
+  readonly outside: number | undefined;
+  constructor(edge: EdgeSpec, outside: number | undefined) {
+    super(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
+    this.edge = edge;
+    this.outside = outside;
+  }
+}
+
+/** The least length of a cable, by edge, where it is more than usual. */
+export type Runs = Map<EdgeSpec, number>;
+
 /** `a` is left of or above `b` for axis x or y. */
 export interface Violation {
   a: string; b: string; required: number; actual: number; axis: 'x' | 'y';
@@ -29,7 +44,7 @@ function siblings(l: Layout): Map<string, string[]> {
   return families;
 }
 
-export function violations(l: Layout, edges: EdgeSpec[] = []): Violation[] {
+export function violations(l: Layout, edges: EdgeSpec[] = [], runs: Runs = new Map()): Violation[] {
   const found: Violation[] = [];
   const box = (id: string): Box => (l.nodes.get(id) ?? l.groups.get(id))!.box;
   const { sibling, wallToChild } = tokens.space;
@@ -62,8 +77,9 @@ export function violations(l: Layout, edges: EdgeSpec[] = []): Violation[] {
         if (actual < wallToChild - EPSILON) found.push({ a: parentId, b: id, required: wallToChild, actual, axis });
     }
   }
-  const { minCableRun } = tokens.space;
-  for (const { from, to, turn } of edges) {
+  for (const edge of edges) {
+    const { from, to, turn } = edge;
+    const minCableRun = runs.get(edge) ?? tokens.space.minCableRun;
     if (turn) {
       const ends = turnEnds(l, from, to, turn);
       for (const axis of ['x', 'y'] as const) {

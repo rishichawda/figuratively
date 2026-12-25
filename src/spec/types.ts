@@ -55,8 +55,8 @@ export type Nodes = NodeSpec[];
 
 export interface EdgeSpec {
   from: string; to: string; label: string;
-  /** Also draw the label on the cable. Without this only screen readers get it. */
-  show?: boolean;
+  /** Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it. */
+  show?: boolean | 'wide' | 'narrow';
   /** A corner cable: which way it sets off. */
   turn?: 'across-down' | 'down-across';
 }

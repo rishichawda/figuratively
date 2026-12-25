@@ -58,7 +58,7 @@ export function narrowSpec(spec: Spec): Narrowed {
   for (const e of spec.edges) {
     // one column has no corners to turn
     const { turn: _turn, ...rest } = e;
-    const edge = { ...rest, from: to(e.from), to: to(e.to) };
+    const edge: EdgeSpec = { ...rest, from: to(e.from), to: to(e.to), show: e.show === true || e.show === 'narrow' };
     const key = `${edge.from}>${edge.to}`;
     const first = edges.get(key);
     if (!first) {

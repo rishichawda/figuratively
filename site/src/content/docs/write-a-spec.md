@@ -19,7 +19,7 @@ Each thing gets the drawn object closest to what it is, and `icon` with a Lucide
 
 ## Connect them
 
-An edge joins two things. Its `label` is read by screen readers.
+An edge joins two things. Its `label` is read by screen readers. Add `"show": true` to draw it beside the cable too, or `"show": "wide"` to leave it out of the 320 px figure.
 
 ```json title="request-path.json"
 { "from": "app", "to": "cache", "label": "read" }

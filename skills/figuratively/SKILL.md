@@ -52,6 +52,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" build figures/figure.jso
 | `cannot keep 24 px between "a" and "b"` | Move one in `layout` |
 | `would cross` or `would run through` | Move a node, or shorten the label it names |
 | `is too wide for its slot` | Shorten the detail text |
+| `no room to show the label` | Shorten it, or `"show": "wide"` |
+| a column where you wanted a half step | `col` fractions make a column; only `row` has half steps |
 | `narrow figure` | Fewer columns, or a stack in `layout.narrow` |
 | the `.html` snippet shows only the narrow figure | The wide one is wider than `meta.column`: wrap the row into two |
 | `contrast` | Give the group another `role`, or none |
