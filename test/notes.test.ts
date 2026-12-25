@@ -102,6 +102,8 @@ test('a moving figure offers a still one to readers who ask for less motion', as
       await page.goto(pathToFileURL(join(dir, 'scale-out-lab.light.html')).href);
       const shown = await page.evaluate(() => { const img = (globalThis as any).document.querySelector('img'); return img.decode().then(() => img.currentSrc as string); });
       assert.ok(shown.endsWith(`/scale-out-lab.${file}`), `${width} px, ${reducedMotion}: ${shown}`);
+      // an SVG inside an image follows the system's setting, not the page's, so the file is opened by itself
+      await page.goto(shown);
       const pictures = [await page.screenshot(), (await page.waitForTimeout(700), await page.screenshot())];
       assert.equal(pictures[0]!.equals(pictures[1]!), reducedMotion === 'reduce', `${width} px, ${reducedMotion}`);
       await page.close();
