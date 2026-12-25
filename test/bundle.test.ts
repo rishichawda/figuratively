@@ -32,7 +32,9 @@ test('every example builds into the same SVG as the gallery', () => {
     assert.equal(r.status, 0, r.stderr);
     const svgs = readdirSync(join(project, name)).filter(f => f.endsWith('.svg'));
     assert.ok(svgs.length >= 2);
-    for (const svg of svgs) assert.equal(readFileSync(join(project, name, svg), 'utf8'), readFileSync(join(root, 'gallery', svg), 'utf8'), svg);
+    // the gallery names its still copies the other way round
+    const inGallery = (svg: string) => (svg.endsWith('.still.svg') ? `still-${svg.replace('.still.svg', '.svg')}` : svg);
+    for (const svg of svgs) assert.equal(readFileSync(join(project, name, svg), 'utf8'), readFileSync(join(root, 'gallery', inGallery(svg)), 'utf8'), svg);
     assert.equal(cli(['lint', example(name)]).status, 0);
   }
 });

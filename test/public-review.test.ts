@@ -10,7 +10,7 @@ test('the skill asks for a draft alt before the first check', () => {
 });
 
 test('the skill says what happens to a wide figure that does not fit', () => {
-  assert.match(skill(), /no `<picture>`/);
+  assert.match(skill(), /names only `.narrow` files/);
   assert.match(skill(), /two columns/);
 });
 

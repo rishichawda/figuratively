@@ -54,6 +54,7 @@ The agent writes a short JSON spec, builds the figure, looks at the result, fixe
 | SVG, `light`, `dusk` or `mono`, fonts embedded | articles and docs |
 | 320 px SVG and an HTML `<picture>` snippet | phones |
 | GIF, MP4 | posts, slides, chat |
+| A still copy of a moving SVG | readers who ask for less motion |
 | Alt text and descriptions | screen readers |
 
 <details>

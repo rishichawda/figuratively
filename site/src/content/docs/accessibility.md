@@ -20,4 +20,4 @@ The 320 px figure is a second layout with its own placement. The HTML snippet se
 
 ## Motion
 
-Motion is shown only to readers who have not asked their system to reduce it.
+Motion is shown only to readers who have not asked their system to reduce it. The build writes a `.still.svg` copy of each moving figure, and the HTML snippet serves that copy to everyone else. Keep both files beside the page.

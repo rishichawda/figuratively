@@ -6,10 +6,11 @@ import { encodeGif } from '../src/export/gif.ts';
 import { encodeMp4 } from '../src/export/mp4.ts';
 import { place } from '../src/layout/variant.ts';
 import { timeline } from '../src/motion/timeline.ts';
+import { unmoving } from '../src/render/still.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { loadSpec } from '../src/spec/load.ts';
 import { themePalette } from '../src/theme/theme.ts';
-import { PART_NAMES, partSvg, unmoving } from './site-parts.ts';
+import { PART_NAMES, partSvg } from './site-parts.ts';
 import data from './gallery.json' with { type: 'json' };
 
 /** The site follows the reader's theme, so every example is drawn in both. */
@@ -24,7 +25,7 @@ const root = new URL('../', import.meta.url);
 const gallery = new URL('gallery/', root);
 rmSync(gallery, { recursive: true, force: true });
 mkdirSync(gallery);
-/** Writes a drawing and, if it moves, its still copy. */
+/** Writes a drawing and, if it moves, its still copy, for the page's pause button. */
 function draw(file: string, svg: string) {
   writeFileSync(new URL(file, gallery), svg);
   const still = unmoving(svg);

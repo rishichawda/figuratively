@@ -27,7 +27,7 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
    ```sh
    node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" build figures/figure.json --out figures
    ```
-   Open the `.html`: if it has no `<picture>`, the wide figure is wider than `meta.column` and readers get the narrow one. Use fewer columns unless that is what you want.
+   Open the `.html`: if it names only `.narrow` files, the wide figure is wider than `meta.column` and readers get the narrow one. Use fewer columns unless that is what you want.
 6. **Look at it.** Render both variants to images and open them. `npx` downloads `playwright-core` the first time; say so before running it.
    ```sh
    npx playwright-core screenshot --channel=chrome --full-page "$(node -p 'require("url").pathToFileURL(process.argv[1]).href' "figures/<id>.light.svg")" figures/wide.png
@@ -35,7 +35,7 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
    ```
 7. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Build and look again.
 8. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
-9. **Hand over** the SVG files, the `.html` snippet (a `<picture>`, or only the narrow `<img>` when the wide one does not fit) and the `.md` descriptions.
+9. **Hand over** the SVG files, the `.html` snippet (only the narrow figure when the wide one does not fit; for a moving figure also its `.still.svg` files, which it serves to readers who ask for less motion) and the `.md` descriptions.
 
 For a video of a moving figure:
 

@@ -1,9 +1,11 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { openBrowser } from '../src/lint/browser.ts';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { description, pictureSnippet, servedFrom } from '../src/render/describe.ts';
 import { renderSvg } from '../src/render/svg.ts';
@@ -59,7 +61,7 @@ test('the picture snippet breaks where the wide text reaches 13 px', () => {
   // a column the wide figure never fits gets the narrow figure only
   const boxed = figureOf(parseSpec({ ...spec(), meta: { ...spec().meta, column: 720 } }));
   const only = pictureSnippet(boxed, narrow, 'light');
-  assert.doesNotMatch(only, /<source/);
+  assert.doesNotMatch(only, /max-width/);
   assert.match(only, /<img src="scale-out-lab\.light\.narrow\.svg"/);
 });
 test('the description names every node, edge and note', () => {
@@ -82,4 +84,35 @@ test('the snippet gives whole pixels', () => {
   assert.notEqual(wide.layout.width, Math.round(wide.layout.width));
   const html = pictureSnippet(wide, figureOf(wide.spec, 'light', 'narrow'), 'light');
   for (const [, size] of html.matchAll(/(?:width|height)="([^"]*)"/g)) assert.match(size!, /^\d+$/);
+});
+test('a moving figure offers a still one to readers who ask for less motion', async (t: TestContext) => {
+  const browser = await openBrowser().catch(() => undefined);
+  if (!browser) return t.skip('no installed Chrome');
+  t.after(() => browser.close());
+  for (const [column, narrowOnly] of [[2000, false], [400, true]] as const) {
+    const dir = mkdtempSync(join(tmpdir(), 'figure-'));
+    const s = spec();
+    writeFileSync(join(dir, 's.json'), JSON.stringify({ ...s, meta: { ...s.meta, motion: 'flow', column } }));
+    execFileSync('node', ['src/cli.ts', 'build', join(dir, 's.json'), '--out', dir]);
+    for (const [width, reducedMotion, file] of [
+      [1600, 'no-preference', narrowOnly ? 'light.narrow.svg' : 'light.svg'], [1600, 'reduce', narrowOnly ? 'light.narrow.still.svg' : 'light.still.svg'],
+      [390, 'no-preference', 'light.narrow.svg'], [390, 'reduce', 'light.narrow.still.svg'],
+    ] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion });
+      await page.goto(pathToFileURL(join(dir, 'scale-out-lab.light.html')).href);
+      const shown = await page.evaluate(() => { const img = (globalThis as any).document.querySelector('img'); return img.decode().then(() => img.currentSrc as string); });
+      assert.ok(shown.endsWith(`/scale-out-lab.${file}`), `${width} px, ${reducedMotion}: ${shown}`);
+      const pictures = [await page.screenshot(), (await page.waitForTimeout(700), await page.screenshot())];
+      assert.equal(pictures[0]!.equals(pictures[1]!), reducedMotion === 'reduce', `${width} px, ${reducedMotion}`);
+      await page.close();
+    }
+  }
+});
+test('a still figure has no second copy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'figure-'));
+  const s = spec();
+  writeFileSync(join(dir, 's.json'), JSON.stringify({ ...s, meta: { ...s.meta, motion: 'none' } }));
+  execFileSync('node', ['src/cli.ts', 'build', join(dir, 's.json'), '--out', dir]);
+  assert.deepEqual(readdirSync(dir).filter(f => f.includes('still')), []);
+  assert.doesNotMatch(readFileSync(join(dir, 'scale-out-lab.light.html'), 'utf8'), /reduced-motion/);
 });

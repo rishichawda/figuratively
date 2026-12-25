@@ -16,6 +16,7 @@ import type { Spec } from './spec/types.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
 import { description, pictureSnippet } from './render/describe.ts';
+import { unmoving } from './render/still.ts';
 import { renderSvg } from './render/svg.ts';
 import { loadSpec, SpecError } from './spec/load.ts';
 
@@ -102,9 +103,13 @@ async function main(): Promise<number> {
     mkdirSync(args.out, { recursive: true });
     for (const theme of spec.meta.themes) {
       for (const variant of VARIANTS) {
-        const file = join(args.out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.svg`);
-        writeFileSync(file, await renderSvg(spec, theme, variant));
-        console.log(file);
+        const name = `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}`;
+        const svg = await renderSvg(spec, theme, variant);
+        for (const [file, drawing] of [[`${name}.svg`, svg], [`${name}.still.svg`, unmoving(svg)]] as const) {
+          if (!drawing) continue;
+          writeFileSync(join(args.out, file), drawing);
+          console.log(join(args.out, file));
+        }
       }
       const snippet = join(args.out, `${spec.meta.id}.${theme}.html`);
       writeFileSync(snippet, pictureSnippet(figureOf(spec, theme), figureOf(spec, theme, 'narrow'), theme));

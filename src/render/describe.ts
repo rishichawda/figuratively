@@ -1,6 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { typeSizes } from '../lint/type.ts';
 import type { Figure } from '../lint/lint.ts';
+import { timeline } from '../motion/timeline.ts';
 import type { Spec, Theme } from '../spec/types.ts';
 import { esc } from './xml.ts';
 
@@ -10,16 +11,25 @@ export function servedFrom(wide: Figure): number {
   return Math.ceil((wide.layout.width * tokens.lint.minType) / smallest - 1e-6);
 }
 
-/** The HTML that puts a figure in an article. */
+/** The HTML that puts a figure in an article. A moving one comes with a still source: a browser may not pass the reader's wish for less motion on to an image. */
 export function pictureSnippet(wide: Figure, narrow: Figure, theme: Theme): string {
   const { id, alt, column } = wide.spec.meta;
   const from = servedFrom(wide);
   // a column the wide figure never fits gets the narrow figure only
   const only = column !== undefined && from > column;
   const shown = only ? narrow : wide;
-  const img = `<img src="${id}.${theme}${only ? '.narrow' : ''}.svg" width="${Math.round(shown.layout.width)}" height="${Math.round(shown.layout.height)}" alt="${esc(alt)}">`;
-  if (only) return `${img}\n`;
-  return `<picture>\n  <source media="(max-width: ${from + tokens.space.narrow.gutter - 1}px)" srcset="${id}.${theme}.narrow.svg" width="${Math.round(narrow.layout.width)}" height="${Math.round(narrow.layout.height)}">\n  ${img}\n</picture>\n`;
+  const file = (variant: Figure, still = '') => `${id}.${theme}${variant === narrow ? '.narrow' : ''}${still}.svg`;
+  const size = ({ layout }: Figure) => `width="${Math.round(layout.width)}" height="${Math.round(layout.height)}"`;
+  const phone = `(max-width: ${from + tokens.space.narrow.gutter - 1}px)`;
+  const calm = '(prefers-reduced-motion: reduce)';
+  const source = (media: string, variant: Figure, still?: string) => `  <source media="${media}" srcset="${file(variant, still)}" ${size(variant)}>\n`;
+  // the first source that fits is taken
+  const sources = [
+    ...(timeline(wide.spec).cues.length ? [...(only ? [] : [source(`${phone} and ${calm}`, narrow, '.still')]), source(calm, shown, '.still')] : []),
+    ...(only ? [] : [source(phone, narrow)]),
+  ].join('');
+  const img = `<img src="${file(shown)}" ${size(shown)} alt="${esc(alt)}">`;
+  return sources ? `<picture>\n${sources}  ${img}\n</picture>\n` : `${img}\n`;
 }
 
 /** Alt text, short description and long description, in Markdown. */

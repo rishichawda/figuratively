@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { partSvg, unmoving } from '../scripts/site-parts.ts';
+import { partSvg } from '../scripts/site-parts.ts';
+import { unmoving } from '../src/render/still.ts';
 import { themePalette } from '../src/theme/theme.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
