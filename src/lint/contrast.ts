@@ -2,6 +2,7 @@ import { fills } from '../motion/fills.ts';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { contrast, softEdge } from '../theme/color.ts';
 import { roleOf, shapesOf, slotsOf } from '../objects/index.ts';
+import { underObject } from '../objects/shared.ts';
 import { isArrow, restingColour } from '../route/arrow.ts';
 import type { Role } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
@@ -52,7 +53,7 @@ export function contrastPairs(figure: Figure): Pair[] {
       const ground = behind(figure, node.id);
       return [
         ...layout.nodes.get(node.id)!.labels.map((l, i) => ({ id: `node-${node.id}.${i ? `line-${i}` : 'title'}`, fg: l.fill, bg: ground, floor: text })),
-        ...slotsOf(node, palette).map((s, i) => ({ id: `node-${node.id}.detail-${i + 1}`, fg: s.fill, bg: s.ground ?? ground, floor: text })),
+        ...slotsOf(node, palette).map((s, i) => ({ id: `node-${node.id}.detail-${i + 1}`, fg: s.fill, bg: s.ground ?? (s.under ? underObject(ground, palette) : ground), floor: text })),
       ];
     }),
     ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.titles[0]!.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),

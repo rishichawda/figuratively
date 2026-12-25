@@ -1,5 +1,5 @@
 import { softEdge } from '../theme/color.ts';
-import { hardestGround, outline, palette, type Drawing } from './shared.ts';
+import { hardestGround, outline, palette, underObject, type Drawing } from './shared.ts';
 import type { NodeSpec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 
@@ -12,6 +12,6 @@ export function queue(node: Extract<NodeSpec, { kind: 'queue' }>, p: Palette): D
     // the last one is next to be taken
     shapes: `<rect x="1" y="18" width="130" height="58" rx="12" fill="${tint}" ${outline(edge)}/>`
       + [0, 1, 2].map(i => item(i, p.socket)).join('') + `<g class="act">${item(3, '#FFFFFF')}</g>`,
-    slots: [{ text: node.detail.label, face: 'mono500', x: 66, y: 95, anchor: 'middle', fill: softEdge(deep, hardestGround(p), 4.5), max: 120 }],
+    slots: [{ text: node.detail.label, face: 'mono500', x: 66, y: 95, anchor: 'middle', fill: softEdge(deep, underObject(hardestGround(p), p), 4.5), under: true, max: 120 }],
   };
 }

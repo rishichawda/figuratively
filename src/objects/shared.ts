@@ -1,5 +1,5 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { contrast, hsl, softEdge } from '../theme/color.ts';
+import { contrast, hsl, mix, softEdge } from '../theme/color.ts';
 import { textWidth, missingGlyphs, type Face } from '../text/measure.ts';
 import { clean, esc, fmt } from '../render/xml.ts';
 import { SpecError } from '../spec/load.ts';
@@ -9,7 +9,9 @@ import type { Palette } from '../theme/theme.ts';
 /** A piece of text inside an object, in the object's own coordinates. */
 export interface Slot { text: string; face: Face; x: number; y: number; fill: string; max: number; size?: number; anchor?: 'middle';
   /** The colour under the text; the figure's ground when the text sits outside the shape. */
-  ground?: string }
+  ground?: string;
+  /** Stands below the drawing, in its shadow. */
+  under?: true }
 
 export interface Drawing { shapes: string; slots: Slot[] }
 
@@ -23,6 +25,12 @@ export function palette(role: Role, p: Palette) {
 export function hardestGround(p: Palette): string {
   const grounds = [p.page, ...Object.values(p.groupFill)];
   return grounds.reduce((worst, g) => (contrast(p.ink, g) < contrast(p.ink, worst) ? g : worst));
+}
+
+/** A ground as text just below an object finds it: in the shadow, where that makes it harder to read on. Half of the shadow reaches 8 px down. */
+export function underObject(ground: string, p: Palette): string {
+  const shaded = mix(ground, p.shadow, p.shadowAlpha / 2);
+  return contrast(p.ink, shaded) < contrast(p.ink, ground) ? shaded : ground;
 }
 
 export const outline = (edge: string): string => `stroke="${edge}" stroke-width="${tokens.stroke.outline}"`;

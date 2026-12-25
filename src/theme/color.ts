@@ -18,6 +18,12 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** `share` of colour `b` laid over colour `a`. */
+export const mix = (a: string, b: string, share: number): string => {
+  const over = channels(b);
+  return toHex(channels(a).map((v, i) => v + (over[i]! - v) * share) as Rgb);
+};
+
 function hue(hex: string): number {
   const [r, g, b] = channels(hex);
   const max = Math.max(r, g, b);
