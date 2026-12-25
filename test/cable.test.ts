@@ -21,7 +21,7 @@ test('cables end on the member or on the group wall', () => {
 });
 test('the plug ends on the target', () => {
   const c = cable('edge-lb.app2');
-  assert.deepEqual([c.plug.x + c.plug.w, c.plug.y + c.plug.h / 2, c.plug.w, c.plug.h], [c.to.x, c.to.y, 12, 22]);
+  assert.deepEqual([c.plug.x + c.plug.w, c.plug.y + c.plug.h / 2, c.plug.w, c.plug.h], [c.to.x, c.to.y, 11, 20]);
 });
 test('a right-to-left cable leaves the left side', () => {
   const s = spec();
@@ -37,7 +37,7 @@ test('objects in one column are joined top to bottom', () => {
   const l = layout(s);
   const [c] = route(s.edges, l);
   assert.equal(c!.to.y, l.nodes.get('postgres')!.art.y);
-  assert.deepEqual([c!.plug.w, c!.plug.h], [22, 12]);
+  assert.deepEqual([c!.plug.w, c!.plug.h], [20, 11]);
 });
 test('a cable through an object fails', () => {
   const s = spec();

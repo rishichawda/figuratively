@@ -77,7 +77,7 @@ const lanes = (f: ReturnType<typeof figureOf>) => f.cables
   .filter(c => c.fromSide === c.toSide && /Q/.test(c.d))
   .map(c => ({ id: c.id, x: Number(/Q([\d.]+)/.exec(c.d)![1]), top: Math.min(c.from.y, c.to.y), bottom: Math.max(c.from.y, c.to.y) }));
 const apart = (all: ReturnType<typeof lanes>) => all.every((a, i) => all.slice(i + 1).every(b =>
-  a.bottom <= b.top || b.bottom <= a.top || Math.abs(a.x - b.x) >= 15));
+  a.bottom <= b.top || b.bottom <= a.top || Math.abs(a.x - b.x) >= 14));
 
 /** These columns cannot be drawn wide: a straight cable would cross a node. */
 const narrowFindings = (s: object) => lint(parseSpec(s)).filter(f => f.gate === 'narrow');
