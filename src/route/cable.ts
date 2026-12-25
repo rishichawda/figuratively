@@ -1,6 +1,6 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { EPSILON, LabelError, SpacingError } from '../layout/spacing.ts';
-import type { Layout } from '../layout/layout.ts';
+import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
@@ -225,22 +225,31 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
       : [{ x: mid.x - width / 2, y: mid.y - aside - size }, { x: mid.x - width / 2, y: mid.y + aside }];
   }).map(p => ({ ...p, w: width, h: size }));
   const texts = [...[...l.nodes.values()].flatMap(n => n.labels.map(textBox)), ...[...l.groups.values()].map(g => g.titleBox)];
-  const open = (box: Box) => !(
+  const open = (box: Box, except: PlacedGroup[] = []) => !(
     box.y < clear || (l.width > 0 && box.y + box.h > l.height - clear)
     || [...l.nodes.values()].some(n => near(n.shape, box, clear))
     || texts.some(t => near(t, box, clear))
-    || [...l.groups.values()].some(g =>
+    || [...l.groups.values()].some(g => !except.includes(g) &&
       // all inside or all outside, never across the wall
       near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
     || l.notes.some(n => near(n.box, box, clear))
     || cables.some(other => near(other.plug, box, 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
   /** How far a label hangs over the side of the canvas. */
   const outside = (box: Box) => Math.max(0, clear - box.x, l.width > 0 ? box.x + box.w - (l.width - clear) : 0);
-  const clearOfAll = places.filter(open);
+  const walls = (): LabelError['walls'] => {
+    const around = [...l.groups.values()].sort((a, b) => a.box.w - b.box.w)
+      .filter(({ box }) => path.every(p => p.x > box.x && p.x < box.x + box.w && p.y > box.y && p.y < box.y + box.h));
+    const [group] = around;
+    if (!group) return undefined;
+    const { x, y, w, h } = group.box;
+    const by = places.filter(b => b.y >= y + clear && b.y + b.h <= y + h - clear && open(b, around)).map(b => Math.max(x + clear - b.x, b.x + b.w - (x + w - clear)));
+    return by.length && Math.min(...by) > EPSILON ? { group: group.id, by: Math.min(...by) } : undefined;
+  };
+  const clearOfAll = places.filter(box => open(box));
   const inside = clearOfAll.filter(box => outside(box) <= EPSILON);
   // text too close by would claim the label as its own
   const free = inside.find(box => !texts.some(t => near(t, box, air))) ?? inside[0];
-  if (!free) throw new LabelError(edge, clearOfAll.length ? Math.min(...clearOfAll.map(outside)) : undefined);
+  if (!free) throw new LabelError(edge, clearOfAll.length ? Math.min(...clearOfAll.map(outside)) : undefined, walls());
   return { box: free, run: { text: shown, face: 'sans500', size, x: free.x + width / 2, y: free.y + size * 0.8 } };
 }
 

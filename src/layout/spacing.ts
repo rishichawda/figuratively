@@ -13,10 +13,13 @@ export class LabelError extends SpacingError {
   readonly edge: EdgeSpec;
   /** How much further the canvas would have to reach on each side; undefined when that would not help. */
   readonly outside: number | undefined;
-  constructor(edge: EdgeSpec, outside: number | undefined) {
+  /** The group around the cable whose side walls are in the way, and how much further out each would have to stand. */
+  readonly walls: { group: string; by: number } | undefined;
+  constructor(edge: EdgeSpec, outside: number | undefined, walls: LabelError['walls']) {
     super(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
     this.edge = edge;
     this.outside = outside;
+    this.walls = walls;
   }
 }
 

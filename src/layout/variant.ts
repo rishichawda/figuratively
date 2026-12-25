@@ -13,19 +13,24 @@ export interface Placed { spec: Spec; layout: Layout; cables: Cable[]; stacks: S
 /** How much longer a cable gets at a time until its label fits. */
 const LONGER = 24;
 
-/** The wide figure, grown where a label has no room: past its sides, or along the label's cable. */
+/** The wide figure, grown where a label has no room: past its sides, past a group's walls, or along the label's cable. */
 function wide(source: Spec, palette: Palette): Placed {
   const spec = { ...source, edges: source.edges.map(e => ({ ...e, show: e.show === true || e.show === 'wide' })) };
   const runs: Runs = new Map();
+  const widened = new Map<string, number>();
   let side = 0;
   for (;;) {
-    const placed = layout(spec, palette, { side, runs });
+    const placed = layout(spec, palette, { side, runs, widened });
     try {
       return { spec, layout: placed, cables: route(spec.edges, placed), stacks: new Set() };
     } catch (e) {
       if (!(e instanceof LabelError)) throw e;
       if (e.outside !== undefined) {
         side += e.outside;
+        continue;
+      }
+      if (e.walls) {
+        widened.set(e.walls.group, (widened.get(e.walls.group) ?? 0) + e.walls.by);
         continue;
       }
       const run = (runs.get(e.edge) ?? tokens.space.minCableRun) + LONGER;

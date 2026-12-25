@@ -39,6 +39,8 @@ export interface LayoutOptions {
   /** More canvas on the left and on the right, for a label that hangs out there. */
   side?: number;
   runs?: Runs;
+  /** Extra width on each side of a group, by id, for a label inside it. */
+  widened?: Map<string, number>;
   /** Ids of nodes drawn three deep. */
   stacks?: Set<string>;
   /** Notes go in a list under the figure instead of beside their objects. */
@@ -210,7 +212,7 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order
     const done = groups.get(g.id);
     if (done) return done;
     const children = g.members.map(m => (specs.has(m) ? build(specs.get(m)!) : nodes.get(m)!).box);
-    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p, limit, notes.filter(n => g.members.includes(n.node)).map(n => n.box));
+    const group = wrap(g, union(children), children, !g.members.some(m => specs.has(m)), entries(spec, nodes, union(children), g), p, limit, notes.filter(n => g.members.includes(n.node)).map(n => n.box), options.widened?.get(g.id));
     groups.set(g.id, group);
     return group;
   };
@@ -295,7 +297,7 @@ function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: Gr
 }
 
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number, remarks: Box[] = []): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number, remarks: Box[] = [], widened = 0): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
@@ -305,7 +307,7 @@ function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, inc
   const lines = wrapText(text, 'sans600', size, room);
   const titleWidth = Math.max(...lines.map(l => textWidth(l, 'sans600', size)));
   const x = content.x - wallToChild;
-  let w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT);
+  let w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT) + 2 * widened;
   let left = x - (w - content.w - 2 * wallToChild) / 2;
   let titleX = centred ? left + (w - titleWidth) / 2 : left + TITLE_LEFT;
   const blocked = incoming.filter(cx => cx > titleX - TITLE_CLEAR && cx < titleX + titleWidth + TITLE_CLEAR);

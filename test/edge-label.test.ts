@@ -93,3 +93,12 @@ test('a label keeps air between itself and other text', () => {
     assert.ok(gap >= 16, `${gap.toFixed(1)} px from "${run.text}"`);
   }
 });
+test('a group grows for a label on a cable inside it', () => {
+  const s = two({ show: 'wide', label: LONG }, { b: { col: 0, row: 1 } });
+  s.groups = [{ id: 'inner', title: 'Inner', members: ['a', 'b'] }, { id: 'outer', title: 'Outer', members: ['inner'] }];
+  assert.deepEqual(lint(s).filter(f => f.gate !== 'narrow'), []);
+  const { layout, cables } = figureOf(s);
+  const { box } = layout.groups.get('inner')!;
+  const label = cables[0]!.tag!.box;
+  assert.ok(label.x >= box.x + 4 && label.x + label.w <= box.x + box.w - 4);
+});
