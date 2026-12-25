@@ -1,6 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, type Browser, type Page } from 'playwright-core';
+import landing from '../src/data/landing.json' with { type: 'json' };
 import { build, serve } from './serve.ts';
 
 const chrome: Browser | undefined = await chromium.launch({ channel: 'chrome' }).catch(() => undefined);
@@ -109,6 +110,13 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
   });
 
   const sideParts = (page: Page) => page.$$eval('.backdrop .part', parts => parts.filter((part: any) => part.checkVisibility()).length);
+
+  test('shows what it can draw first, then where it goes, phones and how it works', async () => {
+    const page = await open();
+    assert.deepEqual(await page.$$eval('.landing h2', (all: any[]) => all.map(h => h.textContent.trim())),
+      [landing.examples, landing.outputs, landing.phones, landing.how, landing.closing].map(section => section.title));
+    await page.close();
+  });
 
   test('never cuts a side part off at the edge', async () => {
     for (const width of [1425, 1440, 1600]) {
