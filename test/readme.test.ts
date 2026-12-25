@@ -49,11 +49,11 @@ test('every moving drawing has a still copy for the pause button, and no other',
 
 test('the gallery holds what the pages show', () => {
   const names = new Set(readdirSync(at('gallery')));
-  for (const id of ['request-path', 'scale-out-lab', 'study-loop', 'parcel-journey'])
+  for (const id of ['agent-tools', 'scale-out-lab', 'payment-retry', 'sleep-study', 'news-tip'])
     for (const theme of ['light', 'dusk'])
       for (const end of ['svg', 'narrow.svg']) assert.ok(names.has(`${id}.${theme}.${end}`), `${id}.${theme}.${end}`);
   for (const theme of ['light', 'dusk'])
-    for (const file of [`request-path.${theme}.gif`, `study-loop.${theme}.gif`, `parcel-journey.${theme}.mp4`, `request-path.${theme}.mp4`]) assert.ok(names.has(file), file);
+    for (const file of [`agent-tools.${theme}.gif`, `payment-retry.${theme}.gif`, `news-tip.${theme}.mp4`, `agent-tools.${theme}.mp4`]) assert.ok(names.has(file), file);
   assert.ok(names.has('scale-out-lab.mono.svg'));
 });
 test('the README opens with the logo in both themes and shows the examples at full size', () => {
@@ -63,8 +63,8 @@ test('the README opens with the logo in both themes and shows the examples at fu
   const pairs = [
     ['brand/lockup-dark.png', 'brand/lockup-light.png', 254],
     ['gallery/scale-out-lab.dusk.svg', 'gallery/scale-out-lab.light.svg', 776],
-    ['gallery/study-loop.dusk.narrow.svg', 'gallery/study-loop.light.narrow.svg', 320],
-    ['gallery/parcel-journey.dusk.narrow.svg', 'gallery/parcel-journey.light.narrow.svg', 320],
+    ['gallery/payment-retry.dusk.narrow.svg', 'gallery/payment-retry.light.narrow.svg', 320],
+    ['gallery/agent-tools.dusk.narrow.svg', 'gallery/agent-tools.light.narrow.svg', 320],
   ] as const;
   for (const [dark, light, width] of pairs)
     for (const [file, mode] of [[dark, 'dark'], [light, 'light']]) {

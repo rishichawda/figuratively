@@ -1,5 +1,5 @@
 {
-  "filmed": { "request-path": ["gif", "mp4"], "study-loop": ["gif"], "parcel-journey": ["mp4"] },
+  "filmed": { "agent-tools": ["gif", "mp4"], "payment-retry": ["gif"], "news-tip": ["mp4"] },
   "oneColour": "scale-out-lab",
   "parts": {
     "terminal": {"lines": ["$ curl api", "200 OK", "12 ms"]},

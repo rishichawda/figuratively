@@ -19,7 +19,7 @@ const FPS = 5;
 
 /** The study loop, filmed coarsely: a real figure with moving cables and objects. */
 async function film() {
-  const spec = loadSpec(fileURLToPath(new URL('../examples/study-loop.json', import.meta.url)));
+  const spec = loadSpec(fileURLToPath(new URL('./specs/study-loop.json', import.meta.url)));
   return frames(await renderSvg(spec, 'light', 'narrow'), timeline(spec).seconds, FPS);
 }
 

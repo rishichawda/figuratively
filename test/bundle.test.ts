@@ -40,15 +40,15 @@ test('every example builds into the same SVG as the gallery', () => {
 });
 test('check and video run with no packages installed', { skip: !chrome && 'no Chrome' }, () => {
   assert.ok(!files(skill).some(f => f.includes('node_modules')));
-  for (const name of ['study-loop', 'scale-out-lab']) assert.equal(cli(['check', example(name)]).status, 0, name);
+  for (const name of ['payment-retry', 'scale-out-lab']) assert.equal(cli(['check', example(name)]).status, 0, name);
   for (const format of ['gif', 'mp4']) {
-    const r = cli(['build', example('study-loop'), '--format', format, '--out', format]);
+    const r = cli(['build', example('payment-retry'), '--format', format, '--out', format]);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(readdirSync(join(project, format)).some(f => f.endsWith(`.${format}`)));
   }
 });
 test('an icon name that is a property of every object is still unknown', () => {
-  const spec = JSON.parse(readFileSync(example('parcel-journey'), 'utf8'));
+  const spec = JSON.parse(readFileSync(new URL('./specs/parcel-journey.json', import.meta.url), 'utf8'));
   spec.nodes.find((n: any) => n.kind === 'icon').detail.name = 'constructor';
   writeFileSync(join(project, 'bad.json'), JSON.stringify(spec));
   const r = cli(['build', 'bad.json']);
@@ -58,9 +58,9 @@ test('an icon name that is a property of every object is still unknown', () => {
 test('a linked skill folder works', () => {
   const link = join(temp, 'linked');
   symlinkSync(skill, link);
-  const r = cli(['build', example('study-loop'), '--out', 'linked'], link);
+  const r = cli(['build', example('payment-retry'), '--out', 'linked'], link);
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(existsSync(join(project, 'linked/study-loop.light.svg')));
+  assert.ok(existsSync(join(project, 'linked/payment-retry.light.svg')));
 });
 test('the licence of everything copied in travels with the skill', () => {
   for (const file of ['LICENSE', 'NOTICE']) assert.equal(readFileSync(join(skill, file), 'utf8'), readFileSync(join(root, file), 'utf8'));

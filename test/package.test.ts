@@ -26,9 +26,9 @@ test('the packed package installs and runs as figuratively', () => {
     assert.deepEqual(paths.filter((p: string) => /assets\.bundled|skills\/figuratively\/(scripts|assets|examples)\//.test(p)), []);
     assert.ok(!JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).private);
     run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', join(temp, packed.filename)], temp);
-    copyFileSync(join(root, 'examples/study-loop.json'), join(temp, 's.json'));
+    copyFileSync(join(root, 'examples/payment-retry.json'), join(temp, 's.json'));
     run('npx', ['--no-install', 'figuratively', 'build', 's.json', '--out', 'made'], temp);
-    assert.equal(readFileSync(join(temp, 'made', 'study-loop.light.svg'), 'utf8'), readFileSync(join(root, 'gallery/study-loop.light.svg'), 'utf8'));
+    assert.equal(readFileSync(join(temp, 'made', 'payment-retry.light.svg'), 'utf8'), readFileSync(join(root, 'gallery/payment-retry.light.svg'), 'utf8'));
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

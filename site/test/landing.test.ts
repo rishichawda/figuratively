@@ -98,7 +98,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     const demo = page.locator('.demo');
     const seen = () => demo.locator('img[data-gallery]:visible, video:visible').evaluateAll(
       (shown: any[]) => shown.map(element => (element.currentSrc || element.src).split('/').pop().replace(/\.[\w-]{8}(?=\.\w+$)/, '')));
-    for (const [key, file] of [['svg', 'request-path.light.svg'], ['phone', 'request-path.light.narrow.svg'], ['mp4', 'request-path.light.mp4'], ['gif', 'request-path.light.gif']]) {
+    for (const [key, file] of [['svg', 'agent-tools.light.svg'], ['phone', 'agent-tools.light.narrow.svg'], ['mp4', 'agent-tools.light.mp4'], ['gif', 'agent-tools.light.gif']]) {
       const height = (await demo.boundingBox())!.height;
       await demo.locator(`label[for="hero-${key}"]`).click();
       await loaded(page);
@@ -178,13 +178,23 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await page.close();
   });
 
+  test('shows the examples in full rows, wide enough to read', async () => {
+    const page = await open();
+    await loaded(page);
+    const cards = await page.$$eval('.cards .card', (all: any[]) => all.map(c => ({ top: Math.round(c.getBoundingClientRect().top), width: c.getBoundingClientRect().width })));
+    const rows = Map.groupBy(cards, c => c.top);
+    assert.ok([...rows.values()].every(row => row.length === rows.values().next().value!.length), JSON.stringify(cards));
+    assert.ok(cards.every(c => c.width >= 480), JSON.stringify(cards));
+    await page.close();
+  });
+
   test('fetches a hidden animation only when a reader opens it', async () => {
     const context = await chrome!.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     const asked: string[] = [];
     page.on('request', request => asked.push(request.url().split('/').pop()!));
     await page.goto(site.url, { waitUntil: 'networkidle' });
-    assert.deepEqual(asked.filter(name => /\.gif$/.test(name) && !/^request-path\.light\./.test(name)), []);
+    assert.deepEqual(asked.filter(name => /\.gif$/.test(name) && !/^agent-tools\.light\./.test(name)), []);
     await context.close();
   });
 
@@ -196,7 +206,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
       return {
         running: doc.getAnimations().filter((a: any) => a.playState === 'running').length,
         gifs: images.filter((i: any) => /\.gif$/.test(i.currentSrc)).length,
-        live: images.filter((i: any) => /\/(part-|request-path\.)[^/]*\.svg$/.test(i.currentSrc || i.src)).length,
+        live: images.filter((i: any) => /\/(part-|agent-tools\.)[^/]*\.svg$/.test(i.currentSrc || i.src)).length,
       };
     });
     await loaded(page);
@@ -220,7 +230,7 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     const page = await open({ viewport: { width: 1600, height: 900 }, reducedMotion: 'reduce' });
     await loaded(page);
     const moving = await page.$$eval('.landing img', (all: any[]) => all.filter(i => i.checkVisibility())
-      .map(i => i.currentSrc || i.src).filter(at => /\/(part-|request-path\.)[^/]*\.svg$/.test(at)));
+      .map(i => i.currentSrc || i.src).filter(at => /\/(part-|agent-tools\.)[^/]*\.svg$/.test(at)));
     assert.deepEqual(moving, []);
     await page.close();
   });

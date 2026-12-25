@@ -1,0 +1,25 @@
+{
+  "meta": { "id": "sleep-study", "title": "How a study answers a question", "alt": "A question becomes a plan. Three groups of volunteers sleep for different lengths of time, their results go into one chart, and the chart becomes a paper.", "themes": ["light", "dusk"], "motion": "flow" },
+  "nodes": [
+    { "id": "q", "kind": "question", "title": "A question", "lines": ["does sleep help?"], "detail": {"text": "sleep?"} },
+    { "id": "plan", "kind": "checklist", "title": "A plan", "lines": ["agreed first"], "detail": {"rows": ["who", "how long", "measure"]} },
+    { "id": "g1", "kind": "person", "title": "Group 1", "lines": ["6 hours"], "detail": {"badge": "asleep"} },
+    { "id": "g2", "kind": "person", "title": "Group 2", "lines": ["7 hours"], "detail": {"badge": "asleep"} },
+    { "id": "g3", "kind": "person", "title": "Group 3", "lines": ["8 hours"], "detail": {"badge": "asleep"} },
+    { "id": "res", "kind": "chart", "title": "Results", "lines": ["test scores"], "detail": {"label": "score"} },
+    { "id": "pap", "kind": "document", "title": "Paper", "lines": ["others can check"], "detail": {"type": "paper"} }
+  ],
+  "groups": [
+    { "id": "vol", "title": "volunteers", "members": ["g1", "g2", "g3"], "role": "client" }
+  ],
+  "edges": [
+    { "from": "q", "to": "plan", "label": "becomes", "line": "arrow" },
+    { "from": "plan", "to": "vol", "label": "assigns", "line": "arrow" },
+    { "from": "vol", "to": "res", "label": "measured", "line": "arrow" },
+    { "from": "res", "to": "pap", "label": "written up", "line": "arrow" }
+  ],
+  "layout": {
+    "wide": { "q": {"col": 0, "row": 0.5}, "plan": {"col": 0, "row": 1.5}, "g1": {"col": 1, "row": 0}, "g2": {"col": 1, "row": 1}, "g3": {"col": 1, "row": 2}, "res": {"col": 2, "row": 0.5}, "pap": {"col": 2, "row": 1.5} },
+    "narrow": { "stacks": [{"id": "gs", "members": ["g1", "g2", "g3"], "title": "3 groups", "lines": ["6, 7 or 8 hours"]}], "at": {"q": {"col": 0, "row": 0}, "plan": {"col": 0, "row": 1}, "gs": {"col": 0, "row": 2}, "res": {"col": 0, "row": 3}, "pap": {"col": 0, "row": 4}} }
+  }
+}

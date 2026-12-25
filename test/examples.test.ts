@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { figureOf, lint } from '../src/lint/lint.ts';
+import { lint } from '../src/lint/lint.ts';
 import { parseSpec } from '../src/spec/load.ts';
 
 const folder = new URL('../examples/', import.meta.url);
@@ -9,7 +9,7 @@ const read = (name: string) => parseSpec(JSON.parse(readFileSync(new URL(name, f
 
 test('every example passes every gate', () => {
   const names = readdirSync(folder).filter(n => n.endsWith('.json'));
-  assert.ok(names.length >= 3);
+  assert.ok(names.length >= 5);
   for (const name of names) assert.deepEqual(lint(read(name)), [], name);
 });
 test('every example also passes in light and dusk, which the site draws', () => {
@@ -19,8 +19,15 @@ test('every example also passes in light and dusk, which the site draws', () => 
     assert.deepEqual(lint(spec), [], name);
   }
 });
-test('the parcel example is a story that fits its column', () => {
-  const spec = read('parcel-journey.json');
-  assert.equal(spec.meta.motion, 'story');
-  assert.ok(figureOf(spec).layout.width <= spec.meta.column!);
+test('the examples show every line, a story and a loop', () => {
+  const lines = readdirSync(folder).filter(n => n.endsWith('.json')).flatMap(n => read(n).edges.map(e => e.line ?? 'cable'));
+  assert.deepEqual([...new Set(lines)].sort(), ['arrow', 'cable', 'dashed']);
+  assert.equal(read('news-tip.json').meta.motion, 'story');
+  const { edges } = read('payment-retry.json');
+  const next = (id: string): string[] => edges.filter(e => e.from === id).map(e => e.to);
+  assert.ok(next('charge').flatMap(next).flatMap(next).includes('charge'), 'the charge is tried again');
+});
+test('specs that only tests use still pass every gate', () => {
+  const specs = new URL('./specs/', import.meta.url);
+  for (const name of readdirSync(specs)) assert.deepEqual(lint(parseSpec(JSON.parse(readFileSync(new URL(name, specs), 'utf8')))), [], name);
 });

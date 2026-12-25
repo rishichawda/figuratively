@@ -1,0 +1,19 @@
+{
+  "meta": { "id": "payment-retry", "title": "How a failed payment gets rescued", "alt": "A renewal charge either goes through or is declined. After a decline the customer gets an email, three days pass, and the card is charged again.", "themes": ["light", "dusk"], "motion": "flow" },
+  "nodes": [
+    { "id": "charge", "kind": "app", "title": "Charge the card", "lines": ["on renewal day"], "detail": {"rows": ["CARD", "BANK", "PLAN"]} },
+    { "id": "paid", "kind": "chart", "title": "Paid", "lines": ["customer kept"], "detail": {"label": "revenue"} },
+    { "id": "mail", "kind": "mail", "title": "Email", "lines": ["a link to fix the card"], "detail": {"count": "1"} },
+    { "id": "wait", "kind": "timer", "title": "Wait", "lines": ["then try again"], "detail": {"value": "3 days"} }
+  ],
+  "edges": [
+    { "from": "charge", "to": "paid", "label": "approved", "show": "wide", "line": "arrow" },
+    { "from": "charge", "to": "mail", "label": "declined", "show": true, "line": "arrow" },
+    { "from": "mail", "to": "wait", "label": "no answer yet", "line": "arrow" },
+    { "from": "wait", "to": "charge", "label": "try again", "turn": "down-across", "show": "wide", "line": "dashed" }
+  ],
+  "layout": {
+    "wide": { "charge": {"col": 1, "row": 0}, "paid": {"col": 2, "row": 0}, "mail": {"col": 1, "row": 1}, "wait": {"col": 0, "row": 1} },
+    "narrow": { "at": {"charge": {"col": 0, "row": 0}, "mail": {"col": 0, "row": 1}, "wait": {"col": 0, "row": 2}, "paid": {"col": 0, "row": 3}} }
+  }
+}

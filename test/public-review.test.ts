@@ -35,7 +35,7 @@ test('the README never shows a figure smaller than it was drawn, the hero apart'
 });
 
 test('the example alt text reads as a sentence', () => {
-  assert.match(read('examples/parcel-journey.json'), /slower than the step before it\./);
+  assert.match(read('test/specs/parcel-journey.json'), /slower than the step before it\./);
 });
 
 test('following the README writes nothing into the checkout', () => {

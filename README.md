@@ -34,13 +34,13 @@ The skill needs Node 22.18 or later and nothing installed beside it. Checking a 
 ## Ask your agent
 
 <table align="left">
-<tr><td width="346" valign="top">“Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.”</td></tr>
-<tr><td align="center"><a href="gallery/study-loop.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/study-loop.dusk.narrow.svg#gh-dark-mode-only" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></a><a href="gallery/study-loop.light.narrow.svg#gh-light-mode-only"><img src="gallery/study-loop.light.narrow.svg#gh-light-mode-only" alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." width="320"></a></td></tr>
+<tr><td width="346" valign="top">“Show what happens when a card is declined: email, wait three days, charge again, until it is paid.”</td></tr>
+<tr><td align="center"><a href="gallery/payment-retry.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/payment-retry.dusk.narrow.svg#gh-dark-mode-only" alt="A renewal charge is approved and paid, or declined: then an email, a three day wait and a dashed arrow back to try again." width="320"></a><a href="gallery/payment-retry.light.narrow.svg#gh-light-mode-only"><img src="gallery/payment-retry.light.narrow.svg#gh-light-mode-only" alt="A renewal charge is approved and paid, or declined: then an email, a three day wait and a dashed arrow back to try again." width="320"></a></td></tr>
 </table>
 
 <table align="left">
-<tr><td width="346" valign="top">“Show where a parcel waits between payment and delivery, as a story.”</td></tr>
-<tr><td align="center"><a href="gallery/parcel-journey.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/parcel-journey.dusk.narrow.svg#gh-dark-mode-only" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></a><a href="gallery/parcel-journey.light.narrow.svg#gh-light-mode-only"><img src="gallery/parcel-journey.light.narrow.svg#gh-light-mode-only" alt="A parcel's journey in four captioned steps: order, pack, sort, deliver." width="320"></a></td></tr>
+<tr><td width="346" valign="top">“Show what my agent does with a question: it picks tools, then answers with sources.”</td></tr>
+<tr><td align="center"><a href="gallery/agent-tools.dusk.narrow.svg#gh-dark-mode-only"><img src="gallery/agent-tools.dusk.narrow.svg#gh-dark-mode-only" alt="You ask, the agent picks from search, code and your files, and writes an answer with its sources." width="320"></a><a href="gallery/agent-tools.light.narrow.svg#gh-light-mode-only"><img src="gallery/agent-tools.light.narrow.svg#gh-light-mode-only" alt="You ask, the agent picks from search, code and your files, and writes an answer with its sources." width="320"></a></td></tr>
 </table>
 
 <br clear="all">

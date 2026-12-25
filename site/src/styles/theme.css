@@ -59,7 +59,7 @@ starlight-toc a[href='#_top'] { display: none; }
   border: 1px solid var(--fig-line); border-radius: 14px; padding: 1.5rem;
   background: var(--fig-page) radial-gradient(var(--fig-dot) 1px, transparent 1.4px) 0 0 / 22px 22px;
 }
-.fig-stage img { display: block; margin: 0 auto; max-width: min(100%, 380px); }
+.fig-stage img { display: block; margin: 0 auto; max-width: min(100%, 640px); }
 :root[data-theme='dark'] .fig-stage .on-light, :root:not([data-theme='dark']) .fig-stage .on-dark { display: none; }
 
 .site-title { gap: 0.625rem; }

@@ -29,9 +29,9 @@
   "quickstart": "Read the quickstart",
   "examplesLink": "See examples",
   "hero": {
-    "prompt": "Show one request: balancer, app, cache first, database on a miss.",
-    "figure": "request-path",
-    "alt": "A client request passes a load balancer to an app, which reads Redis, then Postgres on a miss.",
+    "prompt": "Show what my agent does with a question: it picks tools, then answers with sources.",
+    "figure": "agent-tools",
+    "alt": "You ask, the agent picks from search, code and your files, and writes an answer with its sources.",
     "outputs": [
       { "key": "svg", "name": "SVG" },
       { "key": "phone", "name": "Phone 320 px" },
@@ -55,19 +55,19 @@
         "name": "You describe it",
         "note": "Plain words, in the agent you already use.",
         "window": "agent",
-        "code": "> Show where a parcel waits between payment and delivery, as a story.\n\n~ Writing parcel.json …"
+        "code": "> Show how a reader's tip becomes a story, step by step.\n\n~ Writing tip.json …"
       },
       {
         "name": "The agent writes a spec",
         "note": "It turns your sentence into a short JSON file. You can edit it later if you like.",
-        "window": "parcel.json",
-        "code": "{\n  \"meta\": { \"motion\": \"story\" },\n  \"nodes\": [\n    { \"id\": \"pack\", \"kind\": \"checklist\",\n      \"title\": \"Pack\" }, …\n  ],\n  \"edges\": [ … ],\n  \"steps\": [\n    { \"node\": \"pack\",\n      \"caption\": \"Packing waits\n        for the next shift.\" }\n  ]\n}"
+        "window": "tip.json",
+        "code": "{\n  \"meta\": { \"motion\": \"story\" },\n  \"nodes\": [\n    { \"id\": \"fact\", \"kind\": \"checklist\",\n      \"title\": \"Fact check\" }, …\n  ],\n  \"edges\": [\n    { \"from\": \"edit\", \"to\": \"fact\",\n      \"line\": \"arrow\" }, …\n  ],\n  \"steps\": [\n    { \"node\": \"fact\", \"caption\":\n        \"Every name gets checked.\" }\n  ]\n}"
       },
       {
         "name": "The agent checks it",
         "note": "It runs the check and fixes each finding before you see the figure.",
         "window": "terminal",
-        "code": "$ figuratively lint parcel.json\ncues: meta.alt is empty\nnarrow: the figure is 618 px wide; it has to fit 320 px. \"pack\" is 160 px wide; shorten its text, or give it a row of its own\n\n# the agent edits the spec, then\n$ figuratively check parcel.json\n# no output: it passes"
+        "code": "$ figuratively lint tip.json\ncues: meta.alt is empty\nnarrow: the figure is 403 px wide; it has to fit 320 px. Drawn objects seldom fit side by side there: give each a row of its own in layout.narrow\n\n# the agent edits the spec, then\n$ figuratively check tip.json\n# no output: it passes"
       }
     ]
   },
@@ -93,19 +93,19 @@
       },
       {
         "key": "gif",
-        "max": 400,
+        "max": 720,
         "name": "GIF",
         "note": "Flow, step story or ambient motion. Loops in posts and chat.",
-        "figure": "study-loop",
-        "alt": "The learning loop, moving."
+        "figure": "payment-retry",
+        "alt": "The rescue of a failed payment, moving."
       },
       {
         "key": "mp4",
-        "max": 380,
+        "max": 560,
         "name": "MP4",
         "note": "The same motion as video, for slides and talks.",
-        "figure": "parcel-journey",
-        "alt": "A parcel waiting between payment and delivery."
+        "figure": "news-tip",
+        "alt": "A reader's tip on its way to becoming a story."
       },
       {
         "key": "mono",
@@ -138,22 +138,28 @@
     "title": "Ask for what you want to explain",
     "items": [
       {
-        "figure": "study-loop",
+        "figure": "payment-retry",
         "kind": "Loop",
-        "prompt": "Draw the loop I learn by: ask, scope, run, explain, and again.",
-        "max": 270
+        "prompt": "Show what happens when a card is declined: email, wait three days, charge again, until it is paid.",
+        "max": 500
       },
       {
-        "figure": "parcel-journey",
+        "figure": "news-tip",
         "kind": "Story",
-        "prompt": "Show where a parcel waits between payment and delivery.",
-        "max": 270
+        "prompt": "Show how a reader's tip becomes a story, step by step.",
+        "max": 500
+      },
+      {
+        "figure": "sleep-study",
+        "kind": "Process",
+        "prompt": "Draw how a sleep study answers a question, from plan to paper.",
+        "max": 500
       },
       {
         "figure": "scale-out-lab",
         "kind": "Architecture",
         "prompt": "Three app replicas behind a load balancer, with cache and database.",
-        "max": 340
+        "max": 500
       }
     ]
   },

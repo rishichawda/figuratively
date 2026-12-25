@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { parseSpec } from '../src/spec/load.ts';
 
-const loop = () => JSON.parse(readFileSync(new URL('../examples/study-loop.json', import.meta.url), 'utf8'));
+const loop = () => JSON.parse(readFileSync(new URL('./specs/study-loop.json', import.meta.url), 'utf8'));
 
 test('the loop passes every gate and fits a reading column', () => {
   assert.deepEqual(lint(parseSpec(loop())), []);

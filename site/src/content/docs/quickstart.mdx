@@ -1,8 +1,8 @@
 ---
 title: Quickstart
 ---
-import loopLight from '../../../../gallery/study-loop.light.svg?url';
-import loopDusk from '../../../../gallery/study-loop.dusk.svg?url';
+import loopLight from '../../../../gallery/payment-retry.light.svg?url';
+import loopDusk from '../../../../gallery/payment-retry.dusk.svg?url';
 
 Install the skill, ask for a figure, paste the result into your page.
 
@@ -24,7 +24,7 @@ Node 22.18 or later. GIF, MP4 and the check also need Google Chrome.
 ## 2. Ask your agent
 
 ```text title="agent" wrap
-Draw the loop I learn by: ask a question, cut its scope, run a test, explain the numbers, and go round again.
+Show what happens when a card is declined: email, wait three days, charge again, until it is paid.
 ```
 
 ## 3. Use the files
@@ -33,12 +33,12 @@ The build writes these next to each other.
 
 | File | What it is |
 |---|---|
-| `study-loop.light.svg` | The wide figure |
-| `study-loop.light.narrow.svg` | The 320 px figure |
-| `study-loop.light.html` | A `<picture>` snippet that picks one |
-| `study-loop.md` | Alt text and descriptions |
+| `payment-retry.light.svg` | The wide figure |
+| `payment-retry.light.narrow.svg` | The 320 px figure |
+| `payment-retry.light.html` | A `<picture>` snippet that picks one |
+| `payment-retry.md` | Alt text and descriptions |
 
 <div class="fig-stage">
-  <img class="on-light" src={loopLight} alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." />
-  <img class="on-dark" src={loopDusk} alt="Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers." />
+  <img class="on-light" src={loopLight} alt="A renewal charge is approved and paid, or declined: then an email, a three day wait and a dashed arrow back to try again." />
+  <img class="on-dark" src={loopDusk} alt="A renewal charge is approved and paid, or declined: then an email, a three day wait and a dashed arrow back to try again." />
 </div>

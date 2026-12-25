@@ -1,0 +1,34 @@
+{
+  "meta": { "id": "news-tip", "title": "How a tip becomes a story", "alt": "A tip reaches a reporter, who writes a draft. The news desk edits it and checks the facts, then it goes out on the web, on phones and by mail.", "themes": ["light", "dusk"], "motion": "story" },
+  "nodes": [
+    { "id": "tip", "kind": "mail", "title": "A tip", "lines": ["from a reader"], "detail": {"count": "1"} },
+    { "id": "rep", "kind": "person", "title": "Reporter", "lines": ["makes the calls"], "detail": {"badge": "press"} },
+    { "id": "edit", "kind": "document", "title": "Edit", "lines": ["cuts it to length"], "detail": {"type": "draft"} },
+    { "id": "fact", "kind": "checklist", "title": "Fact check", "lines": ["every name, twice"], "detail": {"rows": ["names", "dates", "quotes"]} },
+    { "id": "web", "kind": "browser", "title": "Website", "lines": ["out first"] },
+    { "id": "app", "kind": "phone", "title": "Phones", "lines": ["a short alert"] },
+    { "id": "letter", "kind": "mail", "title": "Newsletter", "lines": ["the next morning"], "detail": {"count": "1"} }
+  ],
+  "groups": [
+    { "id": "desk", "title": "the news desk", "members": ["edit", "fact"], "role": "lb" }
+  ],
+  "edges": [
+    { "from": "tip", "to": "rep", "label": "worth a look?", "line": "arrow" },
+    { "from": "rep", "to": "desk", "label": "draft", "line": "arrow" },
+    { "from": "edit", "to": "fact", "label": "clean copy", "line": "arrow" },
+    { "from": "desk", "to": "web", "label": "publish", "line": "arrow" },
+    { "from": "desk", "to": "app", "label": "alert", "line": "arrow" },
+    { "from": "desk", "to": "letter", "label": "send", "line": "dashed" }
+  ],
+  "steps": [
+    { "node": "tip", "caption": "A reader writes in." },
+    { "node": "rep", "caption": "The reporter calls around." },
+    { "node": "edit", "caption": "The desk cuts the draft." },
+    { "node": "fact", "caption": "Every name gets checked." },
+    { "node": "web", "caption": "The website goes first." }
+  ],
+  "layout": {
+    "wide": { "tip": {"col": 0, "row": 1}, "rep": {"col": 1, "row": 1}, "edit": {"col": 2, "row": 0.5}, "fact": {"col": 2, "row": 1.5}, "web": {"col": 3, "row": 0}, "app": {"col": 3, "row": 1}, "letter": {"col": 3, "row": 2} },
+    "narrow": { "at": {"tip": {"col": 0, "row": 0}, "rep": {"col": 0, "row": 1}, "edit": {"col": 0, "row": 2}, "fact": {"col": 0, "row": 3}, "web": {"col": 0, "row": 4}, "app": {"col": 0, "row": 5}, "letter": {"col": 0, "row": 6}} }
+  }
+}
