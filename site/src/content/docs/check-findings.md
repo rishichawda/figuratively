@@ -10,6 +10,8 @@ Each finding starts with the gate that raised it and names what to change. A fin
 |---|---|
 | `meta.alt is empty` | Write the alt text; the same for other `meta` fields |
 | `node "a" has no title` | Give the node a title; groups need one too |
+| `line 1 under the title of "a" is empty` | Write the line or remove it |
+| `detail text 1 of "a" is empty` | Write the text inside the object |
 | `edge a->b has no label` | Say what the connection does |
 | `a step on "a" has no caption` | Write the caption |
 | `the note on "a" is empty` | Write the note or remove it |

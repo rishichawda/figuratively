@@ -24,7 +24,8 @@ export function contrastPairs(figure: Figure): Pair[] {
   const { spec, layout, palette } = figure;
   const { text, mark } = tokens.lint;
   const groups = [...layout.groups.values()];
-  const grounds = new Set([palette.page, ...groups.map(g => fill(palette, g.role))]);
+  // brackets paint nothing
+  const grounds = new Set([palette.page, ...groups.filter(g => g.container !== 'brackets').map(g => fill(palette, g.role))]);
   const marks = [{ id: 'cable', fg: palette.cable }];
   const outlines = [
     ...spec.nodes.flatMap(node => [...shapesOf(node, palette).matchAll(/ stroke="(#[0-9A-Fa-f]{6})"/g)]

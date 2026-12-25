@@ -1,3 +1,4 @@
+import tokens from '../src/theme/tokens.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browserCheck, openBrowser } from '../src/lint/browser.ts';
@@ -67,4 +68,29 @@ test('the browser check covers mono text and short labels', async t => {
   }
   const long = svg.replace(/(<text id="node-redis\.detail-2"[^>]*>)[^<]*/, '$14821482148214821');
   assert.ok((await browserCheck(long, lab(), [360])).some(f => /slot/.test(f.message)));
+});
+/** Two databases in one group, linted wide. */
+const pair = (container: string, role?: string, node: object = {}) => parseSpec({
+  meta: { id: 'p', title: 't', alt: 'a', themes: ['light'] },
+  nodes: ['a', 'b'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: ['kept'], detail: { table: id }, ...node })),
+  edges: [{ from: 'a', to: 'b', label: 'copy', show: true }], groups: [{ id: 'g', title: 'Group', members: ['a', 'b'], container, ...(role ? { role } : {}) }],
+  layout: { wide: { a: { col: 0, row: 0 }, b: { col: 1, row: 0 } } },
+});
+test('a group that paints nothing is no ground for a label', () => {
+  const grounds = (container: string) => new Set(contrastPairs(figureOf(pair(container, 'app'))).filter(p => p.id === 'edge-a.b.text').map(p => p.bg));
+  assert.deepEqual([...grounds('well')], [tokens.light.page, tokens.light.groupFill.app]);
+  assert.deepEqual([...grounds('brackets')], [tokens.light.page]);
+});
+test('a group with uneven space at its sides is a finding', () => {
+  const f = figureOf(pair('well'));
+  assert.deepEqual(spacing(f), []);
+  const { box } = f.layout.groups.get('g')!;
+  box.w += 30;
+  assert.deepEqual(spacing(f).map(x => x.message), ['"g" has 32 px left of its members and 62 px right']);
+});
+test('blank text under a title or inside an object is a cue finding', () => {
+  const messages = (node: object) => cues({ spec: pair('well', undefined, node) }).map(f => f.message);
+  assert.deepEqual(messages({}), []);
+  assert.deepEqual(messages({ lines: ['kept', ' '] }), ['line 2 under the title of "a" is empty', 'line 2 under the title of "b" is empty']);
+  assert.deepEqual(messages({ detail: { table: '' } }), ['detail text 1 of "a" is empty', 'detail text 1 of "b" is empty']);
 });

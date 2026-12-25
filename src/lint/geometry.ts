@@ -64,10 +64,14 @@ export function spacing({ spec, layout }: Figure): Finding[] {
       found.push({ gate: 'spacing', ids: [group.id], message: `the title of "${group.id}" is not clear inside its wall` });
     // opposite insets match
     const boxes = group.members.map(m => (layout.nodes.get(m) ?? layout.groups.get(m))!.box);
-    const above = Math.min(...boxes.map(b => b.y)) - group.box.y;
-    const below = group.box.y + group.box.h - Math.max(...boxes.map(b => b.y + b.h));
-    if (Math.abs(above - below) > TOLERANCE)
-      found.push({ gate: 'spacing', ids: [group.id], message: `"${group.id}" has ${Math.round(above)} px above its members and ${Math.round(below)} px below` });
+    const { x, y, w, h } = group.box;
+    const insets = [
+      [Math.min(...boxes.map(b => b.y)) - y, 'above', y + h - Math.max(...boxes.map(b => b.y + b.h)), 'below'],
+      [Math.min(...boxes.map(b => b.x)) - x, 'left of', x + w - Math.max(...boxes.map(b => b.x + b.w)), 'right'],
+    ] as const;
+    for (const [one, here, other, there] of insets)
+      if (Math.abs(one - other) > TOLERANCE)
+        found.push({ gate: 'spacing', ids: [group.id], message: `"${group.id}" has ${Math.round(one)} px ${here} its members and ${Math.round(other)} px ${there}` });
   }
   return found;
 }
