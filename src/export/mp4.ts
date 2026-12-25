@@ -1,3 +1,4 @@
+import type { Page } from 'playwright-core';
 import { mediabunnyLibrary } from '../assets.ts';
 import { openBrowser } from '../lint/browser.ts';
 import { ExportError, type Frames } from './frames.ts';
@@ -6,8 +7,10 @@ const BITRATE = 1_000_000;
 /** A made-up address: every request to it is answered here, nothing leaves the machine. */
 const ORIGIN = 'https://figure.invalid';
 
-/** H.264 through the browser's own encoder. */
-export async function encodeMp4({ width, height, pngs }: Frames, fps: number): Promise<Buffer> {
+type Size = Pick<Frames, 'width' | 'height'>;
+
+/** Runs `work` on a page that holds the library and answers for the images. */
+async function onPage<T>(pngs: Buffer[], work: (page: Page) => Promise<T>): Promise<T> {
   let library: Buffer;
   try {
     library = mediabunnyLibrary();
@@ -25,11 +28,26 @@ export async function encodeMp4({ width, height, pngs }: Frames, fps: number): P
       return route.fulfill({ contentType: 'image/png', body: pngs[Number(pathname.slice(1))]! });
     });
     await page.goto(`${ORIGIN}/`);
-    const out = await page.evaluate(async ({ width, height, count, fps, bitrate }) => {
+    return await work(page);
+  } finally {
+    await browser.close();
+  }
+}
+
+/** Finds out whether this Chrome can encode the size, before any work is done for it. */
+export async function checkMp4({ width, height }: Size): Promise<void> {
+  // the library picks the H.264 level from the size
+  const able = await onPage([], page => page.evaluate(
+    size => (globalThis as any).mediabunny.canEncodeVideo('avc', size) as Promise<boolean>, { width, height, bitrate: BITRATE }));
+  if (!able) throw new ExportError(`this Chrome cannot encode H.264 at ${width}x${height}; try --encoder ffmpeg`);
+}
+
+/** H.264 through the browser's own encoder. */
+export async function encodeMp4({ width, height, pngs }: Frames, fps: number): Promise<Buffer> {
+  return onPage(pngs, async tab => {
+    const out = await tab.evaluate(async ({ width, height, count, fps, bitrate }) => {
       const page = globalThis as any;
       const M = page.mediabunny;
-      // the library picks the H.264 level from the size
-      if (!(await M.canEncodeVideo('avc', { width, height, bitrate }))) return undefined;
       const canvas = new page.OffscreenCanvas(width, height);
       const context = canvas.getContext('2d');
       const output = new M.Output({ format: new M.Mp4OutputFormat(), target: new M.BufferTarget() });
@@ -46,9 +64,6 @@ export async function encodeMp4({ width, height, pngs }: Frames, fps: number): P
       for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
       return btoa(text);
     }, { width, height, count: pngs.length, fps, bitrate: BITRATE });
-    if (out === undefined) throw new ExportError(`this Chrome cannot encode H.264 at ${width}x${height}; try --encoder ffmpeg`);
     return Buffer.from(out, 'base64');
-  } finally {
-    await browser.close();
-  }
+  });
 }

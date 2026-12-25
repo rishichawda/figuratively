@@ -4,10 +4,10 @@ import tokens from './theme/tokens.json' with { type: 'json' };
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
-import { ExportError, frames } from './export/frames.ts';
+import { checkFfmpeg, encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
+import { ExportError, frames, frameSize, mustMove } from './export/frames.ts';
 import { encodeGif } from './export/gif.ts';
-import { encodeMp4 } from './export/mp4.ts';
+import { checkMp4, encodeMp4 } from './export/mp4.ts';
 import { place } from './layout/variant.ts';
 import { SpacingError } from './layout/spacing.ts';
 import { timeline } from './motion/timeline.ts';
@@ -50,20 +50,28 @@ function arguments_(): Arguments | string {
   return { command, path, out, format, encoder };
 }
 
-/** One video per theme and variant, from the moving SVG. */
+/** One video per theme and variant, from the moving SVG. Written only when all of them are made. */
 async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpeg', out: string): Promise<void> {
   const fps = 20;
+  const { seconds } = timeline(spec);
+  mustMove(seconds);
+  // filming takes a while, so what would stop the encoder is found first
+  if (encoder === 'ffmpeg') checkFfmpeg();
+  const films: { file: string; bytes: Buffer }[] = [];
   for (const theme of spec.meta.themes)
     for (const variant of VARIANTS) {
-      const { seconds } = timeline(place(spec, themePalette(theme), variant).spec);
-      const shot = await frames(await renderSvg(spec, theme, variant), seconds, fps);
+      const svg = await renderSvg(spec, theme, variant);
+      if (encoder === 'builtin' && format === 'mp4') await checkMp4(frameSize(svg));
+      const shot = await frames(svg, timeline(place(spec, themePalette(theme), variant).spec).seconds, fps);
       const bytes = encoder === 'ffmpeg' ? encodeFfmpeg(shot, fps, format)
         : format === 'gif' ? encodeGif(shot, fps) : await encodeMp4(shot, fps);
-      mkdirSync(out, { recursive: true });
-      const file = join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`);
-      writeFileSync(file, bytes);
-      console.log(file);
+      films.push({ file: join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`), bytes });
     }
+  mkdirSync(out, { recursive: true });
+  for (const { file, bytes } of films) {
+    writeFileSync(file, bytes);
+    console.log(file);
+  }
 }
 
 async function main(): Promise<number> {
