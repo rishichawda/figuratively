@@ -83,7 +83,7 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 .landing .tabs > input:nth-of-type(2):checked ~ .panes > :nth-child(2),
 .landing .tabs > input:nth-of-type(3):checked ~ .panes > :nth-child(3),
 .landing .tabs > input:nth-of-type(4):checked ~ .panes > :nth-child(4),
-.landing .tabs > input:nth-of-type(5):checked ~ .panes > :nth-child(5) { display: block; }
+.landing .tabs > input:nth-of-type(5):checked ~ .panes > :nth-child(5) { display: flex; flex-direction: column; }
 .landing .tabs > input:nth-of-type(1):checked ~ .tab-bar > :nth-child(1),
 .landing .tabs > input:nth-of-type(2):checked ~ .tab-bar > :nth-child(2),
 .landing .tabs > input:nth-of-type(3):checked ~ .tab-bar > :nth-child(3),
@@ -156,6 +156,14 @@ body:has(.landing) .fig-header { max-width: 72rem; margin: 0 auto; }
 @keyframes run { from { stroke-dashoffset: 426; } to { stroke-dashoffset: 0; } }
 @keyframes bob { from { transform: translateY(-9px) rotate(-3deg); } to { transform: translateY(9px) rotate(3deg); } }
 @keyframes drift { from { transform: translate(-22px, -26px) rotate(-9deg); } to { transform: translate(22px, 26px) rotate(9deg); } }
+
+/* the examples are tabs on a phone only; a wide screen shows them all */
+@media (min-width: 720px) { #examples .tabs > input, #examples .tab-bar { display: none; } }
+@media (max-width: 719px) {
+  .landing .cards .card { display: none; }
+  .landing #examples .tab-bar { gap: 6px; justify-content: flex-start; }
+  .landing #examples .tab-bar label { padding: 13px 11px; font-size: 13px; }
+}
 
 /* on a phone the narrow drawing is shown at its full height, not squeezed into a fixed stage */
 @media (max-width: 719px) {

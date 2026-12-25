@@ -196,6 +196,32 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     await page.close();
   });
 
+  test('shows one example at a time on a phone, whole, and all of them on a wide screen', async () => {
+    const cards = (page: Page) => page.$$eval('.cards .card', (all: any[]) => all.filter(c => c.checkVisibility())
+      .map(c => c.querySelector('.words p').textContent));
+    const prompts = landing.examples.items.map(item => item.prompt);
+    for (const width of [390, 320]) {
+      const phone = await open({ viewport: { width, height: 844 } });
+      assert.deepEqual(await cards(phone), prompts.slice(0, 1));
+      for (const item of landing.examples.items) {
+        await phone.locator('#examples label', { hasText: item.kind }).click();
+        await loaded(phone);
+        assert.deepEqual(await cards(phone), [item.prompt]);
+        const cut = await phone.$$eval('.cards .stage', (all: any[]) => all
+          .filter(s => s.checkVisibility() && (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1)).length);
+        assert.equal(cut, 0, `${item.kind} is cut off at ${width} px`);
+      }
+      await phone.locator('#examples input:checked').focus();
+      await phone.keyboard.press('ArrowLeft');
+      assert.deepEqual(await cards(phone), [prompts.at(-2)]);
+      await phone.close();
+    }
+    const wide = await open();
+    assert.deepEqual(await cards(wide), prompts);
+    assert.equal(await wide.$$eval('#examples label, #examples input', (all: any[]) => all.filter(e => e.checkVisibility()).length), 0);
+    await wide.close();
+  });
+
   test('fetches a hidden animation only when a reader opens it', async () => {
     const context = await chrome!.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();

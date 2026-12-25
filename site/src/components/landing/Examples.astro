@@ -3,18 +3,23 @@ import Backdrop from './Backdrop.astro';
 import data from '../../data/landing.json';
 import Figure from './Figure.astro';
 import Title from './Title.astro';
+const { items } = data.examples;
 ---
 <section class="band zone" id="examples">
   <Backdrop band="examples" />
   <div class="inner">
     <Title kicker={data.examples.kicker} title={data.examples.title} />
-    <div class="grid cards">
-      {data.examples.items.map(item => (
-        <div class="card">
-          <div class="stage dots-bg"><Figure name={item.figure} alt={item.prompt} max={item.max} /></div>
-          <div class="words"><span class="kicker">{item.kind}</span><p>{item.prompt}</p></div>
-        </div>
-      ))}
+    <div class="tabs">
+      {items.map((item, i) => <input type="radio" name="example" id={`example-${item.figure}`} checked={i === 0} />)}
+      <div class="tab-bar">{items.map(item => <label for={`example-${item.figure}`}>{item.kind}</label>)}</div>
+      <div class="panes grid cards">
+        {items.map(item => (
+          <div class="card">
+            <div class="stage dots-bg"><Figure name={item.figure} alt={item.prompt} max={item.max} /></div>
+            <div class="words"><span class="kicker">{item.kind}</span><p>{item.prompt}</p></div>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
