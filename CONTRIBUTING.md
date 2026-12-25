@@ -10,7 +10,7 @@
 - A fix or a feature comes with a test that fails without it.
 - Colours, sizes and spacing live in `src/theme/tokens.json`, not in the code.
 - No switch that silences a finding of the lint gate.
-- If figures look different, run `node scripts/gallery.ts` and look at the pictures.
+- If figures look different, run `node scripts/gallery.ts` (about two minutes, needs Chrome) and look at the pictures. The tests fail while `gallery/` is out of date.
 - After a change to `src/spec/types.ts`, run `npm run schema`.
 
 ## The built skill

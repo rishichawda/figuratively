@@ -90,3 +90,6 @@ test('the main figure of the README is the narrow one on a phone', () => {
   }
   for (const [, file] of readme.matchAll(/srcset="([^"]+)"/g)) assert.ok(existsSync(at(file!)), file);
 });
+test('CONTRIBUTING says that a stale gallery fails the tests', () => {
+  assert.match(read('CONTRIBUTING.md'), /tests fail while `gallery\/` is out of date/);
+});
