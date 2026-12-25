@@ -16,7 +16,7 @@
 
 ---
 
-<p align="center"><a href="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only"><img src="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></a><a href="gallery/scale-out-lab.light.svg#gh-light-mode-only"><img src="gallery/scale-out-lab.light.svg#gh-light-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></a></p>
+<p align="center"><a href="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only"><picture><source media="(max-width: 700px)" srcset="gallery/scale-out-lab.dusk.narrow.svg" width="320"><img src="gallery/scale-out-lab.dusk.svg#gh-dark-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></picture></a><a href="gallery/scale-out-lab.light.svg#gh-light-mode-only"><picture><source media="(max-width: 700px)" srcset="gallery/scale-out-lab.light.narrow.svg" width="320"><img src="gallery/scale-out-lab.light.svg#gh-light-mode-only" alt="A load generator, a load balancer, three app replicas, a cache and a database, joined by cables." width="776"></picture></a></p>
 
 ## Install
 

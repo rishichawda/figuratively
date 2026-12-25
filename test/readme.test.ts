@@ -69,7 +69,7 @@ test('the README opens with the logo in both themes and shows the examples at fu
   for (const [dark, light, width] of pairs)
     for (const [file, mode] of [[dark, 'dark'], [light, 'light']]) {
       const src = `${file}#gh-${mode}-mode-only`;
-      assert.ok(readme.includes(`<a href="${src}"><img src="${src}"`), src);
+      assert.match(readme, new RegExp(`<a href="${src}">(<picture><source [^>]*>)?<img src="${src}"`), src);
       assert.match(readme, new RegExp(`<img src="${src}"[^>]* width="${width}"`));
     }
 });
@@ -80,4 +80,13 @@ test('the README shows a figure, then install, then what to ask', () => {
   ].map(mark => readme.indexOf(mark));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
   assert.doesNotMatch(readme, /not public|first release|not yet published/i);
+});
+test('the main figure of the README is the narrow one on a phone', () => {
+  const readme = read('README.md');
+  for (const [theme, mode] of [['dusk', 'dark'], ['light', 'light']]) {
+    const src = `gallery/scale-out-lab.${theme}.svg#gh-${mode}-mode-only`;
+    // the fragment on the link hides the whole picture in the other theme
+    assert.ok(readme.includes(`<a href="${src}"><picture><source media="(max-width: 700px)" srcset="gallery/scale-out-lab.${theme}.narrow.svg" width="320"><img src="${src}"`), src);
+  }
+  for (const [, file] of readme.matchAll(/srcset="([^"]+)"/g)) assert.ok(existsSync(at(file!)), file);
 });
