@@ -97,7 +97,7 @@ const svg = await renderSvg(spec, 'light');
 - **More diagram types.** Today it draws parts and connections: flows, architectures, loops, lifecycles. Sequence, class, entity and Gantt diagrams are not covered.
 - **Automatic placement.** Today things are placed on a grid in the spec.
 - **More room inside objects.** Terminal lines, switch ports, app and checklist rows are 1 to 3 each, with short text.
-- **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show: true`.
+- **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show`.
 - **Notes and steps together.** Today a figure has one or the other.
 - **More browsers.** Rendering is checked in Chrome. Firefox and Safari are not verified.
 
