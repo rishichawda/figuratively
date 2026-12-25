@@ -77,7 +77,9 @@ test('a stack keeps a label any of its edges draws, and refuses two', () => {
   const narrow = { stacks: [{ id: 'm', members: ['m1', 'm2'] }], at: { x: { col: 0, row: 0 }, m: { col: 0, row: 1 } } };
   const of = (a: string, b: string) => {
     const s = spec(at, [edge('x', 'm1', { label: a }), edge('x', 'm2', { label: b, show: true })]);
-    return narrowSpec({ ...s, layout: { ...s.layout, narrow } });
+    // both databases hold the same table, as a stack needs
+    const nodes = s.nodes.map(n => ({ ...n, detail: { table: 'jobs' } })) as typeof s.nodes;
+    return narrowSpec({ ...s, nodes, layout: { ...s.layout, narrow } });
   };
   assert.equal(of('go', 'go').spec.edges[0]!.show, true);
   assert.throws(() => of('one', 'two'), /show different labels/);

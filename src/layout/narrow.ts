@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { EdgeSpec, GroupSpec, NodeSpec, Spec, StackSpec } from '../spec/types.ts';
 import { SpecError } from '../spec/load.ts';
 
@@ -9,6 +10,7 @@ function checkStack(spec: Spec, stack: StackSpec): void {
   const nodes = stack.members.map(id => spec.nodes.find(n => n.id === id));
   if (nodes.some(n => !n)) throw bad('its members must be nodes');
   if (new Set(nodes.map(n => n!.kind)).size > 1) throw bad('its members must be of the same kind');
+  if (!nodes.every(n => isDeepStrictEqual(n!.detail, nodes[0]!.detail))) throw bad('its members must have the same detail, since one drawing stands for all');
   const holders = new Set(stack.members.map(id => spec.groups?.find(g => g.members.includes(id))?.id));
   if (holders.size > 1) throw bad('its members must be in the same group');
   const cables = (id: string) => spec.edges
@@ -52,16 +54,23 @@ export function narrowSpec(spec: Spec): Narrowed {
     at = -1;
   }
   const edges = new Map<string, EdgeSpec>();
+  const labels = new Map<string, Set<string>>();
   for (const e of spec.edges) {
     // one column has no corners to turn
     const { turn: _turn, ...rest } = e;
     const edge = { ...rest, from: to(e.from), to: to(e.to) };
     const key = `${edge.from}>${edge.to}`;
     const first = edges.get(key);
-    if (!first) edges.set(key, edge);
-    else if (first.show || edge.show) {
+    if (!first) {
+      edges.set(key, edge);
+      labels.set(key, new Set([edge.label]));
+    } else if (!first.show && !edge.show) {
+      // read out, not drawn, so there is room for all of them
+      labels.get(key)!.add(edge.label);
+      first.label = [...labels.get(key)!].join(', ');
+    } else {
       // one cable stands for all of them, so it can only carry one text
-      if (first.label !== edge.label) throw new SpecError(`layout.narrow: the edges ${edge.from}->${edge.to} of a stack show different labels; give them one`);
+      if (labels.get(key)!.size > 1 || first.label !== edge.label) throw new SpecError(`layout.narrow: the edges ${edge.from}->${edge.to} of a stack show different labels; give them one`);
       first.show = true;
     }
   }

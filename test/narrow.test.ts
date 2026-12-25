@@ -58,3 +58,15 @@ test('no narrow layout and a too wide one are findings', () => {
   wide.layout.narrow.at.client = { col: 2, row: 0 };
   assert.ok(lint(parseSpec(wide)).some(f => f.gate === 'narrow'));
 });
+test('stacked nodes that draw different details are refused, not shown as the first', () => {
+  const s = spec();
+  s.nodes.find((n: any) => n.id === 'app2').detail.rows = ['PUT'];
+  assert.throws(() => parseSpec(s), { name: 'SpecError', message: /stack "apps": its members must have the same detail/ });
+});
+test('the one cable of a stack is read out with every label it stands for', () => {
+  const labels = narrowSpec(parseSpec(spec())).spec.edges.map(e => e.label);
+  assert.deepEqual(labels.slice(0, 2), ['HTTP requests', 'to App 1, to App 2, to App 3']);
+  const same = spec();
+  for (const e of same.edges) if (e.from === 'lb') e.label = 'a request';
+  assert.equal(narrowSpec(parseSpec(same)).spec.edges[1]!.label, 'a request');
+});
