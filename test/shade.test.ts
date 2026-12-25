@@ -33,18 +33,20 @@ for (const [kind, detail] of Object.entries(below)) test(`the text under a ${kin
   for (const theme of s.meta.themes) {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1200 } });
     await page.setContent(`<body style="margin:0">${await renderSvg(s, theme)}<style>text{visibility:hidden}</style>`);
-    const boxes: { id: string; fill: string; x: number; y: number; w: number; h: number }[] = await page.evaluate(() =>
+    const labels: { id: string; fill: string; x: number; w: number; top: number; baseline: number }[] = await page.evaluate(() =>
       [...(globalThis as any).document.querySelectorAll('text[id$=".detail-1"]')].map((label: any) => {
-        const { x, y, width: w, height: h } = label.getBoundingClientRect();
-        return { id: label.id, fill: label.getAttribute('fill'), x, y, w, h };
+        const { x, width: w } = label.getBoundingClientRect();
+        // the letters themselves, 0.73 em high in this font; the height of the text's box differs between systems
+        const { d, f } = label.getScreenCTM();
+        const baseline = d * label.getAttribute('y') + f;
+        return { id: label.id, fill: label.getAttribute('fill'), x, w, top: baseline - 0.73 * d * label.getAttribute('font-size'), baseline };
       }));
     const { width, data } = PNG.sync.read(await page.screenshot({ fullPage: true }));
-    assert.equal(boxes.length, 6);
+    assert.equal(labels.length, 6);
     const pairs = new Map(contrastPairs(figureOf(s, theme)).map(p => [p.id, p.bg]));
-    for (const { id, fill, x, y, w, h } of boxes) {
+    for (const { id, fill, x, w, top, baseline } of labels) {
       let worst = Infinity;
-      // the letters themselves: without the room above and below them
-      for (let row = Math.round(y + h * 0.25); row < y + h * 0.8; row++)
+      for (let row = Math.floor(top); row < baseline; row++)
         for (let column = Math.round(x); column < x + w; column++) {
           const at = (row * width + column) * 4;
           worst = Math.min(worst, contrast(fill, `#${data.subarray(at, at + 3).toString('hex')}`));

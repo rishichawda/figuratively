@@ -27,9 +27,9 @@ export function hardestGround(p: Palette): string {
   return grounds.reduce((worst, g) => (contrast(p.ink, g) < contrast(p.ink, worst) ? g : worst));
 }
 
-/** A ground as text just below an object finds it: in the shadow, where that makes it harder to read on. Half of the shadow reaches 8 px down. */
+/** A ground as text just below an object finds it: in the shadow, where that makes it harder to read on. Not quite 0.6 of the shadow reaches the tops of the letters. */
 export function underObject(ground: string, p: Palette): string {
-  const shaded = mix(ground, p.shadow, p.shadowAlpha / 2);
+  const shaded = mix(ground, p.shadow, p.shadowAlpha * 0.6);
   return contrast(p.ink, shaded) < contrast(p.ink, ground) ? shaded : ground;
 }
 
