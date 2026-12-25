@@ -47,3 +47,17 @@ test('usage', () => {
     assert.match(r.stderr, /usage: figuratively build/);
   }
 });
+test('an option that would do nothing is a usage error naming it', () => {
+  const lab = fileURLToPath(example);
+  for (const [args, why] of [
+    [['lint', lab, '--out', tmp], /^--out does nothing with lint\nusage: /],
+    [['check', lab, '--format', 'gif'], /^--format does nothing with check\nusage: /],
+    [['lint', lab, '--encoder', 'builtin'], /^--encoder does nothing with lint\nusage: /],
+    [['build', lab, '--out', join(tmp, 'idle'), '--encoder', 'ffmpeg'], /^--encoder does nothing without --format gif or mp4\nusage: /],
+  ] as const) {
+    const r = run(...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, why);
+  }
+  assert.ok(!existsSync(join(tmp, 'idle')));
+});

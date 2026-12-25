@@ -30,18 +30,24 @@ if (process.argv[2] === '--version') {
   process.exit(0);
 }
 
-function arguments_() {
+interface Arguments { command: 'build' | 'lint' | 'check'; path: string; out: string; format: 'svg' | VideoFormat; encoder: 'builtin' | 'ffmpeg' }
+
+/** What the command line asks for, or the text that says why it cannot be done. */
+function arguments_(): Arguments | string {
+  let parsed;
   try {
-    const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-      out: { type: 'string', default: 'out' }, format: { type: 'string', default: 'svg' }, encoder: { type: 'string', default: 'builtin' },
-    } });
-    const { format, encoder } = values;
-    if (!(format === 'svg' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return undefined;
-    const [command, path, ...rest] = positionals;
-    return (command === 'build' || command === 'lint' || command === 'check') && path && rest.length === 0 ? { command, path, out: values.out, format: format as 'svg' | VideoFormat, encoder: encoder as 'builtin' | 'ffmpeg' } : undefined;
+    parsed = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, format: { type: 'string' }, encoder: { type: 'string' } } });
   } catch {
-    return undefined;
+    return USAGE;
   }
+  const { values, positionals: [command, path, ...rest] } = parsed;
+  const { out = 'out', format = 'svg', encoder = 'builtin' } = values;
+  if (!(format === 'svg' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return USAGE;
+  if (!(command === 'build' || command === 'lint' || command === 'check') || !path || rest.length) return USAGE;
+  const [given] = Object.keys(values);
+  if (command !== 'build' && given) return `--${given} does nothing with ${command}\n${USAGE}`;
+  if (format === 'svg' && values.encoder) return `--encoder does nothing without --format gif or mp4\n${USAGE}`;
+  return { command, path, out, format, encoder };
 }
 
 /** One video per theme and variant, from the moving SVG. */
@@ -62,8 +68,8 @@ async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpe
 
 async function main(): Promise<number> {
   const args = arguments_();
-  if (!args) {
-    console.error(USAGE);
+  if (typeof args === 'string') {
+    console.error(args);
     return 2;
   }
   try {
