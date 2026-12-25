@@ -7,6 +7,8 @@ description: Use when an article, document, README or slide needs a figure, diag
 
 You write a JSON spec; the generator draws the SVG. It owns every distance, so never edit the SVG by hand: change the spec and build again.
 
+Not for diagrams with a notation of their own (sequence, class, entity-relationship, Gantt), charts of data, or graphs of dozens of nodes: use a tool made for those.
+
 ## Setup
 
 Nothing to install. The generator is `scripts/bin/figuratively.mjs` beside this file, run with Node 22.18 or later; `check`, GIF and MP4 also need an installed Google Chrome. If your tool shows `${CLAUDE_SKILL_DIR}` below unfilled, put the folder holding this file in its place.

@@ -59,6 +59,9 @@ test('the plugin manifest points where the package does', () => {
   assert.equal(`git+${plugin.repository}.git`, own.repository.url);
   assert.equal(plugin.version, own.version);
 });
+test('the skill says what it is not for', () => {
+  assert.match(read('skills/figuratively/SKILL.md'), /^Not for .*sequence.*class.*Gantt/m);
+});
 const chrome = await openBrowser().then(async b => (await b.close(), true), () => false);
 const noShell = process.platform === 'win32' && 'the commands are for a POSIX shell';
 test('the screenshot commands in the skill give both pictures', { skip: noShell || (!chrome && 'no installed Chrome') }, async t => {
