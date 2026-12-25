@@ -1,0 +1,23 @@
+{
+  "meta": { "id": "agent-tools", "title": "What your agent does with a question", "alt": "You ask a question. The agent searches the web, runs code and reads your files, then writes an answer with its sources.", "themes": ["light", "dusk", "mono"], "motion": "flow" },
+  "nodes": [
+    { "id": "ask", "kind": "question", "title": "You ask", "lines": ["in plain words"], "detail": {"text": "why?"} },
+    { "id": "ag", "kind": "agent", "title": "Agent", "lines": ["picks the tools"] },
+    { "id": "web", "kind": "browser", "title": "Search", "lines": ["looks it up"] },
+    { "id": "run", "kind": "function", "title": "Code", "lines": ["works it out"], "detail": {"lines": ["run()", "sum: 42"]} },
+    { "id": "files", "kind": "bucket", "title": "Your files", "lines": ["only if allowed"], "detail": {"name": "notes"} },
+    { "id": "ans", "kind": "document", "title": "Answer", "lines": ["with its sources"], "detail": {"type": "answer"} }
+  ],
+  "groups": [
+    { "id": "tools", "title": "tools it can use", "members": ["web", "run", "files"], "role": "app" }
+  ],
+  "edges": [
+    { "from": "ask", "to": "ag", "label": "question", "line": "arrow" },
+    { "from": "ag", "to": "tools", "label": "calls" },
+    { "from": "tools", "to": "ans", "label": "findings", "line": "arrow" }
+  ],
+  "layout": {
+    "wide": { "ask": {"col": 0, "row": 0}, "ag": {"col": 0, "row": 1}, "ans": {"col": 0, "row": 2}, "web": {"col": 1, "row": 0}, "run": {"col": 1, "row": 1}, "files": {"col": 1, "row": 2} },
+    "narrow": { "at": {"ask": {"col": 0, "row": 0}, "ag": {"col": 0, "row": 1}, "web": {"col": 0, "row": 2}, "run": {"col": 0, "row": 3}, "files": {"col": 0, "row": 4}, "ans": {"col": 0, "row": 5}} }
+  }
+}
