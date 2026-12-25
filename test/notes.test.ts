@@ -77,3 +77,9 @@ test('build writes the snippet and the description', () => {
   assert.match(readFileSync(join(dir, 'scale-out-lab.light.html'), 'utf8'), /<picture>/);
   assert.match(readFileSync(join(dir, 'scale-out-lab.md'), 'utf8'), /^# /);
 });
+test('the snippet gives whole pixels', () => {
+  const wide = figureOf(parseSpec(JSON.parse(readFileSync('examples/request-path.json', 'utf8'))));
+  assert.notEqual(wide.layout.width, Math.round(wide.layout.width));
+  const html = pictureSnippet(wide, figureOf(wide.spec, 'light', 'narrow'), 'light');
+  for (const [, size] of html.matchAll(/(?:width|height)="([^"]*)"/g)) assert.match(size!, /^\d+$/);
+});

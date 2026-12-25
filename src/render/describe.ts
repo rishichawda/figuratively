@@ -2,7 +2,7 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { typeSizes } from '../lint/type.ts';
 import type { Figure } from '../lint/lint.ts';
 import type { Spec, Theme } from '../spec/types.ts';
-import { esc, fmt } from './xml.ts';
+import { esc } from './xml.ts';
 
 /** The narrowest width at which the wide figure's smallest text still reaches the minimum size. */
 export function servedFrom(wide: Figure): number {
@@ -17,9 +17,9 @@ export function pictureSnippet(wide: Figure, narrow: Figure, theme: Theme): stri
   // a column the wide figure never fits gets the narrow figure only
   const only = column !== undefined && from > column;
   const shown = only ? narrow : wide;
-  const img = `<img src="${id}.${theme}${only ? '.narrow' : ''}.svg" width="${fmt(shown.layout.width)}" height="${fmt(shown.layout.height)}" alt="${esc(alt)}">`;
+  const img = `<img src="${id}.${theme}${only ? '.narrow' : ''}.svg" width="${Math.round(shown.layout.width)}" height="${Math.round(shown.layout.height)}" alt="${esc(alt)}">`;
   if (only) return `${img}\n`;
-  return `<picture>\n  <source media="(max-width: ${from + tokens.space.narrow.gutter - 1}px)" srcset="${id}.${theme}.narrow.svg" width="${fmt(narrow.layout.width)}" height="${fmt(narrow.layout.height)}">\n  ${img}\n</picture>\n`;
+  return `<picture>\n  <source media="(max-width: ${from + tokens.space.narrow.gutter - 1}px)" srcset="${id}.${theme}.narrow.svg" width="${Math.round(narrow.layout.width)}" height="${Math.round(narrow.layout.height)}">\n  ${img}\n</picture>\n`;
 }
 
 /** Alt text, short description and long description, in Markdown. */
