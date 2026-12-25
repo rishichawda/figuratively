@@ -23,13 +23,13 @@ const FPS = 20;
 
 const root = new URL('../', import.meta.url);
 const gallery = new URL('gallery/', root);
-rmSync(gallery, { recursive: true, force: true });
-mkdirSync(gallery);
-/** Writes a drawing and, if it moves, its still copy, for the page's pause button. */
+/** Written together at the end, so that a run that fails leaves the gallery as it was. */
+const made = new Map<string, string | Buffer>();
+/** Keeps a drawing and, if it moves, its still copy, for the page's pause button. */
 function draw(file: string, svg: string) {
-  writeFileSync(new URL(file, gallery), svg);
+  made.set(file, svg);
   const still = unmoving(svg);
-  if (still) writeFileSync(new URL(`still-${file}`, gallery), still);
+  if (still) made.set(`still-${file}`, still);
 }
 for (const name of readdirSync(new URL('examples/', root)).filter(n => n.endsWith('.json'))) {
   const spec = loadSpec(fileURLToPath(new URL(`examples/${name}`, root)));
@@ -46,8 +46,11 @@ for (const name of readdirSync(new URL('examples/', root)).filter(n => n.endsWit
         const { seconds } = timeline(place(spec, themePalette(theme), variant).spec);
         const shot = await frames(await renderSvg(spec, theme, variant), seconds, FPS);
         const file = `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${film}`;
-        writeFileSync(new URL(file, gallery), film === 'gif' ? encodeGif(shot, FPS) : await encodeMp4(shot, FPS));
+        made.set(file, film === 'gif' ? encodeGif(shot, FPS) : await encodeMp4(shot, FPS));
       }
 }
 for (const name of PART_NAMES)
   for (const theme of SITE_THEMES) draw(`part-${name}.${theme}.svg`, await partSvg(name, themePalette(theme)));
+rmSync(gallery, { recursive: true, force: true });
+mkdirSync(gallery);
+for (const [file, content] of made) writeFileSync(new URL(file, gallery), content);
