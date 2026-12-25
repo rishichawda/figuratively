@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { browserCheck, openBrowser } from '../src/lint/browser.ts';
 import { figureOf } from '../src/lint/lint.ts';
 import { renderSvg } from '../src/render/svg.ts';
@@ -13,6 +14,18 @@ const lab = async () => ({ figure: figureOf(parseSpec(spec())), svg: await rende
 test('the lab passes the browser check', { skip }, async () => {
   const { figure, svg } = await lab();
   assert.deepEqual(await browserCheck(svg, figure, [360, figure.layout.width]), []);
+});
+test('every example passes the browser check in both figures', { skip }, async () => {
+  const folder = new URL('../examples/', import.meta.url);
+  const names = readdirSync(folder).filter(n => n.endsWith('.json'));
+  assert.ok(names.length >= 4);
+  for (const name of names) {
+    const example = parseSpec(JSON.parse(readFileSync(new URL(name, folder), 'utf8')));
+    for (const variant of ['wide', 'narrow'] as const) {
+      const figure = figureOf(example, 'light', variant);
+      assert.deepEqual(await browserCheck(await renderSvg(example, 'light', variant), figure, [figure.layout.width]), [], `${name} ${variant}`);
+    }
+  }
 });
 test('a figure without its fonts is found', { skip }, async () => {
   const { figure, svg } = await lab();
