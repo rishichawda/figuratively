@@ -1,5 +1,9 @@
 # Contributing
 
+## Branches
+
+`main` holds the released version: the site is built from it and the skill is installed from it. Open pull requests against `dev`. After a release is live on npm, `main` moves to `dev`. A documentation fix that is true of the released version can go to `main` first, and is then merged into `dev`.
+
 ## Before a change
 
 - Node 22.18 or later. An installed Google Chrome: the browser and video tests are skipped without it, and `ffmpeg` tests without `ffmpeg`.
