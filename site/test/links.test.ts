@@ -34,3 +34,15 @@ test('every internal link, asset and fragment resolves under the base path', () 
   }
   assert.deepEqual(broken, []);
 });
+
+test('every page names a preview picture that the site serves', () => {
+  const png = readFileSync(join(dist, 'social-preview.png'));
+  const size = { width: String(png.readUInt32BE(16)), height: String(png.readUInt32BE(20)) };
+  for (const page of pages()) {
+    const html = readFileSync(join(dist, page), 'utf8');
+    const tag = (name: string) => [...html.matchAll(new RegExp(`<meta property="${name}" content="([^"]*)"`, 'g'))].map(m => m[1]);
+    assert.deepEqual(tag('og:image'), ['https://figuratively.dev/social-preview.png'], page);
+    assert.deepEqual({ width: tag('og:image:width')[0], height: tag('og:image:height')[0] }, size, page);
+    assert.ok(tag('og:image:alt')[0], page);
+  }
+});

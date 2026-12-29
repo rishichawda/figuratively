@@ -1,14 +1,26 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import preview from './src/data/preview.json' with { type: 'json' };
+
+const site = 'https://figuratively.dev';
+const og = (property, content) => ({ tag: 'meta', attrs: { property, content } });
 
 export default defineConfig({
-  site: 'https://figuratively.dev',
+  site,
   // The pages show the repository's gallery, which is outside this folder.
   vite: { server: { fs: { allow: ['.', '../gallery'] } } },
   integrations: [starlight({
     title: 'figuratively',
     logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg' },
     favicon: '/favicon.svg',
+    // The picture a shared link shows. Its address must be absolute.
+    head: [
+      og('og:image', new URL(preview.file, site).href),
+      og('og:image:type', preview.type),
+      og('og:image:width', preview.width),
+      og('og:image:height', preview.height),
+      og('og:image:alt', preview.alt),
+    ],
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/rishichawda/figuratively' }],
     customCss: [
       '@fontsource/inter/400.css', '@fontsource/inter/500.css', '@fontsource/inter/600.css', '@fontsource/inter/700.css',
