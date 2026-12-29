@@ -11,7 +11,7 @@ const at = (path: string) => new URL(`../${path}`, import.meta.url);
 const read = (path: string) => readFileSync(at(path), 'utf8');
 
 test('every relative link and image in the public pages exists', () => {
-  for (const page of ['README.md', 'CONTRIBUTING.md', 'NOTICE']) {
+  for (const page of ['README.md', 'CONTRIBUTING.md', 'NOTICE', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md']) {
     const text = read(page);
     const links = [...text.matchAll(/\]\(([^)#]+)[^)]*\)|src="([^"]+)"/g)].map(m => m[1] ?? m[2]!).filter(l => !/^https?:/.test(l));
     for (const link of links) assert.ok(existsSync(at(link)), `${page}: ${link}`);

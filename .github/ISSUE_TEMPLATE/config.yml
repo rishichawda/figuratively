@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/rishichawda/figuratively/security/advisories/new
+    about: Report it privately, not in a public issue
+  - name: Docs
+    url: https://figuratively.dev/
+    about: Quickstart, every field of the spec, and what each finding means

@@ -1,0 +1,51 @@
+name: Something is wrong
+description: A figure looks wrong, or a command or the skill fails
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: Drag a picture of the figure in here if it looks wrong. Paste the whole message if a command fails.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: The spec
+      description: The JSON file, cut down to the part that shows the problem if you can. This page is public, so change names you want to keep private.
+      render: json
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran, or what you asked your agent
+      placeholder: figuratively build my-spec.json --out ../figures
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you use it?
+      options:
+        - Claude Code plugin
+        - Skill in another agent
+        - npm command
+        - From code
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`figuratively --version`, or the version your agent shows for the plugin"
+      placeholder: 0.1.0-alpha.2
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system and Node version, plus the browser if the figure looks wrong only there
+      placeholder: macOS 27, Node 22.18, Safari
+    validations:
+      required: true

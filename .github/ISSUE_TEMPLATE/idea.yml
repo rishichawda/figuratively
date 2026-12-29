@@ -1,0 +1,21 @@
+name: An idea
+description: Something you want to draw, or do with a figure, and cannot
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: The README lists what it cannot do yet under [Future scope](https://github.com/rishichawda/figuratively#future-scope).
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to show, and to whom?
+      placeholder: How an order moves through our warehouse, for new colleagues
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: What stops you today?
+      description: A spec you tried, a picture of the result or a sketch all help.
+    validations:
+      required: true
