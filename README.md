@@ -99,7 +99,6 @@ const svg = await renderSvg(spec, 'light');
 - **More room inside objects.** Terminal lines, switch ports, app and checklist rows are 1 to 3 each, with short text.
 - **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show`.
 - **Notes and steps together.** Today a figure has one or the other.
-- **More browsers.** Rendering is checked in Chrome. Firefox and Safari are not verified.
 
 ## Credits and licence
 
