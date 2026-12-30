@@ -91,6 +91,8 @@ export function estimator(graph: Graph, shape: Shape): (cells: readonly Cell[]) 
       columns = Math.max(columns, c.col + 1);
       rows = Math.max(rows, c.row + 1);
     }
+    // one object below the other all the way down is what the phone figure is for
+    if (columns === 1) cost += (rows - 1) * W.tower;
     return cost + (Math.max(0, columns - shape.columns) + Math.max(0, rows - shape.rows)) * shape.wide + Math.abs(columns - rows * W.ratio) * W.square;
   };
 }

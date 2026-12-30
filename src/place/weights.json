@@ -1,5 +1,5 @@
 {
-  "grid": { "length": 2, "bend": 3, "backward": 7, "aside": 3, "through": 30, "intruder": 40, "up": 8, "join": 1, "turn": 2, "apart": 4, "cross": 8, "square": 0.5, "ratio": 1.3 },
+  "grid": { "length": 2, "bend": 3, "backward": 7, "aside": 3, "through": 30, "intruder": 40, "up": 8, "join": 1, "turn": 2, "apart": 4, "cross": 8, "square": 0.5, "tower": 1, "ratio": 1.3 },
   "lines": { "crossing": 30, "sharedEnd": 24, "blocked": 60, "corner": 1, "perCost": 260, "near": 14 },
   "free": { "columns": 5, "rows": 4, "wide": 5, "window": 40, "judged": 8000, "finals": 60 },
   "column": { "columns": 5, "rows": 8, "wide": 12, "window": 80, "judged": 2500, "finals": 25, "object": 132 },

@@ -96,3 +96,14 @@ test('the random numbers repeat and the curve is close to e^-x', () => {
   for (const x of [0, 0.1, 1, 3]) assert.ok(Math.abs(decay(x) - Math.exp(-x)) < 0.003, `${x}`);
   assert.equal(decay(5000), 0);
 });
+const chainOf = (count: number) => {
+  const ids = Array.from({ length: count }, (_, i) => `step${i}`);
+  return figure(ids.map(icon), ids.slice(1).map((id, i): [string, string] => [ids[i]!, id]));
+};
+test('a short chain is a row, not a tower', () => {
+  for (const count of [3, 4])
+    assert.deepEqual([...passes(chainOf(count)).cells.values()], Array.from({ length: count }, (_, col) => ({ col, row: 0 })));
+});
+test('a chain in a column uses its width', () => {
+  for (const count of [3, 4, 5, 6]) assert.equal(new Set([...passes(chainOf(count), 720).cells.values()].map(c => c.col)).size, 2, `${count} objects`);
+});
