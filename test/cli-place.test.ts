@@ -124,10 +124,12 @@ test('a spec changed while its positions are looked for is not written over', ()
 test('a linked spec stays a link, and nothing is left beside it', () => {
   const folder = mkdtempSync(join(tmp, 'link-'));
   writeFileSync(join(folder, 'real.json'), JSON.stringify(unplaced('newsletter')), { mode: 0o640 });
+  // Windows has no such modes, so what counts is that it stays as it was
+  const { mode } = statSync(join(folder, 'real.json'));
   symlinkSync('real.json', join(folder, 'link.json'));
   assert.equal(run('place', join(folder, 'link.json')).status, 0);
   assert.deepEqual(readdirSync(folder).toSorted(), ['link.json', 'real.json']);
   assert.ok(lstatSync(join(folder, 'link.json')).isSymbolicLink());
-  assert.equal(statSync(join(folder, 'real.json')).mode & 0o777, 0o640);
+  assert.equal(statSync(join(folder, 'real.json')).mode, mode);
   assert.ok(JSON.parse(readFileSync(join(folder, 'real.json'), 'utf8')).layout.wide);
 });
