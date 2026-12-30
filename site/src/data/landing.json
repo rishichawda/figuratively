@@ -43,6 +43,7 @@
   "facts": [
     "Claude Code and SKILL.md agents",
     "Fonts embedded in SVG",
+    "Finds the layout itself",
     "Alt text included",
     "Fails on overlaps and low contrast"
   ],
@@ -59,15 +60,15 @@
       },
       {
         "name": "The agent writes a spec",
-        "note": "It turns your sentence into a short JSON file. You can edit it later if you like.",
+        "note": "It lists the parts and how they connect in a short JSON file. You can edit it later.",
         "window": "tip.json",
         "code": "{\n  \"meta\": { \"motion\": \"story\" },\n  \"nodes\": [\n    { \"id\": \"fact\", \"kind\": \"checklist\",\n      \"title\": \"Fact check\" }, …\n  ],\n  \"edges\": [\n    { \"from\": \"edit\", \"to\": \"fact\",\n      \"line\": \"arrow\" }, …\n  ],\n  \"steps\": [\n    { \"node\": \"fact\", \"caption\":\n        \"Every name gets checked.\" }\n  ]\n}"
       },
       {
-        "name": "The agent checks it",
-        "note": "It runs the check and fixes each finding before you see the figure.",
+        "name": "The agent places and checks it",
+        "note": "One command finds a position for every part. Another checks the figure before you see it.",
         "window": "terminal",
-        "code": "$ figuratively lint tip.json\ncues: meta.alt is empty\nnarrow: the figure is 403 px wide; it has to fit 320 px. Drawn objects seldom fit side by side there: give each a row of its own in layout.narrow\n\n# the agent edits the spec, then\n$ figuratively check tip.json\n# no output: it passes"
+        "code": "$ figuratively place tip.json\nplaced 7 objects: 853 x 1188 px, 0 crossings\n\n$ figuratively check tip.json\n# no output: it passes"
       }
     ]
   },
