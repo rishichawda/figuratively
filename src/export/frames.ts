@@ -1,6 +1,7 @@
 import type { Page } from 'playwright-core';
 import { openBrowser } from '../lint/browser.ts';
 import { unmoving } from '../render/still.ts';
+import type { Fit } from '../spec/types.ts';
 
 export class ExportError extends Error {
   override name = 'ExportError';
@@ -27,14 +28,14 @@ function sizeOf(svg: string, across: number, down: number): Size {
 export const frameSize = (svg: string): Size => sizeOf(svg, 4, 2);
 
 /** Opens a figure in Chrome, alone on a page of the given size, and hands the page to `use`. */
-async function onPage<T>(svg: string, viewport: Size, scale: number, use: (page: Page) => Promise<T>): Promise<T> {
+async function onPage<T>(svg: string, viewport: Size, scale: number, use: (page: Page) => Promise<T>, css = ''): Promise<T> {
   const browser = await openBrowser();
   try {
     const page = await browser.newPage({ viewport, deviceScaleFactor: scale });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     // the padding added to the sides takes the figure's own background
     // paused from the first paint, or a busy machine captures a frame from before the pause
-    await page.setContent(`<body style="margin:0"><style>*{animation-play-state:paused !important}</style>${svg}</body>`);
+    await page.setContent(`<body style="margin:0"><style>*{animation-play-state:paused !important}${css}</style>${svg}</body>`);
     await page.evaluate(async () => {
       const doc = (globalThis as any).document;
       await doc.fonts.ready;
@@ -52,6 +53,17 @@ async function onPage<T>(svg: string, viewport: Size, scale: number, use: (page:
 /** A figure at rest as one PNG image, at twice its size so that text stays sharp. */
 export const picture = (svg: string): Promise<Buffer> =>
   onPage(unmoving(svg) ?? svg, sizeOf(svg, 1, 1), 2, page => page.screenshot({ type: 'png' }));
+
+/** What a reader sees of a figure in a column it is too wide for. `svg` is the phone figure for `phone`, else the wide one. */
+export function fitPicture(svg: string, fit: Fit, column: number): Promise<Buffer> {
+  const figure = sizeOf(svg, 1, 1);
+  const width = Math.round(column);
+  const shrunk = fit === 'shrink';
+  const height = shrunk ? Math.ceil((figure.height * width) / figure.width) : figure.height;
+  // the page cuts off what the reader would have to scroll to
+  const css = `body{overflow:hidden}${shrunk ? 'svg{display:block;width:100%;height:auto}' : ''}`;
+  return onPage(unmoving(svg) ?? svg, { width, height }, 2, page => page.screenshot({ type: 'png' }), css);
+}
 
 export async function frames(svg: string, seconds: number, fps = 20): Promise<Frames> {
   mustMove(seconds);

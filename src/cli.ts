@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkFfmpeg, encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
-import { ExportError, frames, frameSize, mustMove, picture } from './export/frames.ts';
+import { ExportError, fitPicture, frames, frameSize, mustMove, picture } from './export/frames.ts';
 import { encodeGif } from './export/gif.ts';
 import { checkMp4, encodeMp4 } from './export/mp4.ts';
 import { place, type Variant } from './layout/variant.ts';
@@ -13,12 +13,13 @@ import { placeDraft, PlacingError } from './place/place.ts';
 import { SpacingError } from './layout/spacing.ts';
 import { timeline } from './motion/timeline.ts';
 import { themePalette } from './theme/theme.ts';
-import type { Spec, Theme } from './spec/types.ts';
+import type { Fit, Spec, Theme } from './spec/types.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
 import { cues } from './lint/cues.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
 import { slots } from './lint/slots.ts';
 import { description, pictureSnippet } from './render/describe.ts';
+import { choices, fitAdvice, tooWide } from './render/fit.ts';
 import { unmoving } from './render/still.ts';
 import { renderSvg } from './render/svg.ts';
 import { loadDraft, loadSpec, SpecError } from './spec/load.ts';
@@ -56,12 +57,16 @@ function arguments_(): Arguments | string {
   return { command, path, out, format, encoder };
 }
 
-/** Makes one file per theme and variant from its SVG. They are written only when all of them are made. */
-async function photograph(spec: Spec, format: 'png' | VideoFormat, out: string, make: (svg: string, theme: Theme, variant: Variant) => Promise<Buffer>): Promise<void> {
+/** Makes one file per theme and variant from its SVG, and a picture of each of `fits`. They are written only when all of them are made. */
+async function photograph(spec: Spec, format: 'png' | VideoFormat, out: string, make: (svg: string, theme: Theme, variant: Variant) => Promise<Buffer>, fits: Fit[] = []): Promise<void> {
   const made: { file: string; bytes: Buffer }[] = [];
-  for (const theme of spec.meta.themes)
+  for (const theme of spec.meta.themes) {
+    const named = (suffix: string) => join(out, `${spec.meta.id}.${theme}${suffix}.${format}`);
     for (const variant of VARIANTS)
-      made.push({ file: join(out, `${spec.meta.id}.${theme}${variant === 'narrow' ? '.narrow' : ''}.${format}`), bytes: await make(await renderSvg(spec, theme, variant), theme, variant) });
+      made.push({ file: named(variant === 'narrow' ? '.narrow' : ''), bytes: await make(await renderSvg(spec, theme, variant), theme, variant) });
+    for (const fit of fits)
+      made.push({ file: named(`.${fit}`), bytes: await fitPicture(await renderSvg(spec, theme, fit === 'phone' ? 'narrow' : 'wide'), fit, spec.meta.column!) });
+  }
   mkdirSync(out, { recursive: true });
   for (const { file, bytes } of made) {
     writeFileSync(file, bytes);
@@ -84,6 +89,19 @@ async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpe
   });
 }
 
+/** Says how a figure that is too wide for its column can be shown, while nothing is chosen. */
+function advise(spec: Spec, pictured = false): void {
+  const advice = fitAdvice(figureOf(spec), figureOf(spec, 'light', 'narrow'));
+  if (advice) console.error(pictured ? advice : `${advice}\n"build --format png" makes a picture of each`);
+}
+
+/** What to picture for a figure that is too wide: the way chosen, or each there is. */
+function fitsOf(spec: Spec): Fit[] {
+  const wide = figureOf(spec);
+  if (!tooWide(wide)) return [];
+  return spec.meta.fit ? [spec.meta.fit] : choices(wide, figureOf(spec, 'light', 'narrow')).map(c => c.fit);
+}
+
 const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
 /** Writes the positions that are missing into the spec's own file. */
@@ -103,6 +121,7 @@ function fillIn(path: string): number {
   const { width } = figureOf(placed.spec).layout;
   writeFileSync(path, formatSpec(placed.spec));
   console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} px wide, ${counted(placed.crossings, 'crossing')}`);
+  advise(placed.spec);
   return 0;
 }
 
@@ -129,11 +148,13 @@ async function main(): Promise<number> {
     }
     if (args.command !== 'build') return 0;
     if (args.format === 'png') {
-      await photograph(spec, 'png', args.out, picture);
+      await photograph(spec, 'png', args.out, picture, fitsOf(spec));
+      advise(spec, true);
       return 0;
     }
     if (args.format !== 'svg') {
       await film(spec, args.format, args.encoder, args.out);
+      advise(spec);
       return 0;
     }
     mkdirSync(args.out, { recursive: true });
@@ -154,6 +175,7 @@ async function main(): Promise<number> {
     const about = join(args.out, `${spec.meta.id}.md`);
     writeFileSync(about, description(spec));
     console.log(about);
+    advise(spec);
     return 0;
   } catch (e) {
     // system errors carry `syscall`: an unwritable --out, a full disk
