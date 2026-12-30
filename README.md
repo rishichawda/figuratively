@@ -67,11 +67,33 @@ npm install -g figuratively@alpha
 ```
 
 ```sh
+figuratively place my-spec.json                              # finds a position for every object
 figuratively lint  my-spec.json                              # static checks
 figuratively check my-spec.json                              # the same, then in Chrome
 figuratively build my-spec.json --out ../figures
 figuratively build my-spec.json --format gif --out ../figures   # or png, mp4
 ```
+
+A spec names the things and what joins them:
+
+```json
+{
+  "meta": { "id": "backup", "title": "Nightly backup", "alt": "The app writes to a database, which is copied to storage every night.", "themes": ["light"] },
+  "nodes": [
+    { "id": "app", "kind": "browser", "title": "App", "lines": [] },
+    { "id": "data", "kind": "database", "title": "Database", "lines": ["one row per order"], "detail": { "table": "orders" } },
+    { "id": "copy", "kind": "bucket", "title": "Storage", "lines": ["kept 30 days"], "detail": { "name": "copies" } }
+  ],
+  "edges": [
+    { "from": "app", "to": "data", "label": "saves", "line": "arrow", "show": true },
+    { "from": "data", "to": "copy", "label": "every night", "line": "dashed", "show": true }
+  ]
+}
+```
+
+`place` writes the positions into the file, for the wide figure and the 320 px one. Change any of them by hand; an object that has a position keeps its place beside the others.
+
+Set `meta.column` to the width of the page's column. When no placement fits it, `meta.fit` says what the snippet does: `scroll` puts the figure in a box that scrolls sideways, `shrink` makes all of it fit, `phone` shows the 320 px figure. `build --format png` makes a picture of each to choose from.
 
 `check`, pictures and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A GIF or MP4 build writes the videos only, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`; a PNG build writes only the pictures, a moving figure at rest. Run `build` without `--format` for the SVGs. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
 
@@ -95,7 +117,6 @@ const svg = await renderSvg(spec, 'light');
 ## Future scope
 
 - **More diagram types.** Today it draws parts and connections: flows, architectures, loops, lifecycles. Sequence, class, entity and Gantt diagrams are not covered.
-- **Automatic placement.** Today things are placed on a grid in the spec.
 - **More room inside objects.** Terminal lines, switch ports, app and checklist rows are 1 to 3 each, with short text.
 - **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show`.
 - **Notes and steps together.** Today a figure has one or the other.

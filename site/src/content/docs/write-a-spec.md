@@ -33,7 +33,13 @@ An edge joins two things. Its `label` is read by screen readers. Add `"show": tr
 | `arrow` | a line with a solid head | a step, or a direction |
 | `dashed` | a dashed line with an open head | this happens sometimes, or later: a retry, a reminder, going round again |
 
-## Place them twice
+## Place them
+
+A spec needs no positions. One command finds them and writes them into the file:
+
+```sh title="terminal"
+figuratively place figure.json
+```
 
 `layout.wide` puts each node on a grid. `layout.narrow` is a second layout for the 320 px figure, usually one column.
 
@@ -43,6 +49,20 @@ An edge joins two things. Its `label` is read by screen readers. Add `"show": tr
   "narrow": { "at": { "ag": { "col": 0, "row": 1 }, "web": { "col": 0, "row": 2 } } }
 }
 ```
+
+Change any position by hand. When you add an object, run `place` again: it finds a spot for the new one, and the others keep their order. Remove `layout` to place everything anew.
+
+## Fit the column
+
+Set `meta.column` to the width of your article column in px, and `place` looks for a figure that fits. Some figures need more room. Then `meta.fit` says what the HTML snippet does:
+
+| `fit` | The reader sees | Good where |
+|---|---|---|
+| `scroll` | the figure at full size, in a box that scrolls sideways | the page is your own HTML |
+| `shrink` | all of it, smaller; its text may not go below 7.5 px | styles are removed, or only an image is allowed |
+| `phone` | the 320 px figure | the text would get too small |
+
+`figuratively build figure.json --format png` makes a picture of each, so you can choose by looking. Without `meta.fit` the snippet shows the 320 px figure. Where the figure fits, `meta.fit` changes nothing.
 
 ## Check and build
 

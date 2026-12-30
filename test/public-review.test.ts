@@ -10,8 +10,8 @@ test('the skill asks for a draft alt before the first check', () => {
 });
 
 test('the skill says what happens to a wide figure that does not fit', () => {
-  assert.match(skill(), /names only `.narrow` files/);
-  assert.match(skill(), /two columns/);
+  assert.match(skill(), /snippet shows only the narrow figure \| .*`meta\.fit`/);
+  assert.match(skill(), /fewer objects, or two figures/);
 });
 
 test('the Lucide licence is given in full, with the Feather part', () => {

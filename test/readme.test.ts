@@ -5,7 +5,9 @@ import { partSvg } from '../scripts/site-parts.ts';
 import { unmoving } from '../src/render/still.ts';
 import { themePalette } from '../src/theme/theme.ts';
 import { renderSvg } from '../src/render/svg.ts';
-import { parseSpec } from '../src/spec/load.ts';
+import { parseDraft, parseSpec } from '../src/spec/load.ts';
+import { placeDraft } from '../src/place/place.ts';
+import { lint } from '../src/lint/lint.ts';
 
 const at = (path: string) => new URL(`../${path}`, import.meta.url);
 const read = (path: string) => readFileSync(at(path), 'utf8');
@@ -92,4 +94,21 @@ test('the main figure of the README is the narrow one on a phone', () => {
 });
 test('CONTRIBUTING says that a stale gallery fails the tests', () => {
   assert.match(read('CONTRIBUTING.md'), /tests fail while `gallery\/` is out of date/);
+});
+test('the README explains placement with an example that works', () => {
+  const readme = read('README.md');
+  for (const word of ['figuratively place', '`meta.fit`', '`scroll`', '`shrink`', '`phone`']) assert.ok(readme.includes(word), word);
+  assert.doesNotMatch(readme.split('\n## Future scope')[1]!, /placement|placed on a grid/i);
+  const examples = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(m => JSON.parse(m[1]!));
+  assert.equal(examples.length, 1);
+  assert.equal(examples[0].layout, undefined);
+  const placed = placeDraft(parseDraft(examples[0]))!;
+  assert.deepEqual([placed.count, placed.crossings, lint(placed.spec)], [examples[0].nodes.length, 0, []]);
+});
+test('the site names every command and every fit', () => {
+  const page = (name: string) => read(`site/src/content/docs/${name}.md`);
+  for (const [, command] of read('src/cli.ts').matchAll(/^(?:const USAGE = `usage:| {6}) figuratively (\w+) </gm)) assert.ok(page('command-line').includes(`| \`${command}\` |`), command);
+  for (const fit of ['scroll', 'shrink', 'phone']) assert.ok(page('write-a-spec').includes(`| \`${fit}\` |`), fit);
+  for (const name of ['placeDraft', 'parseDraft', 'loadDraft', 'formatSpec', 'PlacingError']) assert.ok(page('use-from-code').includes(`| \`${name}`), name);
+  assert.match(page('write-a-spec'), /^## Place them$/m);
 });

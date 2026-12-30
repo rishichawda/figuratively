@@ -16,6 +16,15 @@ Each finding starts with the gate that raised it and names what to change. A fin
 | `a step on "a" has no caption` | Write the caption |
 | `the note on "a" is empty` | Write the note or remove it |
 
+## layout
+
+| Message | Change |
+|---|---|
+| `no position for "a"` | Run `figuratively place` |
+| `no free place for "a" beside the others` | Move one of the others, or remove `layout` and run `place` again |
+| `these connections stay blocked` | Draw fewer connections or objects, or split the figure |
+| `the phone figure cannot hold "a"` | Shorten its text, or take a group away |
+
 ## geometry and spacing
 
 | Message | Change |
@@ -31,6 +40,7 @@ Each finding starts with the gate that raised it and names what to change. A fin
 |---|---|
 | `"text" is too wide for its slot` | Shorten the detail text |
 | `shows at 11.0 px at 320 px wide; 13 px is the minimum` | Use fewer columns |
+| `with "fit": "shrink" the smallest text shows at 6.9 px` | Set `meta.fit` to `scroll` or `phone`, or draw fewer objects |
 
 ## contrast
 
@@ -42,4 +52,4 @@ Each finding starts with the gate that raised it and names what to change. A fin
 
 | Message | Change |
 |---|---|
-| `there is no narrow layout (layout.narrow)` | Add `layout.narrow` |
+| `there is no narrow layout (layout.narrow)` | Run `figuratively place` |

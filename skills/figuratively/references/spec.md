@@ -10,7 +10,7 @@ The schema is `schema/figure.schema.json`. A working example is `examples/scale-
 | `nodes` | The things drawn |
 | `edges` | Cables or arrows between them |
 | `groups` | Containers, optional |
-| `layout` | `wide`, and `narrow` |
+| `layout` | Positions: `wide`, and `narrow`. `figuratively place` fills in what is missing |
 | `notes` | Numbered remarks, optional |
 | `steps` | Captions of a story, optional; not together with `notes` |
 
@@ -80,6 +80,8 @@ Drawn in both figures, so the members have to be neighbours in `layout.narrow` t
 - `platform`: things stand on it.
 
 ## `layout`
+
+Leave it out, or leave out single objects, and `figuratively place` writes the missing positions into the file. It also sets `turn` on the connections of the objects it places. `check` and `build` need every position.
 
 - `wide`: for every node, `col` and `row`. Empty rows and columns close up. `row` 0.5 sits halfway between rows 0 and 1. A fraction in `col` is not half a step: it makes a column of its own between the two.
 - `narrow`: `at` (the same, for the 320 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind, the same `detail`, and the same cables with the same `line`. A cable that would cross something goes around it.

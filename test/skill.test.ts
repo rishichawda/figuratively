@@ -32,6 +32,20 @@ test('every figure command in the skill exists', () => {
     for (const flag of rest!.match(/--[a-z]+/g) ?? []) assert.ok(usage.includes(`[${flag} `), flag);
   }
 });
+test('the skill places, then checks, then builds', () => {
+  const skill = read('skills/figuratively/SKILL.md');
+  const at = ['place', 'check', 'build'].map(command => skill.indexOf(`figuratively.mjs" ${command} figures/figure.json`));
+  assert.ok(at[0]! > 0 && at[0]! < at[1]! && at[1]! < at[2]!, String(at));
+  // positions are found, not asked for
+  assert.match(skill, /Leave out `layout`/);
+});
+test('the skill says how to choose for a figure that is too wide', () => {
+  const [, section = ''] = read('skills/figuratively/SKILL.md').split('\n## When it is too wide\n');
+  const [text = ''] = section.split('\n## ');
+  const order = ['What the user said wins', '1. ', '2. ', 'fewer objects, or two figures'].map(mark => text.indexOf(mark));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
+  for (const fit of ['scroll', 'shrink', 'phone']) assert.ok(text.includes(`\`${fit}\``), fit);
+});
 test('the skill needs nothing installed and no checkout', () => {
   const skill = read('skills/figuratively/SKILL.md');
   assert.doesNotMatch(skill, /npm (install|run)|npx|dist\/cli|repository root|checkout/);
