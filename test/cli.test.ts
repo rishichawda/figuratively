@@ -47,6 +47,13 @@ test('usage', () => {
     assert.match(r.stderr, /usage: figuratively place/);
   }
 });
+test('asking for help is not an error', () => {
+  for (const flag of ['--help', '-h']) {
+    const r = run(flag);
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /^usage: figuratively place/);
+  }
+});
 test('an option that would do nothing is a usage error naming it', () => {
   const lab = fileURLToPath(example);
   for (const [args, why] of [

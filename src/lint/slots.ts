@@ -12,8 +12,9 @@ export function slots(spec: Draft): Finding[] {
     const text = clean(slot.text);
     const missing = missingGlyphs(text, slot.face);
     if (missing.length) return [{ gate: 'type', ids: [id], message: `node "${node.id}": the font has no glyph for some of "${text}"` }];
-    if (textWidth(text, slot.face, slot.size ?? tokens.type.mono.size) > slot.max)
-      return [{ gate: 'type', ids: [id], message: `node "${node.id}": "${text}" is too wide for its slot` }];
+    const width = textWidth(text, slot.face, slot.size ?? tokens.type.mono.size);
+    if (width > slot.max)
+      return [{ gate: 'type', ids: [id], message: `node "${node.id}": "${text}" is too wide for its slot; about ${Math.floor((slot.max / width) * [...text].length)} characters fit` }];
     return [];
   }));
 }

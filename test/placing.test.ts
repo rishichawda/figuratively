@@ -8,6 +8,7 @@ import { figureOf, lint } from '../src/lint/lint.ts';
 import { shapesOf, type Box } from '../src/objects/index.ts';
 import type { NodeSpec } from '../src/spec/types.ts';
 import { parseSpec } from '../src/spec/load.ts';
+import { spec as lab } from './helpers.ts';
 
 /** A column of nodes joined top to bottom; the same in both layouts. */
 function column(kinds: Record<string, [kind: string, detail: object]>, extra: object = {}) {
@@ -102,4 +103,12 @@ test('a narrow figure with things side by side is told to use one column', () =>
   const s = column({ a: ['terminal', { lines: ['$ ls'] }], b: ['terminal', { lines: ['$ ls'] }] });
   s.layout.narrow!.at.b = { col: 1, row: 0 };
   assert.match(lint(s).find(f => f.gate === 'narrow')!.message, /has to fit 320 px\. Drawn objects seldom fit side by side there: give each a row of its own in layout\.narrow/);
+});
+test('walls that make a phone figure too wide are named, not a text that fits', () => {
+  const s = lab();
+  delete s.layout.narrow!.stacks;
+  s.layout.narrow!.at = Object.fromEntries(s.nodes.map((n, row) => [n.id, { col: 0, row }]));
+  const { message } = lint(s).find(f => f.gate === 'narrow')!;
+  assert.doesNotMatch(message, /shorten its text/);
+  assert.match(message, /the groups around its objects/);
 });

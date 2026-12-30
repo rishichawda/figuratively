@@ -250,10 +250,12 @@ function fit(l: Layout, width: number): Layout {
   {
     const widest = [...l.nodes.values()].reduce((a, b) => (b.box.w > a.box.w ? b : a));
     // text wider than the canvas is the trouble even in one column
-    const beside = widest.box.w + 2 * margin <= width && [...l.nodes.values()].some(a => [...l.nodes.values()].some(b => a.box.x + a.box.w <= b.box.x));
+    const alone = widest.box.w + 2 * margin <= width;
+    const beside = alone && [...l.nodes.values()].some(a => [...l.nodes.values()].some(b => a.box.x + a.box.w <= b.box.x));
     throw new SpacingError(`the figure is ${Math.ceil(all.w + 2 * margin)} px wide; it has to fit ${width} px. `
       + (beside ? 'Drawn objects seldom fit side by side there: give each a row of its own in layout.narrow'
-        : `"${widest.id}" is ${Math.ceil(widest.box.w)} px wide; shorten its text`));
+        : alone ? 'It is the groups around its objects; shorten their titles, or take one away'
+          : `"${widest.id}" is ${Math.ceil(widest.box.w)} px wide; shorten its text`));
   }
   move(l, (width - all.w) / 2, margin);
   return { ...l, width, height: all.h + 2 * margin };

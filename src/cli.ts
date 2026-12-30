@@ -32,6 +32,10 @@ const USAGE = `usage: figuratively place <spec.json>
        figuratively check <spec.json>
        figuratively --version`;
 
+if (process.argv[2] === '--help' || process.argv[2] === '-h') {
+  console.log(USAGE);
+  process.exit(0);
+}
 if (process.argv[2] === '--version') {
   console.log(pkg.version);
   process.exit(0);
@@ -137,7 +141,7 @@ function fillIn(path: string): number {
     console.log('nothing to place: every object has a position');
     return 0;
   }
-  const { width } = figureOf(placed.spec).layout;
+  const { width, height } = figureOf(placed.spec).layout;
   // everything that can fail comes before the write
   const advice = adviceOn(placed.spec);
   if (readFileSync(path, 'utf8') !== before) {
@@ -145,7 +149,7 @@ function fillIn(path: string): number {
     return 1;
   }
   replace(path, formatSpec(placed.spec));
-  console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} px wide, ${counted(placed.crossings, 'crossing')}`);
+  console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} x ${Math.round(height)} px, ${counted(placed.crossings, 'crossing')}`);
   if (advice) console.error(advice);
   return 0;
 }

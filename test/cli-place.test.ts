@@ -28,14 +28,14 @@ test('place fills in positions, and the result passes lint', () => {
   const file = write(unplaced('library-loan'));
   const r = run('place', file);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^placed 5 objects: \d+ px wide, 0 crossings\n$/);
+  assert.match(r.stdout, /^placed 5 objects: \d+ x \d+ px, 0 crossings\n$/);
   assert.equal(run('lint', file).status, 0);
   const before = readFileSync(file, 'utf8');
   assert.equal(run('place', file).stdout, 'nothing to place: every object has a position\n');
   assert.equal(readFileSync(file, 'utf8'), before);
 });
 test('one object is one object', () => {
-  assert.match(run('place', write(figure(['a'], []))).stdout, /^placed 1 object: \d+ px wide, 0 crossings\n$/);
+  assert.match(run('place', write(figure(['a'], []))).stdout, /^placed 1 object: \d+ x \d+ px, 0 crossings\n$/);
 });
 test('build says what to run when a position is missing', () => {
   const file = write(unplaced('library-loan'));
@@ -100,6 +100,14 @@ test('nothing is written when the phone figure cannot be drawn', () => {
   assert.equal(stdout, '');
   assert.match(stderr, /layout\.narrow/);
   assert.equal(readFileSync(file, 'utf8'), before);
+});
+test('the size of the figure is named, its height too', () => {
+  assert.match(run('place', write(unplaced('newsletter'))).stdout, /^placed \d+ objects: \d+ x \d+ px, 0 crossings\n$/);
+});
+test('text that is too wide says how much fits', () => {
+  const loan = unplaced('library-loan');
+  loan.nodes.find((n: any) => n.id === 'loan').detail.value = 'twenty-one days';
+  assert.match(run('place', write(loan)).stderr, /"twenty-one days" is too wide for its slot; about \d+ characters fit/);
 });
 test('a spec changed while its positions are looked for is not written over', () => {
   const file = write(unplaced('support-desk'));

@@ -18,7 +18,7 @@ The schema is `schema/figure.schema.json`. A working example is `examples/scale-
 
 - `id`: file name stem; letters, digits, `-`, `_`.
 - `title`: the name of the figure. `alt`: what a reader who cannot see it needs.
-- `themes`: any of `light`, `dusk`, `mono`, each once.
+- `themes`: any of `light` (colour on a light page), `dusk` (colour on a dark page), `mono` (greys on a light page), each once.
 - `column`: width of the article column in px, 320 or more. A wide figure too big for it is left out of the snippet, unless `fit` says otherwise.
 - `fit`: how to show a wide figure that is too big for `column`. `scroll` keeps its size in a box that scrolls sideways, `shrink` makes all of it fit (its text may not go below 7.5 px), `phone` shows the phone figure. Each links to the wide figure. It does nothing where the figure fits.
 - `motion`: `none`, `flow`, `story` (needs `steps`) or `ambient`.
