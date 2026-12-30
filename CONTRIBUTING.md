@@ -2,7 +2,7 @@
 
 ## Branches
 
-`main` holds the released version: the site is built from it and the skill is installed from it. Open pull requests against `dev`. After a release is live on npm, `main` moves to `dev`. A documentation fix that is true of the released version can go to `main` first, and is then merged into `dev`.
+`main` holds the released version: the site is built from it and the skill is installed from it. Open pull requests against `dev`. At a release, `main` moves to `dev` before the tag. A documentation fix that is true of the released version can go to `main` first, and is then merged into `dev`.
 
 ## Before a change
 
@@ -23,7 +23,7 @@
 
 ## A release
 
-Push a signed tag before making the release. Without one, `gh release create` makes a plain tag, and the `publish` workflow refuses it. For version 1.2.3, on the commit to release:
+Run the `release` workflow on `dev` and move `main` to the result. Then push a signed tag before making the release. Without one, `gh release create` makes a plain tag, and the `publish` workflow refuses it. For version 1.2.3, on the commit to release:
 
 ```sh
 git tag -s v1.2.3 -m 1.2.3
