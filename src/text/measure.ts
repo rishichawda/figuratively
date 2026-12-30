@@ -36,15 +36,32 @@ function shaped(text: string, face: Face) {
   return buffer;
 }
 
+/** Answers already worked out, by face and text; `place` asks for the same texts thousands of times. */
+function remembered<T>(answer: (text: string, face: Face) => T): (text: string, face: Face) => T {
+  const known = new Map<string, T>();
+  return (text, face) => {
+    const key = `${face} ${text}`;
+    let value = known.get(key);
+    if (value === undefined) {
+      // a program that draws figure after figure must not keep every text it ever saw
+      if (known.size >= 10_000) known.clear();
+      known.set(key, (value = answer(text, face)));
+    }
+    return value;
+  };
+}
+
+const unitsWide = remembered((text, face) => shaped(text, face).getGlyphPositions().reduce((sum, p) => sum + p.xAdvance, 0));
+const isMissing = remembered((char, face) => shaped(char, face).getGlyphInfos().some(g => g.codepoint === 0));
+
 export const fontBytes = (face: Face): Buffer => load(face).bytes;
 
 export function textWidth(text: string, face: Face, size: number): number {
   if (!text) return 0;
-  const units = shaped(text, face).getGlyphPositions().reduce((sum, p) => sum + p.xAdvance, 0);
-  return (units * size) / load(face).upem;
+  return (unitsWide(text, face) * size) / load(face).upem;
 }
 
 /** Characters of `text` that the font has no glyph for, each once. */
 export function missingGlyphs(text: string, face: Face): string[] {
-  return [...new Set(text)].filter(char => shaped(char, face).getGlyphInfos().some(g => g.codepoint === 0));
+  return [...new Set(text)].filter(char => isMissing(char, face));
 }
