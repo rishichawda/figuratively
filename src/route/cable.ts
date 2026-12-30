@@ -207,6 +207,22 @@ function attempt(l: Layout, edge: EdgeSpec, i: number, turn: EdgeSpec['turn'], {
   return obstacle(l, edge, middle) ? { path, problem } : { path: middle };
 }
 
+export interface Way { turn?: EdgeSpec['turn']; samples: Point[]; from: Point; to: Point }
+
+/** For each edge, every way to draw it that hits nothing: straight, and round either corner. None means it is blocked. */
+export function ways(edges: EdgeSpec[], l: Layout): Way[][] {
+  const straight = edges.map(({ turn: _turn, ...e }): EdgeSpec => e);
+  const spread = fractions(straight, l, new Set());
+  // a corner sets off from another side, where the places of the straight lines say nothing
+  const middle: Spread = { parted: new Map(), even: new Map() };
+  return straight.map((edge, i) => ([undefined, 'across-down', 'down-across'] as const).flatMap(turn => {
+    const drawn = attempt(l, edge, i, turn, turn ? middle : spread);
+    if (!drawn || drawn.problem) return [];
+    const { samples, from, to } = drawn.path;
+    return [{ ...(turn ? { turn } : {}), samples, from, to }];
+  }));
+}
+
 export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   const round = new Set<EdgeSpec>();
   let spread = fractions(edges, l, round);
