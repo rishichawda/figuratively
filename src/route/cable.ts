@@ -4,7 +4,7 @@ import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
-import { attach, target, turnEnds, type Point, type Side } from './ports.ts';
+import { attach, isLevel, port, target, turnEnds, type Point, type Side } from './ports.ts';
 import { arrow, endBox, isArrow, leg, reach, type Arrow, type Shape } from './arrow.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
@@ -16,23 +16,22 @@ const SAMPLES = 50;
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-/** `fraction` is how far along the side the port sits. */
-function port(b: Box, side: Side, fraction: number): Point {
-  if (side === 'left' || side === 'right') return { x: side === 'left' ? b.x : b.x + b.w, y: b.y + b.h * fraction };
-  return { x: b.x + b.w * fraction, y: side === 'top' ? b.y : b.y + b.h };
-}
+/** How far along its side each edge end sits, by end: `parted` first, `even` for a line that would hit something there. */
+interface Spread { parted: Map<string, number>; even: Map<string, number> }
+
+const endKey = (i: number, into: boolean) => `${i}:${into ? 'to' : 'from'}`;
 
 /** Where each edge end sits on its side: the middle for objects (apart for opposite pairs), spread out along a container wall. Edges in `round` leave by another side. */
-function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Map<string, number> {
+function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Spread {
   const walls = new Map<string, { key: string; order: number }[]>();
   for (const [i, e] of edges.entries()) {
     if (e.turn || round.has(e)) continue;
     const { fromSide, toSide } = attach(l, e.from, e.to);
-    for (const [end, other, side, key] of [[e.from, e.to, fromSide, `${i}:from`], [e.to, e.from, toSide, `${i}:to`]] as const) {
+    for (const [end, other, side, key] of [[e.from, e.to, fromSide, endKey(i, false)], [e.to, e.from, toSide, endKey(i, true)]] as const) {
       if (!l.groups.has(end)) continue;
       const at = centre(target(l, other));
       const wall = `${end}:${side}`;
-      walls.set(wall, [...(walls.get(wall) ?? []), { key, order: side === 'left' || side === 'right' ? at.y : at.x }]);
+      walls.set(wall, [...(walls.get(wall) ?? []), { key, order: isLevel(side) ? at.y : at.x }]);
     }
   }
   const out = new Map<string, number>();
@@ -40,10 +39,48 @@ function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Map<stri
     ends.sort((a, b) => a.order - b.order).forEach((end, i) => out.set(end.key, (i + 1) / (ends.length + 1)));
   // a cable and its return would otherwise draw one path; arrows go further apart, for a label between two heads
   for (const [i, e] of edges.entries()) {
-    if (round.has(e) || !edges.some(o => o.from === e.to && o.to === e.from && !round.has(o))) continue;
-    const part = isArrow(e) ? 1 / 4 : 1 / 3;
-    for (const [end, key] of [[e.from, `${i}:from`], [e.to, `${i}:to`]] as const)
-      if (!l.groups.has(end)) out.set(key, e.from < e.to ? part : 1 - part);
+    if (e.turn || round.has(e) || !edges.some(o => o.from === e.to && o.to === e.from && !round.has(o))) continue;
+    const { a, b, fromSide } = attach(l, e.from, e.to);
+    const [long, wide] = [a, b].map(box => (isLevel(fromSide) ? box.h : box.w)) as [number, number];
+    // as far from the middle at both ends, so that the line is straight between objects of different size
+    const off = (isArrow(e) ? 1 / 4 : 1 / 6) * Math.min(long, wide) * (e.from < e.to ? -1 : 1);
+    for (const [end, key, size] of [[e.from, endKey(i, false), long], [e.to, endKey(i, true), wide]] as const)
+      if (!l.groups.has(end)) out.set(key, 0.5 + off / size);
+  }
+  return { even: out, parted: partWays(edges, l, round, out) };
+}
+
+/** One end of an edge on a side of an object; `at` is where the middle of the other object is along that side. */
+interface End { i: number; into: boolean; id: string; other: string; side: Side; at: number }
+
+/** Where a line ends on one side of an object and another starts, a head would sit on the start: they go a third and two thirds along. */
+function partWays(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>, even: Map<string, number>): Map<string, number> {
+  const out = new Map(even);
+  const sides = new Map<string, End[]>();
+  for (const [i, e] of edges.entries()) {
+    if (round.has(e)) continue;
+    const { fromSide, toSide } = e.turn ? turnEnds(l, e.from, e.to, e.turn) : attach(l, e.from, e.to);
+    for (const [id, other, side, into] of [[e.from, e.to, fromSide, false], [e.to, e.from, toSide, true]] as const) {
+      if (l.groups.has(id)) continue;
+      const far = centre(target(l, other));
+      sides.set(`${id}:${side}`, [...(sides.get(`${id}:${side}`) ?? []), { i, into, id, other, side, at: isLevel(side) ? far.y : far.x }]);
+    }
+  }
+  const mean = (ends: End[]) => ends.reduce((sum, end) => sum + end.at, 0) / ends.length;
+  for (const all of sides.values()) {
+    const ends = all.filter(end => !out.has(endKey(end.i, end.into)));
+    const [into, away] = [ends.filter(end => end.into), ends.filter(end => !end.into)];
+    if (!into.length || !away.length) continue;
+    const intoFirst = mean(into) <= mean(away);
+    for (const { i, into, id, other, side, at } of ends) {
+      const part = into === intoFirst ? 1 / 3 : 2 / 3;
+      out.set(endKey(i, into), part);
+      const [near, far] = [target(l, id), target(l, other)];
+      const [middle, size, reached] = isLevel(side) ? [centre(near).y, near.h, far.h] : [centre(near).x, near.w, far.w];
+      // a line that runs level or upright stays so: its other end moves along
+      if (!edges[i]!.turn && !l.groups.has(other) && !out.has(endKey(i, !into)) && Math.abs(at - middle) < EPSILON)
+        out.set(endKey(i, !into), Math.min(0.8, Math.max(0.2, 0.5 + ((part - 0.5) * size) / reached)));
+    }
   }
   return out;
 }
@@ -56,11 +93,11 @@ const bezier = (p: number[], t: number): number => {
   return u * u * u * p[0]! + 3 * u * u * t * p[1]! + 3 * u * t * t * p[2]! + t * t * t * p[3]!;
 };
 
-interface Path { from: Point; to: Point; fromSide: Side; toSide: Side; level: boolean; d: string; samples: Point[]; end: Box; arrow?: Arrow }
+interface Path { from: Point; to: Point; fromSide: Side; toSide: Side; d: string; samples: Point[]; end: Box; arrow?: Arrow }
 
 /** A cable from edge to edge with its plug, or an arrow that stops short of both. */
 function ended(edge: EdgeSpec, from: Point, to: Point, fromSide: Side, toSide: Side, shape: Shape): Path {
-  const ends = { from, to, fromSide, toSide, level: fromSide === 'left' || fromSide === 'right' };
+  const ends = { from, to, fromSide, toSide };
   const { length, width } = tokens.plug;
   return isArrow(edge) ? { ...ends, ...arrow(edge, from, to, fromSide, toSide, shape) } : { ...ends, ...shape(from, to), end: endBox(to, toSide, length, width) };
 }
@@ -94,7 +131,7 @@ interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number 
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
 function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): { path: Path; taking: Lane } {
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
-  const [from, to] = [port(a, side, 0.5), port(b, side, 0.5)];
+  const [from, to] = [port(a, side), port(b, side)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
   const holds = (group: string, id: string) => within(l, group).includes(id);
   const passed = [
@@ -146,10 +183,28 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
   return undefined;
 }
 
-/** The single bend between two ends, before anything in its way is considered. */
-function direct(l: Layout, edge: EdgeSpec, i: number, spread: Map<string, number>): Path {
-  const { a, b, fromSide, toSide } = attach(l, edge.from, edge.to);
-  return ended(edge, port(a, fromSide, spread.get(`${i}:from`) ?? 0.5), port(b, toSide, spread.get(`${i}:to`) ?? 0.5), fromSide, toSide, bend(fromSide === 'left' || fromSide === 'right'));
+/** The single bend between two ends, or the quarter curve round a corner; none when there is no room for it. */
+function between(l: Layout, edge: EdgeSpec, i: number, turn: EdgeSpec['turn'], at: Map<string, number>): Path | undefined {
+  const path = ({ a, b, fromSide, toSide }: ReturnType<typeof attach>, shape: Shape) =>
+    ended(edge, port(a, fromSide, at.get(endKey(i, false))), port(b, toSide, at.get(endKey(i, true))), fromSide, toSide, shape);
+  if (turn) {
+    const ends = turnEnds(l, edge.from, edge.to, turn);
+    return Math.min(ends.x, ends.y) < leg(edge, tokens.space.minCableRun) - EPSILON ? undefined : path(ends, corner(turn === 'across-down'));
+  }
+  const ends = attach(l, edge.from, edge.to);
+  const [first, second] = ends.fromSide === 'right' || ends.fromSide === 'bottom' ? [ends.a, ends.b] : [ends.b, ends.a];
+  const level = isLevel(ends.fromSide);
+  const run = level ? second.x - first.x - first.w : second.y - first.y - first.h;
+  return run < tokens.space.minCableRun - EPSILON ? undefined : path(ends, bend(level));
+}
+
+/** One way to draw an edge, and what it would run into; none when there is no room for it. */
+function attempt(l: Layout, edge: EdgeSpec, i: number, turn: EdgeSpec['turn'], { parted, even }: Spread): { path: Path; problem?: string } | undefined {
+  const path = between(l, edge, i, turn, parted);
+  const problem = path && obstacle(l, edge, path);
+  if (!path || !problem) return path && { path };
+  const middle = between(l, edge, i, turn, even)!;
+  return obstacle(l, edge, middle) ? { path, problem } : { path: middle };
 }
 
 export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
@@ -158,7 +213,7 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   // an edge that goes round frees its place on the wall, which moves the ones that stay
   for (let before = -1; around && before < round.size; spread = fractions(edges, l, round)) {
     before = round.size;
-    const blocked = edges.filter((e, i) => !e.turn && !round.has(e) && obstacle(l, e, direct(l, e, i, spread)));
+    const blocked = edges.filter((e, i) => !e.turn && !round.has(e) && attempt(l, e, i, undefined, spread)?.problem);
     blocked.forEach(e => round.add(e));
   }
 
@@ -168,23 +223,14 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
   const routed = new Map<EdgeSpec, Cable>();
   const one = (edge: EdgeSpec, i: number): Cable => {
     const name = `edge ${edge.from}->${edge.to}`;
-    const cable = ({ level: _level, ...path }: Path): Cable => ({ id: `edge-${edge.from}.${edge.to}`, label: edge.label, ...path });
+    const cable = (path: Path): Cable => ({ id: `edge-${edge.from}.${edge.to}`, label: edge.label, ...path });
+    const drawn = attempt(l, edge, i, edge.turn, spread);
+    if (!drawn) throw new SpacingError(`${name}: ${edge.turn ? 'a corner cable needs its ends in different rows and columns' : 'no room for a cable between them'}`);
+    let { path: chosen, problem } = drawn;
     if (edge.turn) {
-      const ends = turnEnds(l, edge.from, edge.to, edge.turn);
-      if (Math.min(ends.x, ends.y) < leg(edge, tokens.space.minCableRun) - EPSILON)
-        throw new SpacingError(`${name}: a corner cable needs its ends in different rows and columns`);
-      const path = ended(edge, ends.from, ends.to, ends.fromSide, ends.toSide, corner(edge.turn === 'across-down'));
-      const why = obstacle(l, edge, path);
-      if (why) throw new SpacingError(`${name} ${why}`);
-      return cable(path);
+      if (problem) throw new SpacingError(`${name} ${problem}`);
+      return cable(chosen);
     }
-    const straight = direct(l, edge, i, spread);
-    const run = straight.level ? straight.to.x - straight.from.x : straight.to.y - straight.from.y;
-    if (run * (straight.fromSide === 'right' || straight.fromSide === 'bottom' ? 1 : -1) < tokens.space.minCableRun - EPSILON)
-      throw new SpacingError(`${name}: no room for a cable between them`);
-
-    let problem = obstacle(l, edge, straight);
-    let chosen = straight;
     let lanes = false;
     // two that meet at one object would share a port on the same side
     const meeting = (side: Side) => [...routed].filter(([e, c]) => c.fromSide === side && c.toSide === side
@@ -239,7 +285,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, paths: Map<Cable, Point[]>
   const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
   const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
   // far enough from the middle of the cable to clear its plug or head as well
-  const aside = (cable.toSide === 'left' || cable.toSide === 'right' ? cable.end.h : cable.end.w) / 2 + clear;
+  const aside = (isLevel(cable.toSide) ? cable.end.h : cable.end.w) / 2 + clear;
   const path = paths.get(cable)!;
   const places = SPOTS.flatMap(fraction => {
     const mid = along(cable.samples, fraction);

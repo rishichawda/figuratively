@@ -6,15 +6,18 @@ export type Side = 'left' | 'right' | 'top' | 'bottom';
 
 export interface Point { x: number; y: number }
 
-const middle = (b: Box, side: Side): Point =>
-  side === 'left' || side === 'right'
-    ? { x: side === 'left' ? b.x : b.x + b.w, y: b.y + b.h / 2 }
-    : { x: b.x + b.w / 2, y: side === 'top' ? b.y : b.y + b.h };
+export const isLevel = (side: Side): boolean => side === 'left' || side === 'right';
+
+/** `fraction` is how far along the side the port sits. */
+export const port = (b: Box, side: Side, fraction = 0.5): Point =>
+  isLevel(side)
+    ? { x: side === 'left' ? b.x : b.x + b.w, y: b.y + b.h * fraction }
+    : { x: b.x + b.w * fraction, y: side === 'top' ? b.y : b.y + b.h };
 
 /** A node as a cable from above or below meets it: from the top of the object to clear of its labels. */
 const standing = ({ art, box }: PlacedNode): Box => ({ x: art.x, y: art.y, w: art.w, h: box.y + box.h + tokens.space.labelGap - art.y });
 
-/** The ends of a corner cable; `across` sets off sideways and arrives from above or below. */
+/** The ends of a corner cable and the boxes they attach to; `across` sets off sideways and arrives from above or below. */
 export function turnEnds(l: Layout, from: string, to: string, turn: 'across-down' | 'down-across') {
   const [a, b] = [target(l, from), target(l, to)];
   const across = turn === 'across-down';
@@ -27,12 +30,12 @@ export function turnEnds(l: Layout, from: string, to: string, turn: 'across-down
     const node = l.nodes.get(id);
     return node && side === 'bottom' ? standing(node) : target(l, id);
   };
-  const start = middle(boxOf(from, fromSide), fromSide);
-  const end = middle(boxOf(to, toSide), toSide);
+  const boxes = { a: boxOf(from, fromSide), b: boxOf(to, toSide) };
+  const [start, end] = [port(boxes.a, fromSide), port(boxes.b, toSide)];
   // how far each leg runs the right way; negative when the nodes share a row or column
   const x = (end.x - start.x) * (right ? 1 : -1);
   const y = (end.y - start.y) * (below ? 1 : -1);
-  return { from: start, to: end, fromSide, toSide, x, y, right, below };
+  return { ...boxes, fromSide, toSide, x, y, right, below };
 }
 
 export function sides(a: Box, b: Box): [Side, Side] {
