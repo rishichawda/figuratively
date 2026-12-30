@@ -22,6 +22,8 @@ Each finding starts with the gate that raised it and names what to change. A fin
 |---|---|
 | `no position for "a"` | Run `figuratively place` |
 | `no free place for "a" beside the others` | Move one of the others, or remove `layout` and run `place` again |
+| `the positions there are do not work` | Move an object it names, or remove its position and run `place` again |
+| `the positions in "layout.narrow" cannot be drawn` | Remove `layout.narrow.at` and run `place` again; for `layout.wide`, remove `layout.wide` |
 | `these connections stay blocked` | Draw fewer connections or objects, or split the figure |
 | `the phone figure cannot hold "a"` | Shorten its text, or take a group away |
 

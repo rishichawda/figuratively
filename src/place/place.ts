@@ -1,4 +1,6 @@
 import { stacked } from '../layout/narrow.ts';
+import type { Variant } from '../layout/variant.ts';
+import { SpacingError } from '../layout/spacing.ts';
 import { figureOf, placing } from '../lint/lint.ts';
 import type { Draft, Spec } from '../spec/types.ts';
 import { estimator } from './estimate.ts';
@@ -14,11 +16,25 @@ export class PlacingError extends Error {
   override name = 'PlacingError';
 }
 
-/** `count` is how many objects got a position. */
+/** `count` is how many objects got a position in one figure or both. */
 export interface Placed { spec: Spec; count: number; crossings: number }
 
-const nothingFree = (ids: string[]) =>
-  new PlacingError(`no free place for ${ids.map(id => `"${id}"`).join(', ')} beside the others; move one of them, or delete "layout" to place everything anew`);
+/** No place for the objects `ids` beside the others in `kept`, whose own positions may be what is wrong. */
+function nothingFree(ids: string[], kept: Spec, variant: Variant): PlacingError {
+  const [fault] = placing(kept, variant);
+  if (fault) return new PlacingError(`the positions there are do not work: ${fault.message}`);
+  return new PlacingError(`no free place for ${ids.map(id => `"${id}"`).join(', ')} beside the others; move one of them, or delete "layout" to place everything anew`);
+}
+
+/** Refuses a figure with every position given that cannot be drawn, before anything else is placed. */
+function checkGiven(spec: Spec, variant: Variant): void {
+  try {
+    figureOf(spec, 'light', variant);
+  } catch (e) {
+    if (!(e instanceof SpacingError)) throw e;
+    throw new PlacingError(`the positions in "layout.${variant}" cannot be drawn: ${e.message}`);
+  }
+}
 
 const missingFrom = (nodes: { id: string }[], cells: Cells): string[] => nodes.map(n => n.id).filter(id => !cells.has(id));
 
@@ -41,7 +57,7 @@ function placeNarrow(draft: Draft): { spec: Spec; missing: string[] } {
   for (const id of missing) checkRoom(spec, id);
   if (given.size) {
     const found = fill(spec, given, { judge: judgeNarrow, accepts: ({ cells }) => !placing(withNarrow(draft, cells), 'narrow').length, columns: false });
-    if (!found) throw nothingFree(missing);
+    if (!found) throw nothingFree(missing, withNarrow(only(spec, new Set(given.keys())), given), 'narrow');
     return { spec: withNarrow(draft, found.cells), missing };
   }
   const cells = searchNarrow(draft);
@@ -75,7 +91,7 @@ function placeWide(draft: Draft): { spec: Spec; missing: string[] } {
       });
       if (found) return { spec: withPlaces(draft, found.cells, found.turns), missing };
     }
-    throw nothingFree(missing);
+    throw nothingFree(missing, withPlaces(only(draft, new Set(given.keys())), given, kept), 'wide');
   }
 
   let blocked: string[] = [];
@@ -94,6 +110,10 @@ export function placeDraft(draft: Draft): Placed | undefined {
   const narrow = placeNarrow(draft);
   const wide = placeWide(draft);
   if (!narrow.missing.length && !wide.missing.length) return undefined;
+  if (!wide.missing.length) checkGiven(wide.spec, 'wide');
+  if (!narrow.missing.length) checkGiven({ ...wide.spec, layout: { ...wide.spec.layout, narrow: narrow.spec.layout.narrow! } }, 'narrow');
+  const stacks = new Map((draft.layout?.narrow?.stacks ?? []).map(s => [s.id, s.members]));
+  const count = new Set([...wide.missing, ...narrow.missing.flatMap(id => stacks.get(id) ?? [id])]).size;
   const spec: Spec = { ...wide.spec, layout: { ...draft.layout, wide: wide.spec.layout.wide, narrow: narrow.spec.layout.narrow! } };
-  return { spec, count: wide.missing.length || narrow.missing.length, crossings: crossings(figureOf(spec).cables) };
+  return { spec, count, crossings: crossings(figureOf(spec).cables) };
 }

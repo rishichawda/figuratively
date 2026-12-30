@@ -91,8 +91,13 @@ async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpe
 
 /** Says how a figure that is too wide for its column can be shown, while nothing is chosen. */
 function advise(spec: Spec, pictured = false): void {
+  const advice = adviceOn(spec, pictured);
+  if (advice) console.error(advice);
+}
+
+function adviceOn(spec: Spec, pictured = false): string | undefined {
   const advice = fitAdvice(figureOf(spec), figureOf(spec, 'light', 'narrow'));
-  if (advice) console.error(pictured ? advice : `${advice}\n"build --format png" makes a picture of each`);
+  return advice && !pictured ? `${advice}\n"build --format png" makes a picture of each` : advice;
 }
 
 /** What to picture for a figure that is too wide: the way chosen, or each there is. */
@@ -119,9 +124,11 @@ function fillIn(path: string): number {
     return 0;
   }
   const { width } = figureOf(placed.spec).layout;
+  // everything that can fail comes before the write
+  const advice = adviceOn(placed.spec);
   writeFileSync(path, formatSpec(placed.spec));
   console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} px wide, ${counted(placed.crossings, 'crossing')}`);
-  advise(placed.spec);
+  if (advice) console.error(advice);
   return 0;
 }
 

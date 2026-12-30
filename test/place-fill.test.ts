@@ -138,3 +138,20 @@ test('without any placement the blocked connections are named', () => {
   };
   assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^no placement found: these connections stay blocked: ("n\d" to "n\d"(, )?)+; draw fewer connections or objects, or split the figure$/ });
 });
+test('an object counts when either figure lacked its position', () => {
+  const draft = read('../examples/news-tip.json');
+  delete draft.layout.wide.web;
+  delete draft.layout.narrow.at.web;
+  delete draft.layout.narrow.at.app;
+  assert.equal(placeDraft(parseDraft(draft))!.count, 2);
+});
+test('a connection the kept objects already block is named, not the new object', () => {
+  const at = { a: { col: 0, row: 0 }, b: { col: 1, row: 0 }, c: { col: 2, row: 0 } };
+  const draft = {
+    meta: { id: 'row', title: 'Row', alt: 'A row.', themes: ['light'] },
+    nodes: ['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'browser', title: id, lines: [] })),
+    edges: [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd']].map(([from, to]) => ({ from, to, label: 'goes to', line: 'arrow' })),
+    layout: { wide: at },
+  };
+  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^the positions there are do not work: edge a->c would run through "b"/ });
+});

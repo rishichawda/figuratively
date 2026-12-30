@@ -72,6 +72,8 @@ If none is good, make the figure smaller: fewer objects, or two figures.
 | `cannot keep 24 px between "a" and "b"` | Remove the position of one, then run `place` |
 | `would cross` or `would run through` | Remove the position of a node it names, then run `place`; or shorten the label |
 | `no free place for "a"` | Remove `layout`, then run `place` |
+| `the positions there are do not work` | Move an object it names, or remove its position, then run `place` |
+| `the positions in "layout.narrow" cannot be drawn` | Remove `layout.narrow.at`, then run `place`; for `layout.wide`, remove `layout.wide` |
 | `these connections stay blocked` | Draw fewer connections or objects, or split the figure |
 | `is too wide for its slot` | Shorten the detail text |
 | `no room to show the label` | Shorten it, or `"show": "wide"` |

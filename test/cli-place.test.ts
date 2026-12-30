@@ -88,3 +88,16 @@ test('placement can be used from code', () => {
   assert.equal(typeof api.loadDraft, 'function');
   assert.equal(new api.PlacingError('x').name, 'PlacingError');
 });
+test('nothing is written when the phone figure cannot be drawn', () => {
+  const news = JSON.parse(readFileSync(new URL('../examples/news-tip.json', import.meta.url), 'utf8'));
+  delete news.layout.wide.web;
+  Object.keys(news.layout.narrow.at).forEach((id, i) => { news.layout.narrow.at[id] = { col: i % 3, row: Math.floor(i / 3) }; });
+  const file = join(mkdtempSync(join(tmpdir(), 'figuratively-')), 'news.json');
+  const before = JSON.stringify(news);
+  writeFileSync(file, before);
+  const { status, stdout, stderr } = spawnSync(process.execPath, [cli, 'place', file], { encoding: 'utf8' });
+  assert.equal(status, 1);
+  assert.equal(stdout, '');
+  assert.match(stderr, /layout\.narrow/);
+  assert.equal(readFileSync(file, 'utf8'), before);
+});
