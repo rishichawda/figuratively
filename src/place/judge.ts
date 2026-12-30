@@ -58,6 +58,7 @@ const crossed = (traces: Trace[]): number => traces.reduce((sum, a, i) => sum + 
 /** How many pairs of lines cross. */
 export const crossings = (cables: { samples: Point[] }[]): number => crossed(cables.map(c => trace(c.samples)));
 
+interface Costs { crossing: number; sharedEnd: number }
 interface Line extends Trace { from: Point; to: Point; own: number }
 const lineOf = (way: { samples: Point[]; from: Point; to: Point; turn?: EdgeSpec['turn'] }): Line => {
   const traced = trace(way.samples);
@@ -65,8 +66,8 @@ const lineOf = (way: { samples: Point[]; from: Point; to: Point; turn?: EdgeSpec
 };
 
 /** What two lines cost each other: a crossing, and one that ends where the other starts. */
-const between = (a: Line, b: Line): number =>
-  (distance(a.to, b.from) < W.near ? W.sharedEnd : 0) + (distance(b.to, a.from) < W.near ? W.sharedEnd : 0) + (meet(a, b) ? W.crossing : 0);
+const between = (a: Line, b: Line, costs: Costs): number =>
+  (distance(a.to, b.from) < W.near ? costs.sharedEnd : 0) + (distance(b.to, a.from) < W.near ? costs.sharedEnd : 0) + (meet(a, b) ? costs.crossing : 0);
 
 /** One way for each connection, so that together they cost little. Undefined where there is none. */
 function choose(options: Line[][]): (number | undefined)[] {
@@ -74,7 +75,7 @@ function choose(options: Line[][]): (number | undefined)[] {
   const pair = (i: number, a: number, j: number, b: number): number => {
     if (i > j) return pair(j, b, i, a);
     const key = ((i * 3 + a) * options.length + j) * 3 + b;
-    const cost = known.get(key) ?? between(options[i]![a]!, options[j]![b]!);
+    const cost = known.get(key) ?? between(options[i]![a]!, options[j]![b]!, W);
     known.set(key, cost);
     return cost;
   };
@@ -95,7 +96,10 @@ function choose(options: Line[][]): (number | undefined)[] {
   return chosen;
 }
 
-const total = (lines: Line[]): number => lines.reduce((sum, a, i) => lines.slice(i + 1).reduce((s, b) => s + between(a, b), sum + a.own), 0);
+const total = (lines: Line[], costs: Costs = W): number => lines.reduce((sum, a, i) => lines.slice(i + 1).reduce((s, b) => s + between(a, b, costs), sum + a.own), 0);
+
+/** What drawn lines cost: their length, crossings and shared ends. */
+export const costOfLines = (cables: { samples: Point[]; from: Point; to: Point }[], costs: Costs): number => total(cables.map(lineOf), costs);
 
 /** Draws a grid without labels and counts what is wrong with it. Undefined when it cannot be laid out, or costs `limit` or more. */
 export function judge(spec: Omit<Spec, 'layout'>, cells: Cells, estimate: number, { column = Infinity, limit = Infinity } = {}): Verdict | undefined {

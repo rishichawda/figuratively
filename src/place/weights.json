@@ -3,5 +3,6 @@
   "lines": { "crossing": 30, "sharedEnd": 24, "blocked": 60, "corner": 1, "perCost": 260, "near": 14 },
   "free": { "columns": 5, "rows": 4, "wide": 5, "window": 40 },
   "column": { "columns": 5, "rows": 8, "wide": 12, "window": 80, "object": 132 },
+  "narrow": { "backward": 8, "led": 12, "crossing": 18, "sharedEnd": 14, "steps": 6000, "heat": 6, "drawn": 800, "window": 20, "finals": 60 },
   "search": { "starts": 16, "steps": 14000, "heat": 12, "listed": 2400, "judged": 8000, "improved": 6, "further": 40, "apart": 3, "alike": 1, "atOnce": 5, "finals": 60 }
 }
