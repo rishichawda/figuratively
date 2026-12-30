@@ -1,9 +1,9 @@
 import { slotsOf } from '../objects/index.ts';
-import type { Spec } from '../spec/types.ts';
+import type { Draft } from '../spec/types.ts';
 import type { Finding } from './lint.ts';
 
 /** Colour is never the only signal: everything drawn is also named in text. */
-export function cues({ spec }: { spec: Spec }): Finding[] {
+export function cues({ spec }: { spec: Draft }): Finding[] {
   // control, format and space characters draw nothing
   const blank = (text: string) => text.replace(/[\p{C}\p{Z}]/gu, '') === '';
   return [

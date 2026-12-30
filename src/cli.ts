@@ -9,19 +9,24 @@ import { ExportError, frames, frameSize, mustMove, picture } from './export/fram
 import { encodeGif } from './export/gif.ts';
 import { checkMp4, encodeMp4 } from './export/mp4.ts';
 import { place, type Variant } from './layout/variant.ts';
+import { placeDraft, PlacingError } from './place/place.ts';
 import { SpacingError } from './layout/spacing.ts';
 import { timeline } from './motion/timeline.ts';
 import { themePalette } from './theme/theme.ts';
 import type { Spec, Theme } from './spec/types.ts';
 import { BrowserError, browserCheck } from './lint/browser.ts';
+import { cues } from './lint/cues.ts';
 import { figureOf, formatFindings, lint } from './lint/lint.ts';
+import { slots } from './lint/slots.ts';
 import { description, pictureSnippet } from './render/describe.ts';
 import { unmoving } from './render/still.ts';
 import { renderSvg } from './render/svg.ts';
-import { loadSpec, SpecError } from './spec/load.ts';
+import { loadDraft, loadSpec, SpecError } from './spec/load.ts';
+import { formatSpec } from './spec/write.ts';
 
 const VARIANTS = ['wide', 'narrow'] as const;
-const USAGE = `usage: figuratively build <spec.json> [--out <dir>] [--format svg|png|gif|mp4] [--encoder builtin|ffmpeg]
+const USAGE = `usage: figuratively place <spec.json>
+       figuratively build <spec.json> [--out <dir>] [--format svg|png|gif|mp4] [--encoder builtin|ffmpeg]
        figuratively lint <spec.json>
        figuratively check <spec.json>
        figuratively --version`;
@@ -31,7 +36,7 @@ if (process.argv[2] === '--version') {
   process.exit(0);
 }
 
-interface Arguments { command: 'build' | 'lint' | 'check'; path: string; out: string; format: 'svg' | 'png' | VideoFormat; encoder: 'builtin' | 'ffmpeg' }
+interface Arguments { command: 'place' | 'build' | 'lint' | 'check'; path: string; out: string; format: 'svg' | 'png' | VideoFormat; encoder: 'builtin' | 'ffmpeg' }
 
 /** What the command line asks for, or the text that says why it cannot be done. */
 function arguments_(): Arguments | string {
@@ -44,7 +49,7 @@ function arguments_(): Arguments | string {
   const { values, positionals: [command, path, ...rest] } = parsed;
   const { out = 'out', format = 'svg', encoder = 'builtin' } = values;
   if (!(format === 'svg' || format === 'png' || format === 'gif' || format === 'mp4') || !(encoder === 'builtin' || encoder === 'ffmpeg')) return USAGE;
-  if (!(command === 'build' || command === 'lint' || command === 'check') || !path || rest.length) return USAGE;
+  if (!(command === 'place' || command === 'build' || command === 'lint' || command === 'check') || !path || rest.length) return USAGE;
   const [given] = Object.keys(values);
   if (command !== 'build' && given) return `--${given} does nothing with ${command}\n${USAGE}`;
   if ((format === 'svg' || format === 'png') && values.encoder) return `--encoder does nothing without --format gif or mp4\n${USAGE}`;
@@ -79,6 +84,28 @@ async function film(spec: Spec, format: VideoFormat, encoder: 'builtin' | 'ffmpe
   });
 }
 
+const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+
+/** Writes the positions that are missing into the spec's own file. */
+function fillIn(path: string): number {
+  const draft = loadDraft(path);
+  // what no placement can mend comes first
+  const found = [...cues({ spec: draft }), ...slots(draft)];
+  if (found.length) {
+    console.error(formatFindings(found));
+    return 1;
+  }
+  const placed = placeDraft(draft);
+  if (!placed) {
+    console.log('nothing to place: every object has a position');
+    return 0;
+  }
+  const { width } = figureOf(placed.spec).layout;
+  writeFileSync(path, formatSpec(placed.spec));
+  console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} px wide, ${counted(placed.crossings, 'crossing')}`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = arguments_();
   if (typeof args === 'string') {
@@ -86,6 +113,7 @@ async function main(): Promise<number> {
     return 2;
   }
   try {
+    if (args.command === 'place') return fillIn(args.path);
     const spec = loadSpec(args.path);
     const found = lint(spec);
     if (args.command === 'check' && !found.length) {
@@ -129,7 +157,7 @@ async function main(): Promise<number> {
     return 0;
   } catch (e) {
     // system errors carry `syscall`: an unwritable --out, a full disk
-    if (!(e instanceof SpecError || e instanceof SpacingError || e instanceof BrowserError || e instanceof ExportError || (e instanceof Error && 'syscall' in e))) throw e;
+    if (!(e instanceof SpecError || e instanceof SpacingError || e instanceof PlacingError || e instanceof BrowserError || e instanceof ExportError || (e instanceof Error && 'syscall' in e))) throw e;
     console.error(e.message);
     return 1;
   }

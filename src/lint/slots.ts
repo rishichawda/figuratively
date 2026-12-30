@@ -2,11 +2,11 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { slotsOf } from '../objects/index.ts';
 import { clean } from '../render/xml.ts';
 import { missingGlyphs, textWidth } from '../text/measure.ts';
-import type { Spec } from '../spec/types.ts';
+import type { Draft } from '../spec/types.ts';
 import type { Finding } from './lint.ts';
 
 /** Text inside objects that the font cannot draw or the shape cannot hold. */
-export function slots(spec: Spec): Finding[] {
+export function slots(spec: Draft): Finding[] {
   return spec.nodes.flatMap(node => slotsOf(node).flatMap((slot, i): Finding[] => {
     const id = `node-${node.id}.detail-${i + 1}`;
     const text = clean(slot.text);
