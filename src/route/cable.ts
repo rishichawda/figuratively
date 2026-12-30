@@ -244,10 +244,10 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
     const name = `edge ${edge.from}->${edge.to}`;
     const cable = (path: Path): Cable => ({ id: `edge-${edge.from}.${edge.to}`, label: edge.label, ...path });
     const drawn = attempt(l, edge, i, edge.turn, spread);
-    if (!drawn) throw new SpacingError(`${name}: ${edge.turn ? 'a corner cable needs its ends in different rows and columns' : 'no room for a cable between them'}`);
+    if (!drawn) throw new SpacingError(`${name}: ${edge.turn ? 'a corner cable needs its ends in different rows and columns' : 'no room for a cable between them'}`, edge);
     let { path: chosen, problem } = drawn;
     if (edge.turn) {
-      if (problem) throw new SpacingError(`${name} ${problem}`);
+      if (problem) throw new SpacingError(`${name} ${problem}`, edge);
       return cable(chosen);
     }
     let lanes = false;
@@ -262,7 +262,7 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
       taken.push(taking);
       break;
     }
-    if (problem) throw new SpacingError(`${name} ${problem}${lanes ? ', and neither side has a free lane' : ''}`);
+    if (problem) throw new SpacingError(`${name} ${problem}${lanes ? ', and neither side has a free lane' : ''}`, edge);
 
     return cable(chosen);
   };

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { figureOf, placing } from '../src/lint/lint.ts';
 import { graphOf } from '../src/place/graph.ts';
 import { decay, random, tidy, toGrid } from '../src/place/grid.ts';
-import { withPlaces, type Verdict } from '../src/place/judge.ts';
+import { judge, withPlaces, type Verdict } from '../src/place/judge.ts';
 import { searchWide } from '../src/place/wide.ts';
 import { parseDraft } from '../src/spec/load.ts';
 
@@ -104,4 +104,10 @@ test('a figure in a column is no taller than it has to be', () => {
   const draft = unplaced('question-desk');
   const { height } = figureOf(placedBy(draft, searchWide(draft, 960).best!)).layout;
   assert.ok(height < 1400, `${height} px`);
+});
+test('a corner that cannot be drawn after all is the connection named', () => {
+  const pairs: [string, string][] = [['b', 'd'], ['d', 'c'], ['b', 'c'], ['c', 'b'], ['a', 'b']];
+  const spec = parseDraft(figure(['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'browser', title: id, lines: [] })), pairs));
+  const cells = new Map([['a', { col: 0, row: 0 }], ['b', { col: 0, row: 3 }], ['c', { col: 2, row: 0 }], ['d', { col: 1, row: 2 }]]);
+  assert.deepEqual(judge(spec, cells, 0)!.blocked, ['c>b']);
 });

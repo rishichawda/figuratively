@@ -137,7 +137,7 @@ export function judge(spec: Omit<Spec, 'layout'>, cells: Cells, estimate: number
         [width, lines] = [placed.width, route(turned.edges, placed).map((c, i) => lineOf({ ...c, turn: turned.edges[i]!.turn }))];
       } catch (e) {
         if (!(e instanceof SpacingError)) throw e;
-        blocked.push([...turns.keys()][0]!);
+        blocked.push(e.edge ? edgeKey(e.edge) : [...turns.keys()][0]!);
       }
     }
     const over = Math.max(0, width - column);

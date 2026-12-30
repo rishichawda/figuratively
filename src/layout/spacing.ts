@@ -7,18 +7,23 @@ import type { EdgeSpec } from '../spec/types.ts';
 
 export class SpacingError extends Error {
   override name = 'SpacingError';
+  /** The connection that cannot be drawn, when it is one. */
+  readonly edge: EdgeSpec | undefined;
+  constructor(message: string, edge?: EdgeSpec) {
+    super(message);
+    this.edge = edge;
+  }
 }
 
 /** A drawn edge label that fits nowhere along its cable. */
 export class LabelError extends SpacingError {
-  readonly edge: EdgeSpec;
+  declare readonly edge: EdgeSpec;
   /** How much further the canvas would have to reach on each side; undefined when that would not help. */
   readonly outside: number | undefined;
   /** The group around the cable whose side walls are in the way, and how much further out each would have to stand. */
   readonly walls: { group: string; by: number } | undefined;
   constructor(edge: EdgeSpec, outside: number | undefined, walls: LabelError['walls']) {
-    super(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`);
-    this.edge = edge;
+    super(`no room to show the label of edge ${edge.from}->${edge.to}; shorten it, move its ends apart or drop "show"`, edge);
     this.outside = outside;
     this.walls = walls;
   }
