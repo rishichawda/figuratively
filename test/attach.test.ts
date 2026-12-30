@@ -27,12 +27,13 @@ test('cables meet the sides of the drawn shape, not of an empty box around it', 
     const page = await browser.newPage();
     for (const node of spec.nodes) {
       await page.setContent(`<svg width="300" height="300"><g id="shapes">${shapesOf(node, palette)}</g></svg>`);
-      // half way down, where a cable along a row arrives
-      const [left, right] = await page.evaluate(() => {
+      const { art } = placed.nodes.get(node.id)!;
+      const port = target(placed, node.id);
+      const size = tokens.objects[node.kind].scale;
+      const [left, right] = await page.evaluate(y => {
         const doc = (globalThis as any).document;
         const group = doc.getElementById('shapes');
         const box = group.getBBox();
-        const y = box.y + box.height / 2;
         const inside = (x: number) => [...group.querySelectorAll('rect,circle,ellipse,path')].some((e: any) => {
           const p = doc.querySelector('svg').createSVGPoint();
           p.x = x; p.y = y;
@@ -41,10 +42,8 @@ test('cables meet the sides of the drawn shape, not of an empty box around it', 
         const xs = Array.from({ length: 600 }, (_, i) => i / 2).filter(inside);
         // pins stand out from the body, and a plug as wide as the cable lands on them
         return group.querySelectorAll("rect").length > 10 && group.querySelector("rect").getAttribute("width") === "6" ? [box.x, box.x + box.width] : [xs[0]!, xs.at(-1)!];
-      });
-      const { art } = placed.nodes.get(node.id)!;
-      const port = target(placed, node.id);
-      const size = tokens.objects[node.kind].scale;
+      // half way down, where a cable along a row arrives
+      }, (port.y + port.h / 2 - art.y) / size);
       assert.ok(Math.abs(port.x - art.x - left * size) <= 3, `${node.id} left: ${port.x - art.x} vs ${left * size}`);
       assert.ok(Math.abs(port.x + port.w - art.x - right * size) <= 3, `${node.id} right: ${port.x + port.w - art.x} vs ${right * size}`);
     }
