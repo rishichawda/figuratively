@@ -1,6 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textWidth } from '../text/measure.ts';
 import { wrap as wrapText } from '../text/wrap.ts';
+import { isArrow, pairOffset } from '../route/arrow.ts';
 import { checkText } from '../objects/shared.ts';
 import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
@@ -280,40 +281,49 @@ function listNotes(l: Layout, listed: Entry[], p: Palette, options: LayoutOption
 const contains = (groups: Map<string, PlacedGroup>, outer: PlacedGroup, id: string): boolean =>
   outer.members.some(m => m === id || (groups.has(m) && contains(groups, groups.get(m)!, id)));
 
+/** A cable coming down through a group's top wall, and how far from its middle the title has to stay. */
+interface Descent { x: number; clear: number }
+
 /** Where cables come down into the group's top wall from nodes above it. */
-function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: GroupSpec): number[] {
+function entries(spec: Spec, nodes: Map<string, PlacedNode>, content: Box, g: GroupSpec): Descent[] {
   const others = spec.edges.flatMap(e => (e.from === g.id ? [e.to] : e.to === g.id ? [e.from] : []));
   const inside = (id: string): boolean => {
     const walk = (m: string): boolean => m === id || (spec.groups?.find(x => x.id === m)?.members.some(walk) ?? false);
     return g.members.some(walk);
   };
-  const targets = spec.edges.flatMap(e => [[e.from, e.to], [e.to, e.from]] as const)
+  const targets = spec.edges.flatMap(e => [[e.from, e.to, e], [e.to, e.from, e]] as const)
     .filter(([end, other]) => inside(end) && !inside(other))
-    .map(([end, other]) => ({ end: nodes.get(end), other: nodes.get(other) }));
+    .map(([end, other, e]) => ({ end: nodes.get(end), other: nodes.get(other), e }));
   const above = (b: Box) => b.y + b.h <= content.y && b.x < content.x + content.w && b.x + b.w > content.x;
-  const viaMember = targets.filter(t => t.end && t.other && above(t.other.box)).map(t => t.end!.art.x + t.end!.art.w / 2);
-  const viaWall = others.map(id => nodes.get(id)).filter(n => n && above(n.box)).map(() => content.x + content.w / 2);
+  const viaMember = targets.flatMap(({ end, other, e }): Descent[] => {
+    if (!end || !other || !above(other.box)) return [];
+    const paired = !e.turn && spec.edges.some(o => o.from === e.to && o.to === e.from && !o.turn);
+    // the head of an arrow is beside the title, and wider than the line
+    const headed = isArrow(e) && e.to === end.id;
+    return [{ x: end.art.x + end.art.w / 2 + (paired ? pairOffset(e, end.art.w, other.art.w) : 0), clear: TITLE_CLEAR + (headed ? tokens.arrow.half : 0) }];
+  });
+  const viaWall = others.map(id => nodes.get(id)).filter(n => n && above(n.box)).map(() => ({ x: content.x + content.w / 2, clear: TITLE_CLEAR }));
   return [...viaMember, ...viaWall];
 }
 
 /** The container around `content`, with its title inside the top wall. */
-function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: number[], p: Palette, limit?: number, remarks: Box[] = [], widened = 0): PlacedGroup {
+function wrap(g: GroupSpec, content: Box, children: Box[], centred: boolean, incoming: Descent[], p: Palette, limit?: number, remarks: Box[] = [], widened = 0): PlacedGroup {
   const { wallToChild, titleBand, titleInset } = tokens.space;
   const { size, line } = tokens.type.group;
   const text = checkText(`group "${g.id}"`, g.title, 'sans600');
   // on a fixed-width canvas a long title wraps; beside a cable it has half the room
   const room = limit === undefined ? Infinity
-    : incoming.length ? (limit - 2 * tokens.space.narrow.margin) / 2 - TITLE_LEFT - TITLE_CLEAR : limit - 2 * tokens.space.narrow.margin - 2 * TITLE_LEFT;
+    : incoming.length ? (limit - 2 * tokens.space.narrow.margin) / 2 - TITLE_LEFT - Math.max(...incoming.map(({ x, clear }) => content.x + content.w / 2 - x + clear)) : limit - 2 * tokens.space.narrow.margin - 2 * TITLE_LEFT;
   const lines = wrapText(text, 'sans600', size, room);
   const titleWidth = Math.max(...lines.map(l => textWidth(l, 'sans600', size)));
   const x = content.x - wallToChild;
   let w = Math.max(content.w + 2 * wallToChild, titleWidth + 2 * TITLE_LEFT) + 2 * widened;
   let left = x - (w - content.w - 2 * wallToChild) / 2;
   let titleX = centred ? left + (w - titleWidth) / 2 : left + TITLE_LEFT;
-  const blocked = incoming.filter(cx => cx > titleX - TITLE_CLEAR && cx < titleX + titleWidth + TITLE_CLEAR);
+  const blocked = incoming.filter(({ x: cx, clear }) => cx > titleX - clear && cx < titleX + titleWidth + clear);
   if (blocked.length) {
     // move the title left of the cable, widening both sides so the insets stay even
-    const extra = Math.max(0, TITLE_LEFT + titleWidth + TITLE_CLEAR - (Math.min(...incoming) - left));
+    const extra = Math.max(0, TITLE_LEFT + titleWidth - (Math.min(...incoming.map(({ x: cx, clear }) => cx - clear)) - left));
     left -= extra;
     w += 2 * extra;
     titleX = left + TITLE_LEFT;

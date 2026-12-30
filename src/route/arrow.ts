@@ -17,6 +17,10 @@ export const restingColour = (edge: EdgeSpec, p: Palette): string => (isArrow(ed
 
 export const isArrow = (edge: EdgeSpec): boolean => edge.line === 'arrow' || edge.line === 'dashed';
 
+/** How far from the middle an edge and its return run, so that they do not draw one path; arrows go further apart, for a label between two heads. */
+export const pairOffset = (e: EdgeSpec, a: number, b: number): number =>
+  (isArrow(e) ? 1 / 4 : 1 / 6) * Math.min(a, b) * (e.from < e.to ? -1 : 1);
+
 /** How far from its target the straight stretch under a head begins. */
 export const reach = gap + length;
 

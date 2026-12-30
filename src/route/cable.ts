@@ -5,7 +5,7 @@ import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
 import { attach, isLevel, port, target, turnEnds, type Point, type Side } from './ports.ts';
-import { arrow, endBox, isArrow, leg, reach, type Arrow, type Shape } from './arrow.ts';
+import { arrow, endBox, isArrow, leg, pairOffset, reach, type Arrow, type Shape } from './arrow.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
@@ -37,13 +37,12 @@ function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Spread {
   const out = new Map<string, number>();
   for (const ends of walls.values())
     ends.sort((a, b) => a.order - b.order).forEach((end, i) => out.set(end.key, (i + 1) / (ends.length + 1)));
-  // a cable and its return would otherwise draw one path; arrows go further apart, for a label between two heads
   for (const [i, e] of edges.entries()) {
     if (e.turn || round.has(e) || !edges.some(o => o.from === e.to && o.to === e.from && !round.has(o))) continue;
     const { a, b, fromSide } = attach(l, e.from, e.to);
     const [long, wide] = [a, b].map(box => (isLevel(fromSide) ? box.h : box.w)) as [number, number];
     // as far from the middle at both ends, so that the line is straight between objects of different size
-    const off = (isArrow(e) ? 1 / 4 : 1 / 6) * Math.min(long, wide) * (e.from < e.to ? -1 : 1);
+    const off = pairOffset(e, long, wide);
     for (const [end, key, size] of [[e.from, endKey(i, false), long], [e.to, endKey(i, true), wide]] as const)
       if (!l.groups.has(end)) out.set(key, 0.5 + off / size);
   }
