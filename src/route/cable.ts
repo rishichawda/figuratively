@@ -160,6 +160,10 @@ function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]):
   return { path, taking: { side, x, top, bottom } };
 }
 
+/** Whether a head or plug is on a title, or closer beside it than the eye can part. */
+const covers = (end: Box, title: Box): boolean =>
+  end.x < title.x + title.w + tokens.space.titleToHead && title.x < end.x + end.w + tokens.space.titleToHead && end.y < title.y + title.h && title.y < end.y + end.h;
+
 /** What a path would run into, if anything. */
 function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
   const half = tokens.stroke.cable / 2;
@@ -175,7 +179,7 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
     if (l.notes.some(n => n.node === node.id && crosses(n.box))) return `would cross the note on "${node.id}"; move one of them in the layout`;
   }
   for (const group of l.groups.values()) {
-    if (crosses(group.titleBox)) return `would cross the title of "${group.id}"; shorten it or move one of them in the layout`;
+    if (crosses(group.titleBox) || covers(path.end, group.titleBox)) return `would cross the title of "${group.id}"; shorten it or move one of them in the layout`;
     if (!ends.has(group.id) && !within(l, group.id).some(id => id === edge.from || id === edge.to) && crosses(group.box))
       return `would cross the container "${group.id}"; move one of them in the layout`;
   }

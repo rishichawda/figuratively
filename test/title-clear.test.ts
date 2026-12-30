@@ -28,3 +28,15 @@ for (const variant of ['wide', 'narrow'] as const)
           }
           assert.deepEqual(placing(spec, variant), []);
         });
+
+test('a head moved aside onto the title is refused', () => {
+  const at = { a: { col: 0, row: 3 }, b: { col: 2, row: 3 }, c: { col: 1, row: 1 }, d: { col: 0, row: 2 } };
+  const spec = parseSpec({
+    meta: { id: 'aside', title: 'Aside', alt: 'One line into a group and one out of it.', themes: ['light'] },
+    nodes: Object.keys(at).map(id => ({ id, kind: 'browser', title: id, lines: [] })),
+    edges: [{ from: 'c', to: 'b', label: 'asks', line: 'arrow', turn: 'across-down' }, { from: 'b', to: 'd', label: 'answers', line: 'arrow', turn: 'down-across' }],
+    groups: [{ id: 'g', title: 'Tools', members: ['b'] }],
+    layout: { wide: at, narrow: { at: Object.fromEntries(Object.keys(at).map((id, row) => [id, { col: 0, row }])) } },
+  });
+  assert.match(placing(spec, 'wide')[0]?.message ?? 'passes', /edge c->b would cross the title of "g"/);
+});
