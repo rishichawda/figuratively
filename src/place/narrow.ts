@@ -16,8 +16,7 @@ const FIGURE = '';
 const flat = (lists: Lists, id = FIGURE): string[] => lists.get(id)?.flatMap(item => flat(lists, item)) ?? [id];
 
 /** What the order of the objects from top to bottom costs. */
-function orderCost({ edges, back }: Graph): (order: string[]) => number {
-  const led = new Set(edges.filter(e => !back.has(e)).map(e => e.to));
+function orderCost({ edges, back, led }: Graph): (order: string[]) => number {
   return order => {
     const at = new Map(order.map((id, i) => [id, i]));
     return edges.reduce((sum, e) => {
@@ -73,19 +72,29 @@ export function searchNarrow(draft: Draft): Cells | undefined {
     const changed = new Map(lists).set(id, items);
     const order = flat(changed);
     const then = cost(order);
+    pool.set(order.join(), { order, cost: then });
     if (then > now && next() >= decay((then - now) / (W.heat * (1 - step / W.steps) + 0.05))) continue;
     [lists, now] = [changed, then];
-    pool.set(order.join(), { order, cost: then });
   }
 
   const cellsOf = (order: string[]): Cells => new Map(order.map((id, row) => [id, { col: 0, row }]));
   const listed = [...pool.values()].sort((a, b) => a.cost - b.cost);
   const judge = judgeNarrow(spec);
-  const drawn: { cells: Cells; cost: number }[] = [];
-  for (const { order, cost } of listed.slice(0, W.drawn)) {
-    if (drawn.length && cost > listed[0]!.cost + W.window) break;
+  let drawn: { cells: Cells; cost: number }[] = [];
+  /** The cheapest order that also passes with its labels; those that fail are not tried again. */
+  const accepted = (): Cells | undefined => {
+    const passing = drawn.sort((a, b) => a.cost - b.cost).find(({ cells }) => !placing(withNarrow(draft, cells), 'narrow').length);
+    drawn = [];
+    return passing?.cells;
+  };
+  // the cheap orders together, then dearer ones for as long as nothing passes
+  for (const [i, { order, cost }] of listed.slice(0, W.most).entries()) {
+    if (drawn.length && (i >= W.drawn || cost > listed[0]!.cost + W.window)) {
+      const cells = accepted();
+      if (cells) return cells;
+    }
     const verdict = judge(cellsOf(order));
     if (verdict) drawn.push(verdict);
   }
-  return drawn.sort((a, b) => a.cost - b.cost).slice(0, W.finals).find(({ cells }) => !placing(withNarrow(draft, cells), 'narrow').length)?.cells;
+  return accepted();
 }

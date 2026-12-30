@@ -22,7 +22,7 @@ test('the file named on the command line is the one to place', () => {
 });
 test('every unplaced diagram reads as a draft', () => {
   const files = readdirSync(folder);
-  assert.equal(files.length, 7);
+  assert.equal(files.length, 8);
   for (const file of files) assert.equal(loadDraft(fileURLToPath(new URL(file, folder))).layout, undefined);
 });
 test('a position for something unknown and a shared cell are still refused in a draft', () => {

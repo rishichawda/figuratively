@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { placing } from '../src/lint/lint.ts';
 import { toGrid, type Cells } from '../src/place/grid.ts';
 import { withPlaces } from '../src/place/judge.ts';
-import { searchNarrow } from '../src/place/narrow.ts';
+import { searchNarrow, withNarrow } from '../src/place/narrow.ts';
 import { parseDraft } from '../src/spec/load.ts';
 import type { Draft } from '../src/spec/types.ts';
 import { spec as lab } from './helpers.ts';
@@ -51,4 +51,13 @@ test('stacks are kept and placed as one object', () => {
 test('one object alone is placed', () => {
   const draft = read('library-loan.json');
   assert.deepEqual(placed({ ...draft, nodes: [draft.nodes[0]!], edges: [] }), ['reader']);
+});
+test('a figure few orders can be drawn for is placed, from its start', () => {
+  const draft = parseDraft(JSON.parse(readFileSync(new URL('./specs/unplaced/question-desk.json', import.meta.url), 'utf8')));
+  const cells = searchNarrow(draft);
+  assert.ok(cells, 'nothing found');
+  assert.deepEqual(placing(withNarrow(draft, cells), 'narrow'), []);
+  // the sources are only looked up, so nobody starts there
+  const [first] = [...cells].sort(([, a], [, b]) => a.row - b.row).map(([id]) => id);
+  assert.ok(['chat', 'mail', 'phone'].includes(first!), first);
 });

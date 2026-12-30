@@ -102,9 +102,13 @@ test('an object the phone figure cannot hold is named, whatever is placed', () =
   assert.throws(() => placeDraft(parseDraft(loan)), fault);
 });
 test('a phone figure that cannot be says why', () => {
-  const draft = lab();
-  delete draft.layout.narrow;
-  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^no placement found for the phone figure \(the figure is 343 px wide; .*\); draw fewer connections or objects, or split the figure$/ });
+  const ids = Array.from({ length: 7 }, (_, i) => `n${i}`);
+  const draft = {
+    meta: { id: 'knot', title: 'Knot', alt: 'Everything joined to everything.', themes: ['light'] },
+    nodes: ids.map(id => ({ id, kind: 'browser', title: id, lines: [] })),
+    edges: ids.flatMap((from, i) => ids.slice(i + 1).map(to => ({ from, to, label: 'a label', line: 'arrow' }))),
+  };
+  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^no placement found for the phone figure \(edge n\d->n\d would .*\); draw fewer connections or objects, or split the figure$/ });
 });
 test('groups an object needs too much room in are named', () => {
   const loan = unplaced('library-loan');

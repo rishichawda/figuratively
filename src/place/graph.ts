@@ -11,6 +11,8 @@ export interface Graph {
   layer: Map<string, number>;
   /** Connections that lead back to where the path came from. */
   back: Set<Link>;
+  /** Objects a connection leads to that is not one of `back`; where it leads to a group, all of the group's. */
+  led: Set<string>;
   /** The longest path, which a reader follows first. */
   main: string[];
 }
@@ -37,8 +39,9 @@ export function graphOf(spec: Omit<Spec, 'layout'>): Graph {
     open.delete(id);
   };
   // from the objects nothing leads to, then from what is left
-  const led = new Set(edges.map(e => e.to));
-  for (const id of [...ids.filter(i => !led.has(i)), ...ids.filter(i => led.has(i))]) if (!seen.has(id)) walk(id);
+  const reached = (some: Link[]) => new Set(spec.edges.flatMap((e, i) => (some.includes(edges[i]!) ? inside(e.to) : [])));
+  const met = reached(edges);
+  for (const id of [...ids.filter(i => !met.has(i)), ...ids.filter(i => met.has(i))]) if (!seen.has(id)) walk(id);
 
   const forward = edges.filter(e => !back.has(e));
   const layer = new Map(ids.map(id => [id, 0]));
@@ -59,5 +62,5 @@ export function graphOf(spec: Omit<Spec, 'layout'>): Graph {
   }
   const main = ids.map(id => longest.get(id)!).reduce((a, b) => (b.length > a.length ? b : a));
 
-  return { ids, edges, groups: [...members.keys()].map(id => ({ id, members: inside(id) })), layer, back, main };
+  return { ids, edges, groups: [...members.keys()].map(id => ({ id, members: inside(id) })), layer, back, led: reached(forward), main };
 }
