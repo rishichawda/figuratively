@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -100,4 +100,26 @@ test('nothing is written when the phone figure cannot be drawn', () => {
   assert.equal(stdout, '');
   assert.match(stderr, /layout\.narrow/);
   assert.equal(readFileSync(file, 'utf8'), before);
+});
+test('a spec changed while its positions are looked for is not written over', () => {
+  const file = write(unplaced('support-desk'));
+  const code = `
+    import { syncBuiltinESMExports } from 'node:module'; import fs from 'node:fs';
+    const read = fs.readFileSync; let times = 0;
+    fs.readFileSync = (path, ...rest) => { const text = read(path, ...rest); return String(path) === ${JSON.stringify(file)} ? text + ' '.repeat(times++) : text; };
+    syncBuiltinESMExports();`;
+  const { status, stderr } = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(code)}`, cli, 'place', file], { encoding: 'utf8' });
+  assert.equal(status, 1);
+  assert.match(stderr, /changed while/);
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).layout, undefined);
+});
+test('a linked spec stays a link, and nothing is left beside it', () => {
+  const folder = mkdtempSync(join(tmp, 'link-'));
+  writeFileSync(join(folder, 'real.json'), JSON.stringify(unplaced('newsletter')), { mode: 0o640 });
+  symlinkSync('real.json', join(folder, 'link.json'));
+  assert.equal(run('place', join(folder, 'link.json')).status, 0);
+  assert.deepEqual(readdirSync(folder).toSorted(), ['link.json', 'real.json']);
+  assert.ok(lstatSync(join(folder, 'link.json')).isSymbolicLink());
+  assert.equal(statSync(join(folder, 'real.json')).mode & 0o777, 0o640);
+  assert.ok(JSON.parse(readFileSync(join(folder, 'real.json'), 'utf8')).layout.wide);
 });

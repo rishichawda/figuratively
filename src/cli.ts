@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import pkg from '../package.json' with { type: 'json' };
 import tokens from './theme/tokens.json' with { type: 'json' };
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkFfmpeg, encodeFfmpeg, type VideoFormat } from './export/ffmpeg.ts';
@@ -109,9 +109,23 @@ function fitsOf(spec: Spec): Fit[] {
 
 const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
 
+/** Writes a file whole or not at all: the spec may be the author's only copy. */
+function replace(path: string, text: string): void {
+  // a link stays one
+  const file = realpathSync(path);
+  const beside = `${file}.${process.pid}.tmp`;
+  try {
+    writeFileSync(beside, text, { mode: statSync(file).mode });
+    renameSync(beside, file);
+  } finally {
+    rmSync(beside, { force: true });
+  }
+}
+
 /** Writes the positions that are missing into the spec's own file. */
 function fillIn(path: string): number {
   const draft = loadDraft(path);
+  const before = readFileSync(path, 'utf8');
   // what no placement can mend comes first
   const found = [...cues({ spec: draft }), ...slots(draft)];
   if (found.length) {
@@ -126,7 +140,11 @@ function fillIn(path: string): number {
   const { width } = figureOf(placed.spec).layout;
   // everything that can fail comes before the write
   const advice = adviceOn(placed.spec);
-  writeFileSync(path, formatSpec(placed.spec));
+  if (readFileSync(path, 'utf8') !== before) {
+    console.error(`${path} was changed while its positions were looked for, so it is left as it is; run place again`);
+    return 1;
+  }
+  replace(path, formatSpec(placed.spec));
   console.log(`placed ${counted(placed.count, 'object')}: ${Math.round(width)} px wide, ${counted(placed.crossings, 'crossing')}`);
   if (advice) console.error(advice);
   return 0;
