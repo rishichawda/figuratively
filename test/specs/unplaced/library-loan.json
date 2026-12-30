@@ -1,0 +1,16 @@
+{
+  "meta": {"id": "library-loan", "title": "How a library loan ends", "alt": "A reader borrows a book. It comes back on time, or a reminder goes out.", "themes": ["light"]},
+  "nodes": [
+    {"id": "reader", "kind": "person", "title": "Reader", "lines": ["has a card"], "detail": {"badge": "reader"}},
+    {"id": "desk", "kind": "app", "title": "Front desk", "lines": ["checks the card"], "detail": {"rows": ["CARD", "BOOK", "DATE"]}},
+    {"id": "loan", "kind": "timer", "title": "Loan", "lines": [], "detail": {"value": "21 days"}},
+    {"id": "back", "kind": "checklist", "title": "Returned", "lines": ["back on the shelf"], "detail": {"rows": ["scan", "check", "shelve"]}},
+    {"id": "remind", "kind": "mail", "title": "Reminder", "lines": ["three days late"], "detail": {"count": "1"}}
+  ],
+  "edges": [
+    {"from": "reader", "to": "desk", "label": "asks for a book", "show": "wide", "line": "arrow"},
+    {"from": "desk", "to": "loan", "label": "lends it", "show": "wide", "line": "arrow"},
+    {"from": "loan", "to": "back", "label": "in time", "show": "wide", "line": "arrow"},
+    {"from": "loan", "to": "remind", "label": "too late", "show": "wide", "line": "dashed"}
+  ]
+}

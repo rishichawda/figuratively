@@ -5,7 +5,7 @@ import { createGenerator } from 'ts-json-schema-generator';
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export function generateSchema(): string {
-  const schema = createGenerator({ path: at('../src/spec/types.ts'), type: 'Spec' }).createSchema('Spec');
+  const schema = createGenerator({ path: at('../src/spec/types.ts'), type: 'Draft' }).createSchema('Draft');
   return JSON.stringify(schema, null, 2) + '\n';
 }
 

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { Ajv, type ErrorObject } from 'ajv';
 import schema from '../../schema/figure.schema.json' with { type: 'json' };
-import type { Spec } from './types.ts';
-import { narrowSpec } from '../layout/narrow.ts';
+import type { Draft, Grid, Spec } from './types.ts';
+import { stacked } from '../layout/narrow.ts';
 
 export class SpecError extends Error {
   override name = 'SpecError';
@@ -27,34 +27,61 @@ function nodeProblem(json: unknown, path: string): string | undefined {
   return check(node) ? undefined : `${name} (${node.kind}): ${describe(check.errors![0]!)}`;
 }
 
-export function parseSpec(json: unknown): Spec {
+/** Reads a spec that may leave positions out. */
+export const parseDraft = (json: unknown): Draft => parse(json);
+
+/** Reads a spec that can be drawn. `path` is only for the message that names the command to run. */
+export const parseSpec = (json: unknown, path = '<spec.json>'): Spec => parse(json, path) as Spec;
+
+/** With a `path`, every position has to be there. */
+function parse(json: unknown, path?: string): Draft {
   if (!validate(json)) {
     const errors = validate.errors ?? [];
     throw new SpecError(nodeProblem(json, errors[0]?.instancePath ?? '') ?? [...new Set(errors.map(describe))].join('; '));
   }
-  const spec = json as Spec;
-  checkReferences(spec);
-  if (spec.layout.narrow) narrowSpec(spec);
-  return spec;
+  const draft = json as Draft;
+  checkReferences(draft);
+  checkGrid('layout', draft.layout?.wide, draft.nodes, 'a node', path);
+  if (draft.layout?.narrow) checkGrid('layout.narrow', draft.layout.narrow.at, stacked(draft).spec.nodes, 'a node or a stack', path);
+  return draft;
 }
 
-export function loadSpec(path: string): Spec {
+export const loadDraft = (path: string): Draft => parseDraft(read(path));
+export const loadSpec = (path: string): Spec => parseSpec(read(path), path);
+
+function read(path: string): unknown {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
   } catch (e) {
     throw new SpecError(`cannot read ${path}: ${(e as Error).message}`);
   }
-  let json: unknown;
   try {
-    json = JSON.parse(text);
+    return JSON.parse(text);
   } catch (e) {
     throw new SpecError(`${path} is not valid JSON: ${(e as Error).message}`);
   }
-  return parseSpec(json);
 }
 
-function checkReferences(spec: Spec): void {
+/** Each position belongs to something in the figure and has its cell to itself. */
+function checkGrid(where: string, grid: Grid = {}, nodes: { id: string }[], kind: string, path?: string): void {
+  const known = new Set(nodes.map(n => n.id));
+  for (const id of Object.keys(grid))
+    if (!known.has(id)) throw new SpecError(`${where}: "${id}" is not ${kind}`);
+  const cells = new Map<string, string>();
+  for (const { id } of nodes) {
+    if (!Object.hasOwn(grid, id)) {
+      if (path === undefined) continue;
+      throw new SpecError(`${where}: no position for "${id}"; run "figuratively place ${path}"`);
+    }
+    const key = `${grid[id]!.col},${grid[id]!.row}`;
+    const other = cells.get(key);
+    if (other) throw new SpecError(`${where}: "${other}" and "${id}" share a cell`);
+    cells.set(key, id);
+  }
+}
+
+function checkReferences(spec: Draft): void {
   const groups = spec.groups ?? [];
   const ids = new Set<string>();
   for (const { id } of [...spec.nodes, ...groups]) {
@@ -90,9 +117,6 @@ function checkReferences(spec: Spec): void {
   }
 
   const placed = new Set(spec.nodes.map(n => n.id));
-  for (const id of Object.keys(spec.layout.wide))
-    if (!placed.has(id)) throw new SpecError(`layout: "${id}" is not a node`);
-
   const noted = new Set<string>();
   for (const { node } of spec.notes ?? []) {
     if (!placed.has(node)) throw new SpecError(`note on "${node}": it is not a node`);
@@ -104,14 +128,4 @@ function checkReferences(spec: Spec): void {
   if (spec.meta.motion === 'story' && !spec.steps?.length) throw new SpecError('meta.motion is "story" but there are no steps');
   for (const { node } of spec.steps ?? [])
     if (!placed.has(node)) throw new SpecError(`step on "${node}": it is not a node`);
-
-  const cells = new Map<string, string>();
-  for (const { id } of spec.nodes) {
-    const cell = Object.hasOwn(spec.layout.wide, id) ? spec.layout.wide[id] : undefined;
-    if (!cell) throw new SpecError(`layout: no position for "${id}"`);
-    const key = `${cell.col},${cell.row}`;
-    const other = cells.get(key);
-    if (other) throw new SpecError(`layout: "${other}" and "${id}" share a cell`);
-    cells.set(key, id);
-  }
 }

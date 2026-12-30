@@ -1,0 +1,19 @@
+{
+  "meta": {"id": "bike-repair", "title": "What happens to a bike in the workshop", "alt": "A bike comes in, a mechanic finds the fault, and it leaves with a new part.", "themes": ["light"]},
+  "nodes": [
+    {"id": "bike", "kind": "icon", "title": "Bike", "lines": ["makes a noise"], "detail": {"name": "bike"}},
+    {"id": "look", "kind": "question", "title": "Inspection", "lines": [], "detail": {"text": "?"}},
+    {"id": "part", "kind": "bucket", "title": "Spare part", "lines": [], "detail": {"name": "parts"}},
+    {"id": "fix", "kind": "icon", "title": "Repair", "lines": [], "detail": {"name": "wrench"}}
+  ],
+  "edges": [
+    {"from": "bike", "to": "look", "label": "brought in", "show": "wide", "line": "arrow"},
+    {"from": "look", "to": "fix", "label": "fault found", "show": "wide", "line": "arrow"},
+    {"from": "part", "to": "fix", "label": "new chain", "show": "wide", "line": "cable"}
+  ],
+  "notes": [
+    {"node": "look", "text": "Free of charge when nothing is wrong."},
+    {"node": "part", "text": "Ordered overnight when it is not on the shelf."},
+    {"node": "fix", "text": "Takes one day."}
+  ]
+}

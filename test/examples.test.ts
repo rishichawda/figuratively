@@ -29,5 +29,5 @@ test('the examples show every line, a story and a loop', () => {
 });
 test('specs that only tests use still pass every gate', () => {
   const specs = new URL('./specs/', import.meta.url);
-  for (const name of readdirSync(specs)) assert.deepEqual(lint(parseSpec(JSON.parse(readFileSync(new URL(name, specs), 'utf8')))), [], name);
+  for (const name of readdirSync(specs).filter(n => n.endsWith('.json'))) assert.deepEqual(lint(parseSpec(JSON.parse(readFileSync(new URL(name, specs), 'utf8')))), [], name);
 });

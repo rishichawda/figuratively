@@ -1,0 +1,15 @@
+{
+  "meta": {"id": "plant-watering", "title": "How the plant waters itself", "alt": "A sensor feels the soil, water runs when it is dry, and an hour later the check starts again.", "themes": ["light"]},
+  "nodes": [
+    {"id": "soil", "kind": "icon", "title": "Soil sensor", "lines": ["feels how wet it is"], "detail": {"name": "sprout"}},
+    {"id": "check", "kind": "app", "title": "Check", "lines": [], "detail": {"rows": ["WET", "DRY", "LOG"]}},
+    {"id": "water", "kind": "icon", "title": "Pump", "lines": ["ten seconds"], "detail": {"name": "droplets"}},
+    {"id": "wait", "kind": "timer", "title": "Wait", "lines": [], "detail": {"value": "1 h"}}
+  ],
+  "edges": [
+    {"from": "soil", "to": "check", "label": "reading", "show": "wide", "line": "arrow"},
+    {"from": "check", "to": "water", "label": "too dry", "show": "wide", "line": "arrow"},
+    {"from": "water", "to": "wait", "label": "done", "show": "wide", "line": "arrow"},
+    {"from": "wait", "to": "soil", "label": "look again", "show": "wide", "line": "dashed"}
+  ]
+}

@@ -54,7 +54,7 @@ function wide(spec: Spec): Finding[] {
 }
 
 function narrow(spec: Spec): Finding[] {
-  if (!spec.layout.narrow) return [{ gate: 'narrow', ids: [], message: 'there is no narrow layout (layout.narrow)' }];
+  if (!spec.layout.narrow) return [{ gate: 'narrow', ids: [], message: 'there is no narrow layout (layout.narrow); run "figuratively place <spec.json>"' }];
   let figure: Figure;
   try {
     figure = figureOf(spec, 'light', 'narrow');

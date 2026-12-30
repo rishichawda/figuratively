@@ -1,0 +1,22 @@
+{
+  "meta": {"id": "newsletter", "title": "How a letter reaches its readers", "alt": "Writers finish a text in the office, the mail service sends it and counts who opened it.", "themes": ["light"]},
+  "nodes": [
+    {"id": "draft", "kind": "document", "title": "Draft", "lines": [], "detail": {"type": "DOC"}},
+    {"id": "edit", "kind": "person", "title": "Editor", "lines": ["reads it twice"], "detail": {"badge": "editor"}},
+    {"id": "list", "kind": "database", "title": "Reader list", "lines": [], "detail": {"table": "readers"}},
+    {"id": "send", "kind": "queue", "title": "Sender", "lines": ["a thousand a minute"], "detail": {"label": "mails"}},
+    {"id": "stats", "kind": "chart", "title": "Openings", "lines": [], "detail": {"label": "opened"}},
+    {"id": "inbox", "kind": "mail", "title": "Inbox", "lines": [], "detail": {"count": "1"}}
+  ],
+  "edges": [
+    {"from": "draft", "to": "edit", "label": "text", "show": "wide", "line": "arrow"},
+    {"from": "edit", "to": "send", "label": "final text", "show": "wide", "line": "arrow"},
+    {"from": "list", "to": "send", "label": "addresses", "show": "wide", "line": "cable"},
+    {"from": "send", "to": "inbox", "label": "letter", "show": "wide", "line": "arrow"},
+    {"from": "inbox", "to": "stats", "label": "opened", "show": "wide", "line": "dashed"}
+  ],
+  "groups": [
+    {"id": "office", "title": "Office", "members": ["draft", "edit"]},
+    {"id": "service", "title": "Mail service", "members": ["list", "send", "stats"]}
+  ]
+}

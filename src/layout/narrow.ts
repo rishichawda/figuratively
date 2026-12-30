@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { EdgeSpec, GroupSpec, NodeSpec, Spec, StackSpec } from '../spec/types.ts';
+import type { Draft, EdgeSpec, GroupSpec, NodeSpec, Spec, StackSpec } from '../spec/types.ts';
 import { SpecError } from '../spec/load.ts';
 
 /** The spec as the narrow figure draws it: stacked nodes are one, and its grid is `layout.wide`. */
 export interface Narrowed { spec: Spec; stacks: Set<string> }
 
-function checkStack(spec: Spec, stack: StackSpec): void {
+function checkStack(spec: Draft, stack: StackSpec): void {
   const bad = (why: string) => new SpecError(`layout.narrow: stack "${stack.id}": ${why}`);
   const nodes = stack.members.map(id => spec.nodes.find(n => n.id === id));
   if (nodes.some(n => !n)) throw bad('its members must be nodes');
@@ -21,10 +21,15 @@ function checkStack(spec: Spec, stack: StackSpec): void {
   if (new Set(stack.members.map(cables)).size > 1) throw bad('its members must have the same cables and lines');
 }
 
-export function narrowSpec(spec: Spec): Narrowed {
-  const narrow = spec.layout.narrow;
-  if (!narrow) throw new SpecError('layout: there is no narrow layout');
-  const stacks = narrow.stacks ?? [];
+export function narrowSpec(source: Spec): Narrowed {
+  if (!source.layout.narrow) throw new SpecError('layout: there is no narrow layout');
+  const { spec, stacks } = stacked(source);
+  return { spec: { ...spec, layout: { wide: source.layout.narrow.at } }, stacks };
+}
+
+/** What the narrow figure draws, before positions. */
+export function stacked(spec: Draft): { spec: Omit<Spec, 'layout'>; stacks: Set<string> } {
+  const stacks = spec.layout?.narrow?.stacks ?? [];
   const taken = new Set([...spec.nodes, ...(spec.groups ?? [])].map(x => x.id));
   const into = new Map<string, string>();
   for (const stack of stacks) {
@@ -75,19 +80,10 @@ export function narrowSpec(spec: Spec): Narrowed {
     }
   }
 
-  const placed = new Set(nodes.map(n => n.id));
-  for (const id of Object.keys(narrow.at))
-    if (!placed.has(id)) throw new SpecError(`layout.narrow: "${id}" is not a node or a stack`);
-  const cells = new Set<string>();
-  for (const { id } of nodes) {
-    const cell = Object.hasOwn(narrow.at, id) ? narrow.at[id]! : undefined;
-    if (!cell) throw new SpecError(`layout.narrow: no position for "${id}"`);
-    if (cells.has(`${cell.col},${cell.row}`)) throw new SpecError(`layout.narrow: two things share the cell of "${id}"`);
-    cells.add(`${cell.col},${cell.row}`);
-  }
+  const { layout: _layout, ...rest } = spec;
   return {
     // notes stay with the node that now draws theirs; several may land on one stack
-    spec: { ...spec, nodes: nodes as Spec['nodes'], edges: [...edges.values()], groups, layout: { wide: narrow.at },
+    spec: { ...rest, nodes: nodes as Spec['nodes'], edges: [...edges.values()], groups,
       ...(spec.notes ? { notes: spec.notes.map(n => ({ ...n, node: to(n.node) })) } : {}),
       ...(spec.steps ? { steps: spec.steps.map(n => ({ ...n, node: to(n.node) })) } : {}) },
     stacks: new Set(stacks.map(s => s.id)),

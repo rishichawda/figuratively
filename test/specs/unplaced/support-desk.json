@@ -1,0 +1,43 @@
+{
+  "meta": {"id": "support-desk", "title": "What happens to a support question", "alt": "Questions arrive by chat and mail. A helper agent looks things up, asks people when it has to, and writes the answer.", "themes": ["light"]},
+  "nodes": [
+    {"id": "chat", "kind": "browser", "title": "Chat", "lines": []},
+    {"id": "mail", "kind": "mail", "title": "Mail", "lines": [], "detail": {"count": "3"}},
+    {"id": "inbox", "kind": "queue", "title": "Inbox", "lines": ["one line for all"], "detail": {"label": "open 12"}},
+    {"id": "helper", "kind": "agent", "title": "Helper", "lines": ["reads and decides"]},
+    {"id": "rules", "kind": "document", "title": "House rules", "lines": [], "detail": {"type": "RULES"}},
+    {"id": "memory", "kind": "database", "title": "Memory", "lines": ["earlier answers"], "detail": {"table": "past"}},
+    {"id": "model", "kind": "icon", "title": "Language model", "lines": [], "detail": {"name": "brain"}},
+    {"id": "orders", "kind": "database", "title": "Orders", "lines": [], "detail": {"table": "orders"}},
+    {"id": "manual", "kind": "bucket", "title": "Manual", "lines": [], "detail": {"name": "pages"}},
+    {"id": "refund", "kind": "icon", "title": "Refunds", "lines": [], "detail": {"name": "banknote"}},
+    {"id": "human", "kind": "person", "title": "Colleague", "lines": ["for hard cases"], "detail": {"badge": "staff"}},
+    {"id": "answer", "kind": "checklist", "title": "Answer", "lines": [], "detail": {"rows": ["facts", "tone", "link"]}}
+  ],
+  "edges": [
+    {"from": "chat", "to": "inbox", "label": "question", "show": "wide", "line": "arrow"},
+    {"from": "mail", "to": "inbox", "label": "question", "show": "wide", "line": "arrow"},
+    {"from": "inbox", "to": "helper", "label": "next one", "show": "wide", "line": "arrow"},
+    {"from": "rules", "to": "helper", "label": "limits", "show": "wide", "line": "cable"},
+    {"from": "helper", "to": "memory", "label": "remember", "show": "wide", "line": "arrow"},
+    {"from": "memory", "to": "helper", "label": "recall", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "model", "label": "prompt", "show": "wide", "line": "arrow"},
+    {"from": "model", "to": "helper", "label": "reply", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "orders", "label": "look up", "show": "wide", "line": "arrow"},
+    {"from": "orders", "to": "helper", "label": "order", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "manual", "label": "search", "show": "wide", "line": "arrow"},
+    {"from": "manual", "to": "helper", "label": "page", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "refund", "label": "pay back", "show": "wide", "line": "arrow"},
+    {"from": "refund", "to": "orders", "label": "note it", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "human", "label": "hand over", "show": "wide", "line": "dashed"},
+    {"from": "human", "to": "answer", "label": "writes", "show": "wide", "line": "arrow"},
+    {"from": "helper", "to": "answer", "label": "writes", "show": "wide", "line": "arrow"},
+    {"from": "answer", "to": "chat", "label": "shown", "show": "wide", "line": "arrow"},
+    {"from": "answer", "to": "mail", "label": "sent", "show": "wide", "line": "arrow"}
+  ],
+  "groups": [
+    {"id": "ways", "title": "Ways in", "members": ["chat", "mail"]},
+    {"id": "brain", "title": "Thinking", "members": ["rules", "memory", "model"]},
+    {"id": "tools", "title": "Tools", "members": ["orders", "manual", "refund"]}
+  ]
+}

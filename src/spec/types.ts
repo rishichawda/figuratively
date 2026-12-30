@@ -83,7 +83,8 @@ export interface Note { node: string; text: string }
 
 export interface Step { node: string; caption: string }
 
-export interface Spec {
+/** A spec as written: `figuratively place` fills in the positions that are missing. */
+export interface Draft {
   meta: { id: Id; title: string; alt: string; themes: Themes;
     /**
      * Width of the column the figure sits in, in px; the narrow figure needs 320.
@@ -94,8 +95,11 @@ export interface Spec {
   nodes: Nodes;
   edges: EdgeSpec[];
   groups?: GroupSpec[];
-  layout: { wide: Grid; narrow?: NarrowSpec };
+  layout?: { wide?: Grid; narrow?: { at?: Grid; stacks?: StackSpec[] } };
   notes?: Note[];
   /** The captions of a story, in order. */
   steps?: Step[];
 }
+
+/** A spec with every position. */
+export interface Spec extends Draft { layout: { wide: Grid; narrow?: NarrowSpec } }

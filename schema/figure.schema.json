@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$ref": "#/definitions/Spec",
+  "$ref": "#/definitions/Draft",
   "definitions": {
-    "Spec": {
+    "Draft": {
       "type": "object",
       "properties": {
         "meta": {
@@ -65,12 +65,21 @@
               "$ref": "#/definitions/Grid"
             },
             "narrow": {
-              "$ref": "#/definitions/NarrowSpec"
+              "type": "object",
+              "properties": {
+                "at": {
+                  "$ref": "#/definitions/Grid"
+                },
+                "stacks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/StackSpec"
+                  }
+                }
+              },
+              "additionalProperties": false
             }
           },
-          "required": [
-            "wide"
-          ],
           "additionalProperties": false
         },
         "notes": {
@@ -90,10 +99,10 @@
       "required": [
         "meta",
         "nodes",
-        "edges",
-        "layout"
+        "edges"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "A spec as written: `figuratively place` fills in the positions that are missing."
     },
     "Id": {
       "type": "string",
@@ -1149,25 +1158,6 @@
         ],
         "additionalProperties": false
       }
-    },
-    "NarrowSpec": {
-      "type": "object",
-      "properties": {
-        "at": {
-          "$ref": "#/definitions/Grid"
-        },
-        "stacks": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/StackSpec"
-          }
-        }
-      },
-      "required": [
-        "at"
-      ],
-      "additionalProperties": false,
-      "description": "The 320 px figure: the same nodes on their own grid."
     },
     "StackSpec": {
       "type": "object",
