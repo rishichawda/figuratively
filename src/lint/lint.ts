@@ -36,34 +36,31 @@ export function lint(spec: Spec): Finding[] {
   }
 }
 
-function wide(spec: Spec): Finding[] {
+/** The gates that depend on where things are: geometry, spacing and type of one variant. */
+export function placing(spec: Spec, variant: Variant): Finding[] {
+  const name = variant === 'narrow' ? 'narrow figure, ' : '';
   let figure: Figure;
   try {
-    figure = figureOf(spec);
+    figure = figureOf(spec, 'light', variant);
   } catch (e) {
     if (!(e instanceof SpacingError)) throw e;
-    return [...cues({ spec }), { gate: 'spacing', ids: [], message: e.message }];
+    return [{ gate: variant === 'narrow' ? 'narrow' : 'spacing', ids: [], message: e.message }];
   }
+  return [...geometry(figure), ...spacing(figure), ...typeGate(figure, figure.layout.width)].map(f => ({ ...f, message: name + f.message }));
+}
+
+function wide(spec: Spec): Finding[] {
+  const found = [...cues({ spec }), ...placing(spec, 'wide')];
+  if (found.some(f => f.gate === 'spacing' && !f.ids.length)) return found;
   return [
-    ...cues(figure), ...geometry(figure), ...spacing(figure),
-    ...typeGate(figure, figure.layout.width),
+    ...found,
     // monotone keeps the light contrast; each other theme has its own colours
     ...[...new Set(spec.meta.themes.map(t => (t === 'dusk' ? t : 'light')))].flatMap(t =>
       contrastGate(figureOf(spec, t)).map(f => ({ ...f, message: `${t} theme, ${f.message}` }))),
   ];
 }
 
-function narrow(spec: Spec): Finding[] {
-  if (!spec.layout.narrow) return [{ gate: 'narrow', ids: [], message: 'there is no narrow layout (layout.narrow); run "figuratively place <spec.json>"' }];
-  let figure: Figure;
-  try {
-    figure = figureOf(spec, 'light', 'narrow');
-  } catch (e) {
-    if (!(e instanceof SpacingError)) throw e;
-    return [{ gate: 'narrow', ids: [], message: e.message }];
-  }
-  return [...geometry(figure), ...spacing(figure), ...typeGate(figure, figure.layout.width)]
-    .map(f => ({ ...f, message: `narrow figure, ${f.message}` }));
-}
+const narrow = (spec: Spec): Finding[] =>
+  spec.layout.narrow ? placing(spec, 'narrow') : [{ gate: 'narrow', ids: [], message: 'there is no narrow layout (layout.narrow); run "figuratively place <spec.json>"' }];
 
 export const formatFindings = (found: Finding[]): string => found.map(f => `${f.gate}: ${f.message}`).join('\n');
