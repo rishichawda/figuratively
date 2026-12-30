@@ -41,7 +41,7 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
    node "${CLAUDE_SKILL_DIR}/scripts/bin/figuratively.mjs" build figures/figure.json --format png --out figures
    ```
    It writes `<id>.<theme>.png` and `<id>.<theme>.narrow.png`, a moving figure at rest. They are for looking: delete them unless the user wants pictures.
-9. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Change a position in `layout` by hand only for something you saw. Build and look again.
+9. **Fix the spec** for what the picture shows: a crossing, a lopsided layout, a word that says nothing. Change a position in `layout` by hand only for something you saw. Check, build and look again.
 10. **Write `meta.alt` from the image you saw**, not from the spec, then build once more.
 11. **Hand over** the SVG files, the `.html` snippet (for a moving figure also its `.still.svg` files, which it serves to readers who ask for less motion) and the `.md` descriptions.
 
@@ -63,6 +63,8 @@ What the user said wins. Otherwise answer two questions, in this order:
 2. **Which of those pictures shows the claim best?** Can every label be read? Does the first view of a `scroll` box show where to start? Is the `phone` figure too long to follow?
 
 If none is good, make the figure smaller: fewer objects, or two figures.
+
+A figure can also fit its column and be too tall to follow. Then take `meta.column` and `layout` out, run `place`, put `meta.column` back and build: the figure is wider, and you get the choices above.
 
 ## Quick reference
 

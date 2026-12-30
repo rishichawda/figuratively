@@ -25,7 +25,7 @@ The schema is `schema/figure.schema.json`. A working example is `examples/scale-
 
 ## `nodes`
 
-Each has `id`, `kind`, `title`, `lines` (short detail under the title) and `detail`:
+Each has `id`, `kind`, `title`, `lines` (short detail under the title; `[]` for none) and `detail`:
 
 | `kind` | `detail` | Use for |
 |---|---|---|
