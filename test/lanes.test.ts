@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import tokens from '../src/theme/tokens.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureOf, type Figure } from '../src/lint/lint.ts';
@@ -63,4 +65,18 @@ test('a line that would hit something a third along stays in the middle', () => 
     { a: { col: 0, row: 2 }, b: { col: 3, row: 1 }, c: { col: 1, row: 2 } }));
   const { y, h } = layout.nodes.get('b')!.shape;
   assert.equal(((cables[1]!.from.y - y) / h).toFixed(2), '0.50');
+});
+
+test('lines that go around do not start under the head of another', () => {
+  const draft = JSON.parse(readFileSync(new URL('./specs/unplaced/question-desk.json', import.meta.url), 'utf8'));
+  const at = ['mail', 'phone', 'chat', 'inbox', 'past', 'orders', 'manual', 'assistant', 'refund', 'colleague', 'model'];
+  const spec = parseSpec({ ...draft, layout: { wide: Object.fromEntries(at.map((id, row) => [id, { col: row % 2, row }])), narrow: { at: Object.fromEntries(at.map((id, row) => [id, { col: 0, row }])) } } });
+  const { cables } = figureOf(spec, 'light', 'narrow');
+  const { half } = tokens.arrow;
+  for (const { id, end } of cables)
+    for (const other of cables) {
+      const { from } = other;
+      const under = from.x > end.x - half && from.x < end.x + end.w + half && from.y > end.y && from.y < end.y + end.h;
+      assert.ok(other.id === id || !under, `${other.id} starts under the end of ${id}`);
+    }
 });

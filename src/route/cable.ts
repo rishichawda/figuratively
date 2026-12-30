@@ -124,13 +124,31 @@ const corner = (across: boolean): Shape => (from, to) => {
   return cubic(from, pull(from), pull(to), to);
 };
 
-/** A lane already taken: its side, its distance out and the stretch it covers. */
-interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number }
+/** An end of a lane: whether the line arrives there, how far from the middle of the side, and whether it goes up from there. */
+interface LaneEnd { id: string; into: boolean; aside: number; up: boolean }
+
+/** A lane already taken: its side, its distance out, the stretch it covers and its two ends. */
+interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number; ends: LaneEnd[] }
+
+/** How far a head and a line beside it stay apart. */
+const BESIDE = tokens.arrow.half + tokens.stroke.cable / 2 + tokens.edgeLabel.clear;
+
+/** Where on its side a lane ends: in the middle, or beside a lane that runs the other way, so that no head covers the start of a line. */
+function laneEnd(id: string, into: boolean, up: boolean, side: Lane['side'], taken: Lane[]): LaneEnd {
+  const there = taken.filter(t => t.side === side).flatMap(t => t.ends).filter(end => end.id === id);
+  const [other] = there;
+  const alike = there.find(end => end.into === into);
+  // where the other lane does not turn to, so that the two do not cross
+  const aside = alike?.aside ?? (other ? other.aside + (other.up ? BESIDE : -BESIDE) : 0);
+  return { id, into, aside, up };
+}
 
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
 function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): { path: Path; taking: Lane } {
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
-  const [from, to] = [port(a, side), port(b, side)];
+  const up = centre(b).y < centre(a).y;
+  const ends = [laneEnd(edge.from, false, up, side, taken), laneEnd(edge.to, true, !up, side, taken)] as const;
+  const [from, to] = [port(a, side, 0.5 + ends[0].aside / a.h), port(b, side, 0.5 + ends[1].aside / b.h)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
   const holds = (group: string, id: string) => within(l, group).includes(id);
   const passed = [
@@ -157,7 +175,7 @@ function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]):
       + `V${fmt(q.y - down * round(q))}Q${fmt(x)} ${fmt(q.y)} ${fmt(x - out * round(q))} ${fmt(q.y)}H${fmt(q.x)}`,
     samples: [...along(p, { x, y: p.y }), ...along({ x, y: p.y }, { x, y: q.y }), ...along({ x, y: q.y }, q)],
   }));
-  return { path, taking: { side, x, top, bottom } };
+  return { path, taking: { side, x, top, bottom, ends: [...ends] } };
 }
 
 /** Whether a head or plug is on a title, or closer beside it than the eye can part. */
