@@ -205,7 +205,8 @@ export function route(edges: EdgeSpec[], l: Layout, around = false): Cable[] {
     routed.set(edge, one(edge, i));
   const cables = edges.map(e => routed.get(e)!);
   // last, when every cable a label could land on is known
-  edges.forEach((edge, i) => { if (edge.show) cables[i]!.tag = tag(l, edge, cables[i]!, cables); });
+  const paths = new Map(edges.some(e => e.show) ? cables.map(c => [c, dense(c.samples)]) : []);
+  edges.forEach((edge, i) => { if (edge.show) cables[i]!.tag = tag(l, edge, cables[i]!, paths); });
   return cables;
 }
 
@@ -229,8 +230,8 @@ const dense = (samples: Point[]): Point[] => samples.slice(1).flatMap((q, i) => 
   return Array.from({ length: steps + 1 }, (_, k) => ({ x: p.x + ((q.x - p.x) * k) / steps, y: p.y + ((q.y - p.y) * k) / steps }));
 });
 
-/** A label beside the middle of its cable: right or left of an upright stretch, above or below a level one. */
-function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNullable<Cable['tag']> {
+/** A label beside the middle of its cable: right or left of an upright stretch, above or below a level one. `paths` holds every cable with its dense samples. */
+function tag(l: Layout, edge: EdgeSpec, cable: Cable, paths: Map<Cable, Point[]>): NonNullable<Cable['tag']> {
   const { size } = tokens.type.sub;
   const { clear, air } = tokens.edgeLabel;
   const shown = checkText(`edge ${edge.from}->${edge.to}`, edge.label, 'sans500');
@@ -239,7 +240,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
   const dot = (p: Point): Box => ({ x: p.x, y: p.y, w: 0, h: 0 });
   // far enough from the middle of the cable to clear its plug or head as well
   const aside = (cable.toSide === 'left' || cable.toSide === 'right' ? cable.end.h : cable.end.w) / 2 + clear;
-  const path = dense(cable.samples);
+  const path = paths.get(cable)!;
   const places = SPOTS.flatMap(fraction => {
     const mid = along(cable.samples, fraction);
     const at = path.reduce((best, p, i) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(path[best]!.x - mid.x, path[best]!.y - mid.y) ? i : best), 0);
@@ -257,7 +258,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, cables: Cable[]): NonNulla
       // all inside or all outside, never across the wall
       near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
     || l.notes.some(n => near(n.box, box, clear))
-    || cables.some(other => near(other.end, box, other.arrow ? clear : 1) || dense(other.samples).some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
+    || [...paths].some(([other, points]) => near(other.end, box, other.arrow ? clear : 1) || points.some(p => near(dot(p), box, other === cable ? tokens.stroke.cable / 2 + clear : aside)) || (other.tag && near(other.tag.box, box, clear))));
   /** How far a label hangs over the side of the canvas. */
   const outside = (box: Box) => Math.max(0, clear - box.x, l.width > 0 ? box.x + box.w - (l.width - clear) : 0);
   const walls = (): LabelError['walls'] => {
