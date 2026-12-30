@@ -84,7 +84,7 @@ function placeWide(draft: Draft): { spec: Spec; missing: string[] } {
         columns: true,
         judge: spec => {
           const graph = graphOf(spec);
-          const estimate = estimator(graph, shapeFor(limit));
+          const estimate = estimator(graph, shapeFor(graph.ids.length, limit));
           return cells => judge(spec, cells, estimate(graph.ids.map(id => cells.get(id)!)), { kept, ...(limit === undefined ? {} : { column: limit }) });
         },
         accepts: ({ cells, turns, blocked, over }) => !blocked.length && !over && fits(withPlaces(draft, cells, turns), limit),

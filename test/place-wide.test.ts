@@ -107,3 +107,8 @@ test('a short chain is a row, not a tower', () => {
 test('a chain in a column uses its width', () => {
   for (const count of [3, 4, 5, 6]) assert.equal(new Set([...passes(chainOf(count), 720).cells.values()].map(c => c.col)).size, 2, `${count} objects`);
 });
+test('a figure in a column is no taller than it has to be', () => {
+  const draft = unplaced('question-desk');
+  const { height } = figureOf(placedBy(draft, searchWide(draft, 960).best!)).layout;
+  assert.ok(height < 1400, `${height} px`);
+});

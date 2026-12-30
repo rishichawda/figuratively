@@ -62,12 +62,13 @@ function propose(graph: Graph, estimate: (cells: readonly Cell[]) => number, mos
   return [...pool.values()].sort((a, b) => a.cost - b.cost);
 }
 
-/** How large a grid may get for free: what fits in the column, or a usual figure. */
-export function shapeFor(column?: number): Shape {
+/** How large a grid of `count` objects may get for free: what fits in the column and little more height than that takes, or a usual figure. */
+export function shapeFor(count: number, column?: number): Shape {
   if (column === undefined) return weights.free;
   const { margin, columnGap } = tokens.space;
   const fitting = Math.floor((column - 2 * margin + columnGap) / (columnGap + weights.column.object));
-  return { ...weights.column, columns: Math.min(weights.column.columns, Math.max(1, fitting)) };
+  const columns = Math.min(weights.column.columns, Math.max(1, fitting));
+  return { ...weights.column, columns, rows: Math.max(weights.column.rows, Math.ceil(count / columns) + weights.column.spare) };
 }
 
 /** Whether a figure passes with its labels, no wider than its column. */
@@ -76,7 +77,7 @@ export const fits = (placed: Spec, column = Infinity): boolean => !placing(place
 /** Positions for the wide figure, no wider than `column` when that is given. */
 export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search {
   const graph = graphOf(spec);
-  const shape = shapeFor(column);
+  const shape = shapeFor(graph.ids.length, column);
   // the search inside a column is given up sooner, since the one without a limit comes after it
   const { window, judged: most, finals: checks } = column === undefined ? weights.free : weights.column;
   const estimate = estimator(graph, shape);
