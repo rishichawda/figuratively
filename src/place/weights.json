@@ -4,6 +4,6 @@
   "free": { "columns": 5, "rows": 4, "wide": 5, "window": 40, "judged": 8000, "finals": 60 },
   "column": { "columns": 5, "rows": 4, "spare": 1, "wide": 12, "window": 80, "judged": 2500, "finals": 25, "object": 132 },
   "narrow": { "backward": 8, "led": 12, "crossing": 18, "sharedEnd": 14, "steps": 6000, "heat": 6, "drawn": 400, "most": 4000, "window": 20 },
-  "fill": { "carried": 8, "finals": 100 },
+  "fill": { "carried": 8, "drawn": 120, "finals": 100 },
   "search": { "starts": 16, "steps": 14000, "heat": 12, "listed": 1200, "improved": 6, "further": 40, "apart": 3, "alike": 1, "atOnce": 5 }
 }

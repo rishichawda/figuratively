@@ -73,13 +73,6 @@ test('connections to a group, and a group inside a group, are placed', () => {
   passes(joined);
   passes({ ...letter, groups: [...letter.groups, { id: 'around', title: 'Around', members: ['service'] }] });
 });
-test('thirty objects end with a figure', { timeout: 60_000 }, () => {
-  const ids = Array.from({ length: 30 }, (_, i) => `n${i}`);
-  const chain = ids.slice(1).map((id, i): [string, string] => [ids[i]!, id]);
-  const far = ids.filter((_, i) => i % 5 === 0 && i + 7 < 30).map((id): [string, string] => [id, ids[ids.indexOf(id) + 7]!]);
-  const { best, closest } = searchWide(parseDraft(figure(ids.map(icon), [...chain, ...far])));
-  assert.ok(best ?? closest);
-});
 test('ids that mean something to JavaScript stay ids', () => {
   const cells = new Map(['constructor', '__proto__', '1'].map((id, col) => [id, { col, row: 0 }]));
   assert.deepEqual(Object.keys(toGrid(cells)).toSorted(), ['1', '__proto__', 'constructor']);

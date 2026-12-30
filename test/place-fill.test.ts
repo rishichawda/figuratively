@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { placing } from '../src/lint/lint.ts';
+import { figureOf, placing } from '../src/lint/lint.ts';
 import { placeDraft, PlacingError } from '../src/place/place.ts';
 import { parseDraft, parseSpec } from '../src/spec/load.ts';
 import type { Grid } from '../src/spec/types.ts';
@@ -155,3 +155,30 @@ test('a connection the kept objects already block is named, not the new object',
   };
   assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^the positions there are do not work: edge a->c would run through "b"/ });
 });
+
+/** Thirty objects in a chain; with `far`, some are also joined to the one seven further on. */
+const thirty = (far: boolean, layout?: object) => {
+  const ids = Array.from({ length: 30 }, (_, i) => `n${i}`);
+  const pairs = [...ids.slice(1).map((id, i) => [ids[i]!, id]), ...(far ? ids.filter((_, i) => i % 5 === 0 && i + 7 < 30).map(id => [id, ids[ids.indexOf(id) + 7]!]) : [])];
+  return parseDraft({
+    meta: { id: 'thirty', title: 'Thirty', alt: 'Thirty steps.', themes: ['light'] },
+    nodes: ids.map(id => ({ id, kind: 'icon', title: id, lines: [], detail: { name: 'package' } })),
+    edges: pairs.map(([from, to]) => ({ from, to, label: 'goes to', line: 'arrow' })),
+    ...(layout ? { layout } : {}),
+  });
+};
+test('thirty objects with far connections are placed', { timeout: 120_000 }, () => {
+  assert.deepEqual(placing(placeDraft(thirty(true))!.spec, 'wide'), []);
+});
+test('few positions out of thirty do not make the figure wider', { timeout: 120_000 }, () => {
+  const width = (layout?: object) => figureOf(placeDraft(thirty(false, layout))!.spec).layout.width;
+  const free = width();
+  assert.equal(width({ wide: { n4: { col: 2, row: 1 } } }), free);
+  assert.equal(width({ wide: { n0: { col: 0, row: 0 }, n1: { col: 1, row: 0 } } }), free);
+});
+for (const name of ['plant-watering', 'newsletter', 'question-desk'])
+  test(`${name} is no wider than its column`, () => {
+    const draft = unplaced(name);
+    draft.meta.column = 720;
+    assert.ok(figureOf(placeDraft(parseDraft(draft))!.spec).layout.width <= 720);
+  });

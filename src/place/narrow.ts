@@ -30,14 +30,22 @@ function orderCost({ edges, back, led }: Graph): (order: string[]) => number {
 export const withNarrow = (draft: Draft, cells: Cells): Spec =>
   ({ ...draft, layout: { wide: draft.layout?.wide ?? {}, narrow: { ...draft.layout?.narrow, at: toGrid(cells) } } });
 
+/** The objects from top to bottom. */
+const downwards = (cells: Cells): string[] => [...cells].sort(([, a], [, b]) => a.row - b.row || a.col - b.col).map(([id]) => id);
+
+/** What phone positions cost before they are drawn. */
+export function guessNarrow(spec: Omit<Spec, 'layout'>): (cells: Cells) => number {
+  const cost = orderCost(graphOf(spec));
+  return cells => cost(downwards(cells));
+}
+
 /** Judges phone positions without labels; the objects of `spec` are the ones to draw, with stacks as one. */
 export function judgeNarrow(spec: Omit<Spec, 'layout'>): (cells: Cells) => { cells: Cells; cost: number } | undefined {
-  const cost = orderCost(graphOf(spec));
+  const guess = guessNarrow(spec);
   const bare: Draft = { ...spec, edges: spec.edges.map(({ show: _show, ...e }) => e) };
   return cells => {
-    const order = [...cells].sort(([, a], [, b]) => a.row - b.row || a.col - b.col).map(([id]) => id);
     try {
-      return { cells, cost: cost(order) + costOfLines(figureOf(withNarrow(bare, cells), 'light', 'narrow').cables, W) };
+      return { cells, cost: guess(cells) + costOfLines(figureOf(withNarrow(bare, cells), 'light', 'narrow').cables, W) };
     } catch (e) {
       if (!(e instanceof SpacingError)) throw e;
       return undefined;

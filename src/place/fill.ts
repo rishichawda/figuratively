@@ -53,11 +53,13 @@ export interface Filling<V> {
   /** The cost of a grid for the objects of `spec`; none when it cannot be drawn. */
   judge: (spec: Omit<Spec, 'layout'>) => (cells: Cells) => V | undefined;
   accepts: (verdict: V) => boolean;
+  /** What a grid costs before it is drawn; the cheapest ones are drawn. */
+  estimate: (spec: Omit<Spec, 'layout'>) => (cells: Cells) => number;
   columns: boolean;
 }
 
 /** Gives each object without a position the best place beside the others, which keep their order. */
-export function fill<V extends { cells: Cells; cost: number }>(spec: Omit<Spec, 'layout'>, given: Cells, { judge, accepts, columns }: Filling<V>): V | undefined {
+export function fill<V extends { cells: Cells; cost: number }>(spec: Omit<Spec, 'layout'>, given: Cells, { judge, accepts, estimate, columns }: Filling<V>): V | undefined {
   const { layer } = graphOf(spec);
   const missing = spec.nodes.map(n => n.id).filter(id => !given.has(id)).sort((a, b) => layer.get(a)! - layer.get(b)!);
   const placed = new Set(given.keys());
@@ -65,8 +67,12 @@ export function fill<V extends { cells: Cells; cost: number }>(spec: Omit<Spec, 
   let found: V[] = [];
   for (const id of missing) {
     placed.add(id);
-    const verdict = judge(only(spec, placed));
-    found = carried.flatMap(cells => spots(cells, id, columns)).flatMap(cells => verdict(cells) ?? []).sort((a, b) => a.cost - b.cost);
+    const there = only(spec, placed);
+    const [verdict, guess] = [judge(there), estimate(there)];
+    let ways = carried.flatMap(cells => spots(cells, id, columns));
+    if (ways.length > weights.fill.drawn)
+      ways = ways.map(cells => ({ cells, cost: guess(cells) })).sort((a, b) => a.cost - b.cost).slice(0, weights.fill.drawn).map(w => w.cells);
+    found = ways.flatMap(cells => verdict(cells) ?? []).sort((a, b) => a.cost - b.cost);
     carried = found.slice(0, weights.fill.carried).map(v => v.cells);
   }
   return found.slice(0, weights.fill.finals).find(accepts);
