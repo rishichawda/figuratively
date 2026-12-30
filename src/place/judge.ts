@@ -16,10 +16,12 @@ export interface Verdict { cells: Cells; turns: Turns; cost: number; blocked: st
 const W = weights.lines;
 
 /** The spec with these positions and corners, and no others. */
-export function withPlaces(spec: Omit<Spec, 'layout'>, cells: Cells, turns: Turns): Spec {
-  const edges = spec.edges.map(({ turn: _turn, ...edge }): EdgeSpec => {
+export function withPlaces(spec: Omit<Spec, 'layout'>, cells: Cells, turns: Map<string, EdgeSpec['turn']>): Spec {
+  const edges = spec.edges.map((edge): EdgeSpec => {
     const turn = turns.get(edgeKey(edge));
-    return turn ? { ...edge, turn } : edge;
+    if (turn) return { ...edge, turn };
+    const { turn: _turn, ...straight } = edge;
+    return straight;
   });
   return { ...spec, edges, layout: { wide: toGrid(cells) } };
 }
@@ -101,14 +103,24 @@ const total = (lines: Line[], costs: Costs = W): number => lines.reduce((sum, a,
 /** What drawn lines cost: their length, crossings and shared ends. */
 export const costOfLines = (cables: { samples: Point[]; from: Point; to: Point }[], costs: Costs): number => total(cables.map(lineOf), costs);
 
+export interface JudgeOptions {
+  column?: number;
+  limit?: number;
+  /** Connections that stay as they are: straight, or with this corner. */
+  kept?: Map<string, EdgeSpec['turn']>;
+}
+
 /** Draws a grid without labels and counts what is wrong with it. Undefined when it cannot be laid out, or costs `limit` or more. */
-export function judge(spec: Omit<Spec, 'layout'>, cells: Cells, estimate: number, { column = Infinity, limit = Infinity } = {}): Verdict | undefined {
+export function judge(spec: Omit<Spec, 'layout'>, cells: Cells, estimate: number, { column = Infinity, limit = Infinity, kept = new Map() }: JudgeOptions = {}): Verdict | undefined {
   if (estimate >= limit) return undefined;
   const bare = { ...spec, edges: spec.edges.map(({ show: _show, ...e }) => e) };
   try {
-    const straight = withPlaces(bare, cells, new Map());
-    const plain = layout(straight);
-    const free = ways(straight.edges, plain);
+    const start = withPlaces(bare, cells, kept);
+    const plain = layout(start);
+    const free = ways(start.edges, plain).map((all, i) => {
+      const key = edgeKey(start.edges[i]!);
+      return kept.has(key) ? all.filter(way => way.turn === kept.get(key)) : all;
+    });
     const blocked = spec.edges.filter((_, i) => !free[i]!.length).map(edgeKey);
     const options = free.map(w => w.map(lineOf));
     const chosen = choose(options);

@@ -62,16 +62,25 @@ function propose(graph: Graph, estimate: (cells: readonly Cell[]) => number, mos
   return [...pool.values()].sort((a, b) => a.cost - b.cost);
 }
 
+/** How large a grid may get for free: what fits in the column, or a usual figure. */
+export function shapeFor(column?: number): Shape {
+  if (column === undefined) return weights.free;
+  const { margin, columnGap } = tokens.space;
+  const fitting = Math.floor((column - 2 * margin + columnGap) / (columnGap + weights.column.object));
+  return { ...weights.column, columns: Math.min(weights.column.columns, Math.max(1, fitting)) };
+}
+
+/** Whether a figure passes with its labels, no wider than its column. */
+export const fits = (placed: Spec, column = Infinity): boolean => !placing(placed, 'wide').length && figureOf(placed).layout.width <= column;
+
 /** Positions for the wide figure, no wider than `column` when that is given. */
 export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search {
   const graph = graphOf(spec);
-  const { margin, columnGap } = tokens.space;
-  const fitting = column === undefined ? weights.free.columns
-    : Math.min(weights.column.columns, Math.max(1, Math.floor((column - 2 * margin + columnGap) / (columnGap + weights.column.object))));
-  const shape: Shape = { ...(column === undefined ? weights.free : weights.column), columns: fitting };
-  const { window } = column === undefined ? weights.free : weights.column;
+  const shape = shapeFor(column);
+  // the search inside a column is given up sooner, since the one without a limit comes after it
+  const { window, judged: most, finals: checks } = column === undefined ? weights.free : weights.column;
   const estimate = estimator(graph, shape);
-  const listed = propose(graph, estimate, fitting + 1, column === undefined ? fitting + 1 : 1, shape.rows);
+  const listed = propose(graph, estimate, shape.columns + 1, column === undefined ? shape.columns + 1 : 1, shape.rows);
 
   /** Runs of a connection, by how far apart its ends are and which way it turns, on which its label found no room. */
   const tight = new Set<string>();
@@ -89,7 +98,7 @@ export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search 
     if (cost >= limit) return undefined;
     const name = nameOf(cells);
     if (!known.has(name)) {
-      if (judged >= W.judged) return undefined;
+      if (judged >= most) return undefined;
       judged++;
       const verdict = judge(spec, new Map(graph.ids.map((id, i) => [id, cells[i]!])), cost, { column });
       known.set(name, verdict);
@@ -119,7 +128,7 @@ export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search 
   /** The cheapest grid that also passes with its labels, which are slow to place: a few are tried at a time, and none that is almost one that failed. */
   const accepted = (): Verdict | undefined => {
     passing.sort((a, b) => a.cost - b.cost);
-    for (let tried = 0, i = 0; i < passing.length && tried < W.atOnce && finals < W.finals; i++) {
+    for (let tried = 0, i = 0; i < passing.length && tried < W.atOnce && finals < checks; i++) {
       const verdict = passing[i]!;
       if (cramped(verdict).length || failed.some(cells => differ(cells, verdict.cells) <= W.alike)) continue;
       [tried, finals] = [tried + 1, finals + 1];
@@ -143,7 +152,7 @@ export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search 
     // a few starts, and further ones for as long as nothing passes
     if (turn >= W.improved && (best = accepted())) break;
     let here = head;
-    for (let better = true; better && judged < W.judged;) {
+    for (let better = true; better && judged < most;) {
       better = false;
       const size = [...here.cells.values()].reduce((a, c) => ({ col: Math.max(a.col, c.col + 2), row: Math.max(a.row, c.row + 2) }), { col: 0, row: 0 });
       for (let i = 0; i < graph.ids.length; i++)
@@ -158,5 +167,6 @@ export function searchWide(spec: Omit<Spec, 'layout'>, column?: number): Search 
   }
 
   best ??= accepted();
+  if (closest) closest = { ...closest, blocked: [...new Set([...closest.blocked, ...cramped(closest)])] };
   return { ...(best ? { best } : {}), ...(closest ? { closest } : {}) };
 }
