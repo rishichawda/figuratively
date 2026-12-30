@@ -35,6 +35,8 @@ Each finding starts with the gate that raised it and names what to change. A fin
 | `"a" and "b" are 12 px apart; 24 px is the minimum` | Move them further apart |
 | `"a" reaches outside the canvas` | Move it inward |
 | `a label of "a" collides or leaves its box` | Shorten the label or make room |
+| `would cross the title of "g"` | Shorten the group's title, or move an object it names |
+| `would cross` or `would run through` | Remove the position of an object it names and run `place` again, or shorten the label |
 
 ## type
 

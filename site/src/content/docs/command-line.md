@@ -17,6 +17,7 @@ figuratively place <spec.json>
 figuratively build <spec.json> [--out <dir>] [--format svg|png|gif|mp4] [--encoder builtin|ffmpeg]
 figuratively lint <spec.json>
 figuratively check <spec.json>
+figuratively --help
 figuratively --version
 ```
 
