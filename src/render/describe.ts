@@ -1,25 +1,20 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { typeSizes } from '../lint/type.ts';
 import type { Figure } from '../lint/lint.ts';
 import { timeline } from '../motion/timeline.ts';
 import type { Spec, Theme } from '../spec/types.ts';
+import { servedFrom, tooWide } from './fit.ts';
 import { clean, esc } from './xml.ts';
-
-/** The narrowest width at which the wide figure's smallest text still reaches the minimum size. */
-export function servedFrom(wide: Figure): number {
-  const smallest = Math.min(...typeSizes(wide).map(t => t.size));
-  return Math.ceil((wide.layout.width * tokens.lint.minType) / smallest - 1e-6);
-}
 
 /** The HTML that puts a figure in an article. A moving one comes with a still source: a browser may not pass the reader's wish for less motion on to an image. */
 export function pictureSnippet(wide: Figure, narrow: Figure, theme: Theme): string {
-  const { id, alt, column } = wide.spec.meta;
-  const from = servedFrom(wide);
-  // a column the wide figure never fits gets the narrow figure only
-  const only = column !== undefined && from > column;
+  const { id, title, alt, column } = wide.spec.meta;
+  // the choice counts only where the figure does not fit
+  const fit = tooWide(wide) ? wide.spec.meta.fit ?? 'left out' : undefined;
+  const only = fit === 'left out' || fit === 'phone';
   const shown = only ? narrow : wide;
   const file = (variant: Figure, still = '') => `${id}.${theme}${variant === narrow ? '.narrow' : ''}${still}.svg`;
   const size = ({ layout }: Figure) => `width="${Math.round(layout.width)}" height="${Math.round(layout.height)}"`;
+  const from = fit === 'scroll' || fit === 'shrink' ? column! : servedFrom(wide);
   const phone = `(max-width: ${from + tokens.space.narrow.gutter - 1}px)`;
   const calm = '(prefers-reduced-motion: reduce)';
   const source = (media: string, variant: Figure, still?: string) => `  <source media="${media}" srcset="${file(variant, still)}" ${size(variant)}>\n`;
@@ -28,8 +23,15 @@ export function pictureSnippet(wide: Figure, narrow: Figure, theme: Theme): stri
     ...(timeline(wide.spec).cues.length ? [...(only ? [] : [source(`${phone} and ${calm}`, narrow, '.still')]), source(calm, shown, '.still')] : []),
     ...(only ? [] : [source(phone, narrow)]),
   ].join('');
-  const img = `<img src="${file(shown)}" ${size(shown)} alt="${esc(alt)}">`;
-  return sources ? `<picture>\n${sources}  ${img}\n</picture>\n` : `${img}\n`;
+  // a page often holds images to its own width, so the figure says its own
+  const style = { scroll: ' style="max-width: none"', shrink: ' style="max-width: 100%; height: auto"', phone: '', 'left out': '' }[fit ?? 'left out'];
+  const img = `<img src="${file(shown)}" ${size(shown)} alt="${esc(alt)}"${style}>`;
+  const picture = sources ? `<picture>\n${sources}  ${img}\n</picture>` : img;
+  if (!fit || fit === 'left out') return `${picture}\n`;
+  const linked = `<a href="${file(wide)}">${picture}</a>`;
+  return fit === 'scroll'
+    ? `<div style="overflow-x: auto" tabindex="0" role="region" aria-label="${esc(title)}, scrolls sideways">${linked}</div>\n`
+    : `${linked}\n`;
 }
 
 /** Text as Markdown that reads the same once rendered. Characters that mean nothing where they stand are left alone, so the file stays readable as it is. */

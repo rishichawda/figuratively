@@ -11,6 +11,7 @@ import { slots } from './slots.ts';
 import { SpecError } from '../spec/load.ts';
 import { geometry, spacing } from './geometry.ts';
 import { typeGate } from './type.ts';
+import { shrunkType, tooWide } from '../render/fit.ts';
 
 export interface Finding { gate: 'geometry' | 'spacing' | 'type' | 'contrast' | 'cues' | 'narrow'; ids: string[]; message: string }
 /** A spec with everything computed from it that the gates read. */
@@ -54,10 +55,21 @@ function wide(spec: Spec): Finding[] {
   if (found.some(f => f.gate === 'spacing' && !f.ids.length)) return found;
   return [
     ...found,
+    ...shrunk(figureOf(spec)),
     // monotone keeps the light contrast; each other theme has its own colours
     ...[...new Set(spec.meta.themes.map(t => (t === 'dusk' ? t : 'light')))].flatMap(t =>
       contrastGate(figureOf(spec, t)).map(f => ({ ...f, message: `${t} theme, ${f.message}` }))),
   ];
+}
+
+/** A figure made smaller to fit its column may still not become unreadable. */
+function shrunk(figure: Figure): Finding[] {
+  const { fit, column } = figure.spec.meta;
+  const size = shrunkType(figure);
+  const { minShrunkType } = tokens.lint;
+  if (fit !== 'shrink' || !tooWide(figure) || size >= minShrunkType - 1e-6) return [];
+  // rounded down, so that it never reads as the minimum itself
+  return [{ gate: 'type', ids: [], message: `with "fit": "shrink" the smallest text shows at ${(Math.floor(size * 10) / 10).toFixed(1)} px in a ${column} px column; ${minShrunkType} px is the minimum` }];
 }
 
 const narrow = (spec: Spec): Finding[] =>

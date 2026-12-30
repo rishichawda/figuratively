@@ -83,6 +83,9 @@ export interface Note { node: string; text: string }
 
 export interface Step { node: string; caption: string }
 
+/** How a wide figure is shown in a column it is too wide for. */
+export type Fit = 'scroll' | 'shrink' | 'phone';
+
 /** A spec as written: `figuratively place` fills in the positions that are missing. */
 export interface Draft {
   meta: { id: Id; title: string; alt: string; themes: Themes;
@@ -91,6 +94,8 @@ export interface Draft {
      * @minimum 320
      */
     column?: number;
+    /** What to do when the wide figure is too wide for the column: a box that scrolls sideways, the whole figure made smaller, or the phone figure. */
+    fit?: Fit;
     motion?: 'none' | 'flow' | 'story' | 'ambient' };
   nodes: Nodes;
   edges: EdgeSpec[];

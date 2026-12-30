@@ -5,7 +5,8 @@ import { place } from '../src/layout/variant.ts';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { contrastPairs } from '../src/lint/contrast.ts';
 import { typeSizes } from '../src/lint/type.ts';
-import { pictureSnippet, servedFrom } from '../src/render/describe.ts';
+import { pictureSnippet } from '../src/render/describe.ts';
+import { servedFrom } from '../src/render/fit.ts';
 import { parseSpec } from '../src/spec/load.ts';
 
 type At = Record<string, [number, number]>;

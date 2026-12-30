@@ -25,6 +25,10 @@
               "description": "Width of the column the figure sits in, in px; the narrow figure needs 320.",
               "minimum": 320
             },
+            "fit": {
+              "$ref": "#/definitions/Fit",
+              "description": "What to do when the wide figure is too wide for the column: a box that scrolls sideways, the whole figure made smaller, or the phone figure."
+            },
             "motion": {
               "type": "string",
               "enum": [
@@ -123,6 +127,15 @@
         "dusk",
         "mono"
       ]
+    },
+    "Fit": {
+      "type": "string",
+      "enum": [
+        "scroll",
+        "shrink",
+        "phone"
+      ],
+      "description": "How a wide figure is shown in a column it is too wide for."
     },
     "Nodes": {
       "type": "array",
