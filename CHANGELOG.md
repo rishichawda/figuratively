@@ -2,6 +2,28 @@
 
 Changes that users of the skill, the command or the npm package notice. Dates are UTC.
 
+## [0.1.0-alpha.3] - 2026-12-30
+
+### Added
+
+- `figuratively place` finds a position for every object that has none and writes it into the spec, for the wide figure and the 320 px one. A spec needs no `layout` any more.
+- `meta.fit` says how to show a figure that is wider than its column: `scroll`, `shrink` or `phone`. `build --format png` makes a picture of each.
+- `placeDraft`, `loadDraft`, `parseDraft` and `formatSpec` can be imported from code.
+
+### Changed
+
+- Figures can look slightly different when you build them again: arrows that start and end at the same side of an object keep apart, two opposite arrows run straight, and lines meet the cloud at its outline.
+- `check` and `lint` refuse an arrow head on a group's title.
+- The message for text that is too wide says how many characters fit.
+- Labels beside connections are placed more than four times as fast.
+
+### Fixed
+
+- Arrows into a group keep clear of its title, and two opposite arrows into a group with a long title are drawn instead of refused.
+- On phones, a line that goes around no longer starts under the arrow head of another.
+- The `.md` description keeps HTML and Markdown from a spec as text.
+- `figuratively --help` ends with code 0.
+
 ## [0.1.0-alpha.2] - 2026-12-25
 
 ### Added
@@ -50,6 +72,7 @@ First release: a small JSON spec in, a self-contained SVG figure out.
 - Drawn objects for systems and processes, and Lucide icons.
 - Alt text, and a lint gate for overlaps, text size and contrast.
 
+[0.1.0-alpha.3]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.2...v0.1.0-alpha.3
 [0.1.0-alpha.2]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.1...v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.0...v0.1.0-alpha.1
 [0.1.0-alpha.0]: https://github.com/rishichawda/figuratively/releases/tag/v0.1.0-alpha.0

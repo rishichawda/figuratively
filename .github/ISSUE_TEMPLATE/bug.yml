@@ -38,7 +38,7 @@ body:
     attributes:
       label: Version
       description: "`figuratively --version`, or the version your agent shows for the plugin"
-      placeholder: 0.1.0-alpha.2
+      placeholder: 0.1.0-alpha.3
     validations:
       required: true
   - type: input
