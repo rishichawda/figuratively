@@ -64,7 +64,7 @@ test('the browser check covers mono text and short labels', async t => {
   for (const rule of [/@font-face\{font-family:GFMono;font-weight:500[^}]*\}/, /@font-face\{font-family:GFSans;font-weight:600[^}]*\}/]) {
     assert.match(svg, rule);
     const found = await browserCheck(svg.replace(rule, ''), lab(), [360]);
-    assert.ok(found.some(f => f.gate === 'type' && /font/.test(f.message)), String(rule));
+    assert.ok(found.some(f => f.gate === 'type' && /did not load/.test(f.message)), String(rule));
   }
   const long = svg.replace(/(<text id="node-redis\.detail-2"[^>]*>)[^<]*/, '$14821482148214821');
   assert.ok((await browserCheck(long, lab(), [360])).some(f => /slot/.test(f.message)));
@@ -87,6 +87,41 @@ test('a group with uneven space at its sides is a finding', () => {
   const { box } = f.layout.groups.get('g')!;
   box.w += 30;
   assert.deepEqual(spacing(f).map(x => x.message), ['"g" has 32 px left of its members and 62 px right']);
+});
+test('a group taller than the room its members need is a finding', () => {
+  const f = figureOf(pair('well'));
+  f.layout.groups.get('g')!.box.h += 30;
+  assert.deepEqual(spacing(f).map(x => x.message), ['"g" has 32 px above its members and 62 px below']);
+});
+test('a member closer to its wall than 32 px is a finding', () => {
+  const f = figureOf(pair('well'));
+  const { box } = f.layout.groups.get('g')!;
+  box.x += 20;
+  box.w -= 20;
+  assert.ok(spacing(f).some(x => x.message === '"g" and "a" are 12 px apart; 32 px is the minimum'));
+});
+test('a group title off its place or over a member is a finding', () => {
+  const unclear = ['the title of "g" is not clear inside its wall'];
+  let f = figureOf(pair('well'));
+  f.layout.groups.get('g')!.titleBox.y -= 10;
+  assert.deepEqual(spacing(f).map(x => x.message), unclear, 'above its place');
+  f = figureOf(pair('well'));
+  f.layout.groups.get('g')!.titleBox.x = f.layout.nodes.get('a')!.box.x + 20;
+  assert.deepEqual(spacing(f).map(x => x.message), unclear, 'over a member');
+});
+test('a cable shorter than its minimum is a finding, straight or around a corner', () => {
+  let f = figureOf(pair('well'));
+  let [a, b] = [f.layout.nodes.get('a')!.shape, f.layout.nodes.get('b')!.shape];
+  b.x = a.x + a.w + 30;
+  assert.deepEqual(spacing(f).map(x => x.message), ['"a" and "b" are 30 px apart; 48 px is the minimum']);
+  const corner = pair('well');
+  corner.layout.wide.b = { col: 1, row: 1 };
+  corner.edges[0] = { from: 'a', to: 'b', label: 'copy', turn: 'across-down' };
+  f = figureOf(corner);
+  [a, b] = [f.layout.nodes.get('a')!.shape, f.layout.nodes.get('b')!.shape];
+  // the cable leaves the middle of a's side and comes down on b
+  b.y = a.y + a.h / 2 + 10;
+  assert.deepEqual(spacing(f).map(x => x.message), ['"a" and "b" are 10 px apart; 24 px is the minimum']);
 });
 test('blank text under a title or inside an object is a cue finding', () => {
   const messages = (node: object) => cues({ spec: pair('well', undefined, node) }).map(f => f.message);

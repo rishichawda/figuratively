@@ -30,7 +30,19 @@ test('every example passes the browser check in both figures', { skip }, async (
 test('a figure without its fonts is found', { skip }, async () => {
   const { figure, svg } = await lab();
   const found = await browserCheck(svg.replace(/<style>.*?<\/style>/s, ''), figure, [360]);
-  assert.ok(found.some(f => f.gate === 'type' && /font/.test(f.message)));
+  assert.ok(found.some(f => f.gate === 'type' && /is not embedded or did not load/.test(f.message)));
+});
+test('text drawn at another width than it was measured is found', { skip }, async () => {
+  const { figure, svg } = await lab();
+  const longer = svg.replace(/(<text id="node-client\.title"[^>]*>)[^<]*/, '$1Load generator and more');
+  const found = await browserCheck(longer, figure, [figure.layout.width]);
+  assert.deepEqual(found.map(f => f.ids), [['node-client.title']]);
+  assert.match(found[0]!.message, /px wide, not /);
+});
+test('text past the edge of the canvas is found', { skip }, async () => {
+  const { figure, svg } = await lab();
+  const moved = svg.replace(/(<text id="node-client\.title"[^>]*? x=")[^"]*/, '$1-40');
+  assert.deepEqual((await browserCheck(moved, figure, [figure.layout.width])).map(f => f.message), ['node-client.title is clipped by the canvas']);
 });
 test('a broken image is found', { skip }, async () => {
   const { figure } = await lab();

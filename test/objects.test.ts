@@ -38,7 +38,7 @@ test('a missing glyph names the node and the character', () => {
   assert.throws(() => drawObject({ ...node('redis'), detail: { label: '中', value: '1' } }), /node "redis".*中/);
 });
 test('detail text wider than its slot fails', () => {
-  assert.throws(() => drawObject({ ...node('redis'), detail: { label: 'hits', value: '1234567890123' } }), /node "redis".*too wide/);
+  assert.throws(() => drawObject({ ...node('redis'), detail: { label: 'hits', value: '1234567890123' } }), { name: 'SpecError', message: /node "redis".*too wide/ });
 });
 test('a fourth detail row is rejected', () => {
   const s = spec();

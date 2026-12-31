@@ -49,6 +49,27 @@ test('members of a stack need the same cables and kind', () => {
   k.layout.narrow.stacks[0].members = ['app1', 'redis'];
   assert.throws(() => parseSpec(k), { name: 'SpecError', message: /stack "apps".*same kind/ });
 });
+test('a stack of things that are not nodes of one group, or named twice, is refused', () => {
+  const refused = (change: (s: any) => void, message: RegExp) => {
+    const s = spec();
+    change(s);
+    assert.throws(() => parseSpec(s), { name: 'SpecError', message });
+  };
+  refused(s => { s.layout.narrow.stacks[0].members = ['app1', 'replicas']; }, /stack "apps": its members must be nodes/);
+  refused(s => { s.groups[0].members = ['app1', 'app2']; }, /stack "apps": its members must be in the same group/);
+  refused(s => { s.layout.narrow.stacks[0].id = 'redis'; }, /duplicate id "redis"/);
+  refused(s => { s.layout.narrow.stacks.push({ id: 'more', members: ['app1', 'app2'], title: 'More', lines: [] }); }, /"app1" is in two stacks/);
+});
+test('cables of a stack that show different labels are refused', () => {
+  const s = spec();
+  s.edges[1].show = true;
+  assert.throws(() => parseSpec(s), { name: 'SpecError', message: /edges lb->apps of a stack show different labels/ });
+});
+test('a narrow figure of a spec without a narrow layout is refused', () => {
+  const s = spec();
+  delete s.layout.narrow;
+  assert.throws(() => narrowSpec(parseSpec(s)), { name: 'SpecError', message: /no narrow layout/ });
+});
 test('no narrow layout and a too wide one are findings', () => {
   const none = spec();
   delete none.layout.narrow;

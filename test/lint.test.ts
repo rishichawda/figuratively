@@ -17,12 +17,31 @@ test('overlapping objects are geometry findings naming both', () => {
 test('a box off the canvas is a geometry finding', () => {
   const f = lab();
   f.layout.nodes.get('client')!.box.x = -5;
-  assert.ok(geometry(f).some(x => x.ids.includes('client') && /canvas/.test(x.message)));
+  assert.ok(geometry(f).some(x => x.message === '"client" reaches outside the canvas'));
 });
-test('a cable end off its target is a geometry finding', () => {
+test('a group off the canvas is a geometry finding', () => {
   const f = lab();
-  f.cables[0]!.to.x -= 30;
-  assert.ok(geometry(f).some(x => x.ids.includes('edge-client.lb')));
+  f.layout.groups.get('network')!.box.x = -5;
+  assert.ok(geometry(f).some(x => x.message === '"network" reaches outside the canvas'));
+});
+test('a cable end off its object is a geometry finding', () => {
+  for (const [end, by] of [['from', 30], ['to', -30]] as const) {
+    const f = lab();
+    f.cables[0]![end].x += by;
+    assert.ok(geometry(f).some(x => x.message === 'edge-client.lb does not end on "client" and "lb"'), end);
+  }
+});
+test('a label on another or past a side of its box is a geometry finding', () => {
+  const moves: Record<string, (labels: { x: number; y: number }[]) => void> = {
+    'on the title': l => { l[1]!.y = l[0]!.y; },
+    'past the left': l => { l[0]!.x -= 200; },
+    'past the right': l => { l[0]!.x += 200; },
+  };
+  for (const [name, move] of Object.entries(moves)) {
+    const f = lab();
+    move(f.layout.nodes.get('client')!.labels);
+    assert.deepEqual(geometry(f).map(x => x.message), ['a label of "client" collides or leaves its box'], name);
+  }
 });
 test('too little room is a spacing finding', () => {
   const f = lab();
@@ -37,6 +56,19 @@ test('blank text is a cue finding, and all findings are listed', () => {
   assert.equal(found.filter(x => x.gate === 'cues').length, 2);
   assert.equal(formatFindings(found).split('\n').length, found.length);
   assert.match(formatFindings(found), /^cues: /);
+});
+test('a figure or a group without a title is a cue finding', () => {
+  const s = spec();
+  s.meta.title = ' ';
+  s.groups[0].title = '';
+  assert.deepEqual(lint(parseSpec(s)).map(f => f.message), ['meta.title is empty', 'group "replicas" has no title']);
+});
+test('a title the font cannot draw is one finding beside the cues', () => {
+  const s = spec();
+  s.nodes[0].title = '均衡';
+  s.edges[0].label = '';
+  assert.deepEqual(lint(parseSpec(s)).map(f => `${f.gate}: ${f.message}`),
+    ['cues: edge client->lb has no label', 'type: node "client": the font has no glyph for "均", "衡"']);
 });
 test('a figure without edges or groups passes', () => {
   const s = spec();
