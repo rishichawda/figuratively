@@ -34,6 +34,6 @@ test('a turn in the spec makes no difference, even one that cannot be drawn', ()
   assert.deepEqual(grid(['00', '20'], [['00', '20', { turn: 'across-down' }]])[0]!.map(w => w.turn), [undefined]);
 });
 test('a way says where it runs and ends', () => {
-  const [[way]] = grid(['00', '20'], [['00', '20']]) as [[{ samples: { x: number }[]; from: { x: number }; to: { x: number } }]];
+  const way = grid(['00', '20'], [['00', '20']])[0]![0]!;
   assert.deepEqual([way.samples[0]!.x, way.samples.at(-1)!.x], [way.from.x, way.to.x]);
 });

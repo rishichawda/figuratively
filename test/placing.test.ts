@@ -107,7 +107,7 @@ test('a narrow figure with things side by side is told to use one column', () =>
 test('walls that make a phone figure too wide are named, not a text that fits', () => {
   const s = lab();
   delete s.layout.narrow!.stacks;
-  s.layout.narrow!.at = Object.fromEntries(s.nodes.map((n, row) => [n.id, { col: 0, row }]));
+  s.layout.narrow!.at = Object.fromEntries(s.nodes.map((n: NodeSpec, row: number) => [n.id, { col: 0, row }]));
   const { message } = lint(s).find(f => f.gate === 'narrow')!;
   assert.doesNotMatch(message, /shorten its text/);
   assert.match(message, /the groups around its objects/);

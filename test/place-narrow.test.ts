@@ -22,7 +22,7 @@ const placed = (draft: Draft): string[] => {
   return [...cells].sort((a, b) => a[1].row - b[1].row).map(([id]) => id);
 };
 /** The narrow figure does not look at the wide one, so any grid will do. */
-const wideOf = (draft: Draft): [Cells, Map<string, never>] => [new Map(draft.nodes.map((n, col) => [n.id, { col, row: 0 }])), new Map()];
+const wideOf = (draft: Draft): [Cells, Map<string, never>] => [new Map(draft.nodes.map((n, col) => [n.id, { col, row: 0 }])), new Map<string, never>()];
 
 const starts: Record<string, string[]> = { 'library-loan.json': ['reader'], 'two-roads.json': ['web', 'phone'] };
 for (const file of readdirSync(folder))

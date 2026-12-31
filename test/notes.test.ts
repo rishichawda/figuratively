@@ -5,6 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { Page } from 'playwright-core';
 import { openBrowser } from '../src/lint/browser.ts';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { description, pictureSnippet } from '../src/render/describe.ts';
@@ -99,7 +100,7 @@ test('a moving figure offers a still one to readers who ask for less motion', as
       [1600, 'no-preference', narrowOnly ? 'light.narrow.svg' : 'light.svg'], [1600, 'reduce', narrowOnly ? 'light.narrow.still.svg' : 'light.still.svg'],
       [390, 'no-preference', 'light.narrow.svg'], [390, 'reduce', 'light.narrow.still.svg'],
     ] as const) {
-      const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion });
+      const page: Page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion });
       await page.goto(pathToFileURL(join(dir, 'scale-out-lab.light.html')).href);
       const shown = await page.evaluate(() => { const img = (globalThis as any).document.querySelector('img'); return img.decode().then(() => img.currentSrc as string); });
       assert.ok(shown.endsWith(`/scale-out-lab.${file}`), `${width} px, ${reducedMotion}: ${shown}`);

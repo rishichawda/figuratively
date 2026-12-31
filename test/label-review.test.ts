@@ -8,6 +8,7 @@ import { typeSizes } from '../src/lint/type.ts';
 import { pictureSnippet } from '../src/render/describe.ts';
 import { servedFrom } from '../src/render/fit.ts';
 import { parseSpec } from '../src/spec/load.ts';
+import { themePalette } from '../src/theme/theme.ts';
 
 type At = Record<string, [number, number]>;
 const spec = (at: At, edges: object[], extra: object = {}) => parseSpec({
@@ -16,7 +17,7 @@ const spec = (at: At, edges: object[], extra: object = {}) => parseSpec({
   edges, layout: { wide: Object.fromEntries(Object.entries(at).map(([id, [col, row]]) => [id, { col, row }])) }, ...extra,
 });
 const edge = (from: string, to: string, more: object = {}) => ({ from, to, label: `${from} to ${to}`, ...more });
-const wide = (s: ReturnType<typeof spec>) => place(s, 'light', 'wide');
+const wide = (s: ReturnType<typeof spec>) => place(s, themePalette('light'), 'wide');
 const said = (s: ReturnType<typeof spec>) => { try { wide(s); return ''; } catch (e) { return (e as Error).message; } };
 
 test('the narrow source of the snippet has its own size', () => {
@@ -75,7 +76,7 @@ test('the type and contrast gates see a drawn label', () => {
 
 test('a stack keeps a label any of its edges draws, and refuses two', () => {
   const at: At = { x: [0, 0], m1: [1, 0], m2: [1, 1] };
-  const narrow = { stacks: [{ id: 'm', members: ['m1', 'm2'] }], at: { x: { col: 0, row: 0 }, m: { col: 0, row: 1 } } };
+  const narrow = { stacks: [{ id: 'm', members: ['m1', 'm2'], title: 'M', lines: [] }], at: { x: { col: 0, row: 0 }, m: { col: 0, row: 1 } } };
   const of = (a: string, b: string) => {
     const s = spec(at, [edge('x', 'm1', { label: a }), edge('x', 'm2', { label: b, show: true })]);
     // both databases hold the same table, as a stack needs
