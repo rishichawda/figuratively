@@ -70,6 +70,13 @@ test('a title the font cannot draw is one finding beside the cues', () => {
   assert.deepEqual(lint(parseSpec(s)).map(f => `${f.gate}: ${f.message}`),
     ['cues: edge client->lb has no label', 'type: node "client": the font has no glyph for "均", "衡"']);
 });
+test('an unknown icon is one finding beside the cues', () => {
+  const s = spec();
+  s.nodes[0] = { id: 'client', kind: 'icon', title: 'Load generator', lines: [], detail: { name: 'no-such-icon' } };
+  s.edges[0].label = '';
+  assert.deepEqual(lint(parseSpec(s)).map(f => `${f.gate}: ${f.message}`),
+    ['cues: edge client->lb has no label', 'type: node "client": there is no Lucide icon "no-such-icon"']);
+});
 test('a figure without edges or groups passes', () => {
   const s = spec();
   s.edges = []; s.groups = [];

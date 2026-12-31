@@ -26,14 +26,14 @@ export function figureOf(source: Spec, theme: Theme = 'light', variant: Variant 
 
 /** Every finding of every gate; a figure that cannot be built at all is one finding. */
 export function lint(spec: Spec): Finding[] {
-  const text = slots(spec);
   try {
+    const text = slots(spec);
     // a figure with text it cannot draw cannot be laid out further
     if (text.length) return [...cues({ spec }), ...text];
     return [...wide(spec), ...narrow(spec)];
   } catch (e) {
     if (!(e instanceof SpecError)) throw e;
-    return [...cues({ spec }), ...text, { gate: 'type', ids: [], message: e.message }];
+    return [...cues({ spec }), { gate: 'type', ids: [], message: e.message }];
   }
 }
 
