@@ -1,5 +1,6 @@
 [
   { "label": "Docs", "href": "/quickstart/", "section": "docs" },
   { "label": "Examples", "href": "/#examples" },
+  { "label": "Icons", "href": "https://icons.figuratively.dev" },
   { "label": "GitHub", "href": "https://github.com/rishichawda/figuratively" }
 ]
