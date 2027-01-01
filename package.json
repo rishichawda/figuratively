@@ -32,12 +32,14 @@
     "typecheck": "tsc -p tsconfig.test.json",
     "check": "npm run typecheck && npm test && npm run build",
     "schema": "node scripts/gen-schema.ts",
+    "outline": "node scripts/outline.ts",
     "bundle": "node scripts/bundle.ts",
     "prepack": "tsc -p .",
     "release:check": "node scripts/release-check.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",
+    "figuratively-icons": "0.1.0-alpha.2",
     "gifenc": "1.0.3",
     "harfbuzzjs": "1.6.4",
     "lucide-static": "1.95.0",
