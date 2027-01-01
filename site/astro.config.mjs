@@ -1,12 +1,14 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import preview from './src/data/preview.json' with { type: 'json' };
+import redirects from './src/data/redirects.json' with { type: 'json' };
 
 const site = 'https://figuratively.dev';
 const og = (property, content) => ({ tag: 'meta', attrs: { property, content } });
 
 export default defineConfig({
   site,
+  redirects,
   // The pages show the repository's gallery, which is outside this folder.
   vite: { server: { fs: { allow: ['.', '../gallery'] } } },
   integrations: [starlight({

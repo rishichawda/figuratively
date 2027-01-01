@@ -47,14 +47,18 @@ describe('the landing page', { skip: chrome ? false : 'no installed Chrome' }, (
     }
   });
 
-  test('shows the whole site name on the narrowest screen', async () => {
-    const page = await open({ viewport: { width: 320, height: 800 } });
-    const cut = await page.locator('.site-title span').evaluate((name: any) => name.scrollWidth - name.clientWidth);
-    const box = await page.locator('.site-title span').boundingBox();
-    const link = await page.getByRole('navigation', { name: 'Site' }).boundingBox();
-    assert.ok(cut <= 1, `${cut} px of the name is cut off`);
-    assert.ok(box!.x + box!.width <= link!.x, 'the name runs into the links');
-    await page.close();
+  test('shows the whole site name beside the menu at every width', async () => {
+    for (const width of [320, 390, 416, 417, 801, 900, 1280]) {
+      const page = await open({ viewport: { width, height: 800 } });
+      const cut = await page.locator('.site-title span').evaluate((name: any) => name.scrollWidth - name.clientWidth);
+      const box = await page.locator('.site-title span').boundingBox();
+      const menu = await page.getByRole('navigation', { name: 'Site' }).boundingBox();
+      assert.ok(cut <= 1, `${width} px: ${cut} px of the name is cut off`);
+      assert.ok(box!.x + box!.width <= menu!.x, `${width} px: the name runs into the links`);
+      assert.ok(menu!.x + menu!.width <= width, `${width} px: the links leave the screen`);
+      assert.ok(await page.getByRole('link', { name: 'Icons', exact: true }).isVisible(), `${width} px: no link to the icons`);
+      await page.close();
+    }
   });
 
   test('moves nothing by itself for a reader who asked for less motion', async () => {
