@@ -1,6 +1,7 @@
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { names } from '../src/assets.ts';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { textBox, type Box } from '../src/objects/index.ts';
 import { renderSvg } from '../src/render/svg.ts';
@@ -51,7 +52,8 @@ test('a label on a corner cable keeps clear of the curve', () => {
   for (const label of ['revise', LONG]) {
     const spec = loop({ show: true, label });
     const { tag, samples } = figureOf(spec).cables[3]!;
-    const nearest = Math.min(...samples.map(p => apart(tag!.box, { ...p, w: 0, h: 0 }))) - tokens.stroke.cable / 2;
+    const { x, y, w, h } = tag!.box;
+    const nearest = Math.min(...samples.map(p => Math.hypot(Math.max(x - p.x, p.x - x - w, 0), Math.max(y - p.y, p.y - y - h, 0)))) - tokens.stroke.cable / 2;
     assert.ok(nearest >= tokens.edgeLabel.clear - 0.1, `${label}: ${nearest.toFixed(1)} px`);
   }
 });
@@ -101,4 +103,22 @@ test('a group grows for a label on a cable inside it', () => {
   const { box } = layout.groups.get('inner')!;
   const label = cables[0]!.tag!.box;
   assert.ok(label.x >= box.x + 4 && label.x + label.w <= box.x + box.w - 4);
+});
+/** An object whose line slants away to the right, past its own title, into a group. */
+const slanting = (kind: string) => parseSpec({
+  meta: { id: 'l', title: 't', alt: 'a', themes: ['light'] },
+  nodes: [['grid', kind, 'Public grid'], ['house', 'circuit-board', 'Inverter'], ['lamp', 'lamp', 'Lights'], ['fridge', 'fridge', 'Fridge'], ['wash', 'washing-machine', 'Washing machine']]
+    .map(([id, k, title]) => ({ id, kind: k, title, lines: { grid: ['takes extra'], house: ['direct to alternating current'] }[id!] ?? [] })),
+  edges: [{ from: 'grid', to: 'use', label: 'missing', line: 'dashed', show: true }, { from: 'house', to: 'use', label: 'power', line: 'arrow' }, { from: 'house', to: 'grid', label: 'left over', line: 'dashed' }],
+  groups: [{ id: 'use', title: 'in the house', members: ['lamp', 'fridge', 'wash'] }],
+  layout: { wide: { grid: { col: 0, row: 0 }, house: { col: 0, row: 1 }, lamp: { col: 1, row: 0 }, fridge: { col: 1, row: 1 }, wash: { col: 1, row: 2 } } },
+});
+/** The texts that a drawn label would be read together with: on one line with it and less than 16 px away. */
+const readWith = ({ layout, cables }: ReturnType<typeof figureOf>) => {
+  const texts = [...layout.nodes.values()].flatMap(n => n.labels.map(run => ({ text: run.text, box: textBox(run) })));
+  return cables.flatMap(c => (c.tag ? texts.filter(({ box }) => c.tag!.box.y < box.y + box.h && box.y < c.tag!.box.y + c.tag!.box.h && apart(c.tag!.box, box) < tokens.edgeLabel.air).map(t => `"${t.text}" "${c.label}"`) : []));
+};
+test('a label is not read as part of the title beside it, whatever the object', () => {
+  const wrong = names().flatMap(kind => readWith(figureOf(slanting(kind))).map(read => `${kind}: ${read}`));
+  assert.deepEqual(wrong, []);
 });

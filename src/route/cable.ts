@@ -331,8 +331,10 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, paths: Map<Cable, Stretch[
   const { clear, air } = tokens.edgeLabel;
   const shown = checkText(`edge ${edge.from}->${edge.to}`, edge.label, 'sans500');
   const width = textWidth(shown, 'sans500', size);
-  const near = (b: Box, box: Box, by: number) => b.x < box.x + box.w + by && b.x + b.w > box.x - by && b.y < box.y + box.h + by && b.y + b.h > box.y - by;
-  const beside = (s: Stretch, box: Box, by: number) => near(s.box, box, by) && s.points.some(p => p.x < box.x + box.w + by && p.x > box.x - by && p.y < box.y + box.h + by && p.y > box.y - by);
+  const near = (b: Box, box: Box, across: number, up = across) => b.x < box.x + box.w + across && b.x + b.w > box.x - across && b.y < box.y + box.h + up && b.y + b.h > box.y - up;
+  // straight from the line to the label, so that a slanting line is as far away as it looks
+  const beside = (s: Stretch, box: Box, by: number) => near(s.box, box, by)
+    && s.points.some(p => Math.hypot(Math.max(box.x - p.x, p.x - box.x - box.w, 0), Math.max(box.y - p.y, p.y - box.y - box.h, 0)) < by);
   // far enough from the middle of the cable to clear its plug or head as well
   const aside = (isLevel(cable.toSide) ? cable.end.h : cable.end.w) / 2 + clear;
   const path = paths.get(cable)!.flatMap(s => s.points);
@@ -349,7 +351,8 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, paths: Map<Cable, Stretch[
   const open = (box: Box, except: PlacedGroup[] = []) => !(
     box.y < clear || (l.width > 0 && box.y + box.h > l.height - clear)
     || [...l.nodes.values()].some(n => near(n.art, box, clear))
-    || texts.some(t => near(t, box, clear))
+    // on one line with other text, the two would be read as one phrase
+    || texts.some(t => near(t, box, air, clear))
     || [...l.groups.values()].some(g => !except.includes(g) &&
       // all inside or all outside, never across the wall
       near(g.box, box, clear) && !(box.x >= g.box.x + clear && box.x + box.w <= g.box.x + g.box.w - clear && box.y >= g.box.y + clear && box.y + box.h <= g.box.y + g.box.h - clear))
