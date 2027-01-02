@@ -29,15 +29,30 @@ for (const [name, mutate, message] of bad)
   test(name, () => { const s = spec(); mutate(s); assert.throws(() => parseSpec(s), { name: 'SpecError', message }); });
 test('messages lead from the old form to the new one', () => {
   for (const [node, message] of [
-    [{ kind: 'shopping-cart' }, 'node "x": there is no object "shopping-cart". Close: cart, '],
-    [{ kind: 'icon', detail: { name: 'truck' } }, 'node "x": there is no object "icon". Write the name as the kind: "truck"'],
-    [{ kind: 'icon', detail: { name: 'shopping-cart' } }, 'node "x": there is no object "icon". Write the name as the kind: "cart"'],
-    [{ kind: 'database', detail: { table: 'users' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["users"]'],
-    [{ kind: 'switch', detail: { ports: ['a1', 'a2'] } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["a1", "a2"]'],
-    [{ kind: 'agent', detail: {} }, 'node "x": "detail" is a list of 1 to 3 texts'],
+    [{ kind: 'shopping-cart' }, 'node "x": there is no object "shopping-cart". Close: cart, cart-full, shopping-bag'],
+    [{ kind: 'icon', detail: { name: 'truck' } }, 'node "x": there is no object "icon". Write "kind": "truck" and no "detail"'],
+    [{ kind: 'icon', detail: { name: 'truck', role: 'app' } }, 'node "x": there is no object "icon". Write "kind": "truck", "role": "app" and no "detail"'],
+    // only a name that is there is given as an order; what is merely close is a choice
+    [{ kind: 'icon', detail: { name: 'shopping-cart', role: 'app' } }, 'node "x": there is no object "icon", and none named "shopping-cart". Close: cart, cart-full, shopping-bag. Write the one you mean as "kind", with "role": "app" and no "detail"'],
+    [{ kind: 'icon', detail: { name: 'message-circle' } }, 'node "x": there is no object "icon", and none named "message-circle". Close: message-in-a-bottle. Write the one you mean as "kind", with no "detail"'],
+    [{ kind: 'icon', detail: { name: 'droplets' } }, 'node "x": there is no object "icon", and none named "droplets". Search them at https://icons.figuratively.dev. Write the one you mean as "kind", with no "detail"'],
+    [{ kind: 'icon' }, 'node "x": there is no object "icon". Search them at https://icons.figuratively.dev'],
+    // the kind is right already, the rest is still the old form
+    [{ kind: 'cart', detail: { name: 'shopping-cart', role: 'app' } }, 'node "x": "detail" is a list of texts the object shows, and the name of an icon is not one. Write "role": "app" beside "kind" and no "detail"'],
+    [{ kind: 'cart', detail: { name: 'shopping-cart' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["shopping-cart"]. If "shopping-cart" was the name of an icon, leave "detail" out. "cart" stands for: '],
+    [{ kind: 'database', detail: { table: 'users' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["users"]. "database" stands for: stored records'],
+    // four names of the first alphas mean something else now, so the message says what
+    [{ kind: 'switch', detail: { ports: ['a1', 'a2'] } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["a1", "a2"]. "switch" stands for: the box that joins the cables of a network'],
+    [{ kind: 'bucket', detail: { name: 'assets' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["assets"]. If "assets" was the name of an icon, leave "detail" out. "bucket" stands for: an open container to carry water in'],
+    [{ kind: 'agent', detail: {} }, 'node "x": "detail" is a list of 1 to 3 texts. "agent" stands for: '],
     [{ kind: 'qzxv' }, 'node "x": there is no object "qzxv". Search them at https://icons.figuratively.dev'],
     [{ kind: 'constructor' }, 'node "x": there is no object "constructor".'],
-  ] as const) assert.throws(() => parseDraft(figure(node)), (e: Error) => { assert.equal(e.name, 'SpecError'); assert.ok(e.message.startsWith(message), e.message); return true; });
+  ] as const) assert.throws(() => parseDraft(figure(node)), (e: Error) => {
+    assert.equal(e.name, 'SpecError');
+    if (message.endsWith(': ') || message.endsWith('".')) assert.ok(e.message.startsWith(message), e.message);
+    else assert.equal(e.message, message);
+    return true;
+  });
 });
 test('a detail of no texts, or of four, is refused', () => {
   for (const detail of [[], ['a', 'b', 'c', 'd']]) assert.throws(() => parseDraft(figure({ kind: 'truck', detail })), { name: 'SpecError', message: /node "x": \/detail must NOT have/ });

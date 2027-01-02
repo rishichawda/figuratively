@@ -8,9 +8,10 @@ export function fontBytes(file: string): Buffer {
   return readFileSync(new URL(`../assets/fonts/${file}`, import.meta.url));
 }
 
-/** One object of the icon pack: its shapes, where it holds text, and the words people search it by. */
+/** One object of the icon pack: its shapes, what it means, where it holds text, and the words people search it by. */
 export interface Drawing {
   drawing: string;
+  standsFor: string;
   slots: Slot[];
   tags: string[];
   /** Names it had in earlier versions of the pack. */
@@ -19,8 +20,8 @@ export interface Drawing {
 
 export function drawing(name: string): Drawing | undefined {
   if (!Object.hasOwn(illustrations, name)) return undefined;
-  const { drawing, slots = [], tags, formerly = [] } = illustrations[name as keyof typeof illustrations];
-  return { drawing, slots, tags, formerly };
+  const { drawing, standsFor, slots = [], tags, formerly = [] } = illustrations[name as keyof typeof illustrations];
+  return { drawing, standsFor, slots, tags, formerly };
 }
 
 export const names = (): string[] => Object.keys(illustrations);

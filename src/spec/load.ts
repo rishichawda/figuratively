@@ -3,6 +3,7 @@ import { Ajv, type ErrorObject } from 'ajv';
 import schema from '../../schema/figure.schema.json' with { type: 'json' };
 import type { Draft, Grid, NodeSpec, Spec } from './types.ts';
 import { stacked } from '../layout/narrow.ts';
+import { drawing } from '../assets.ts';
 import { closest, known } from '../objects/names.ts';
 import { outline } from '../objects/outline.ts';
 
@@ -16,26 +17,48 @@ const validate = ajv.compile(schema);
 const describe = (e: ErrorObject): string =>
   `${e.instancePath || '/'} ${e.message}${e.params.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`;
 
+const SEARCH = `Search them at ${outline.site}`;
+const said = (value: unknown): string => JSON.stringify(value);
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+/** Names near to one that does not exist, or where to look when there are none. */
+function instead(name: string): string {
+  const close = closest(name);
+  return close.length ? `Close: ${close.join(', ')}` : SEARCH;
+}
+
+/** An icon of the first alphas had its name, and perhaps a role, in `detail`. Everything that changes goes into one message: whoever does half of it gets a figure with the icon's name written on it. */
+function iconProblem({ name, role }: { name?: unknown; role?: unknown }): string {
+  const gone = 'there is no object "icon"';
+  if (!isText(name)) return `${gone}. ${SEARCH}`;
+  const beside = isText(role) ? `"role": ${said(role)} and ` : '';
+  const current = known(name);
+  return current ? `${gone}. Write "kind": ${said(current)}${beside ? `, ${beside}` : ' and '}no "detail"`
+    : `${gone}, and none named ${said(name)}. ${instead(name)}. Write the one you mean as "kind", with ${beside}no "detail"`;
+}
+
+/** The object is there and `detail` has the form of the first alphas. Some names mean something else since then, so it says what this one stands for. */
+function detailProblem(kind: string, old: Record<string, unknown>): string {
+  if (isText(old.role)) return `"detail" is a list of texts the object shows, and the name of an icon is not one. Write "role": ${said(old.role)} beside "kind" and no "detail"`;
+  const words = Object.values(old).flat().filter(isText).slice(0, 3);
+  return [
+    `"detail" is a list of 1 to 3 texts${words.length ? `, such as [${words.map(said).join(', ')}]` : ''}`,
+    ...(isText(old.name) ? [`If ${said(old.name)} was the name of an icon, leave "detail" out`] : []),
+    `${said(kind)} stands for: ${drawing(known(kind)!)!.standsFor}`,
+  ].join('. ');
+}
+
 /** What is wrong with the node a schema error points at. The form of the first alphas is answered with the one that replaced it. */
 function nodeProblem(json: unknown, error: ErrorObject): string | undefined {
   const index = /^\/nodes\/(\d+)/.exec(error.instancePath)?.[1];
   if (index === undefined) return undefined;
   const { id, kind, detail } = ((json as { nodes: unknown[] }).nodes[Number(index)] ?? {}) as { id?: unknown; kind?: unknown; detail?: unknown };
-  const name = typeof id === 'string' ? `node "${id}"` : `/nodes/${index}`;
-  const old = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail : undefined;
-  if (typeof kind === 'string' && known(kind) === undefined) {
-    const missing = `${name}: there is no object "${kind}".`;
-    const icon = (old as { name?: unknown } | undefined)?.name;
-    const meant = typeof icon === 'string' ? known(icon) ?? closest(icon)[0] : undefined;
-    if (kind === 'icon' && meant) return `${missing} Write the name as the kind: "${meant}"`;
-    const close = closest(kind);
-    return `${missing} ${close.length ? `Close: ${close.join(', ')}` : `Search them at ${outline.site}`}`;
-  }
-  if (old) {
-    const words = Object.values(old).flat().filter(word => typeof word === 'string').slice(0, 3);
-    return `${name}: "detail" is a list of 1 to 3 texts${words.length ? `, such as [${words.map(word => JSON.stringify(word)).join(', ')}]` : ''}`;
-  }
-  return `${name}: ${describe(error).replace(/^\/nodes\/\d+ ?/, '')}`;
+  const old = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail as Record<string, unknown> : undefined;
+  const problem = !isText(kind) ? undefined
+    : kind === 'icon' ? iconProblem(old ?? {})
+    : known(kind) === undefined ? `there is no object ${said(kind)}. ${instead(kind)}`
+    : old && detailProblem(kind, old);
+  return `${isText(id) ? `node "${id}"` : `/nodes/${index}`}: ${problem ?? describe(error).replace(/^\/nodes\/\d+ ?/, '')}`;
 }
 
 /** Reads a spec that may leave positions out. */
