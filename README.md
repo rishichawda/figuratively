@@ -117,12 +117,12 @@ const svg = await renderSvg(spec, 'light');
 ## Future scope
 
 - **More diagram types.** Today it draws parts and connections: flows, architectures, loops, lifecycles. Sequence, class, entity and Gantt diagrams are not covered.
-- **More room inside objects.** Terminal lines, switch ports, app and checklist rows are 1 to 3 each, with short text.
+- **More words on objects.** An object takes 1 to 3 short texts of its own.
 - **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show`.
 - **Notes and steps together.** Today a figure has one or the other.
 
 ## Credits and licence
 
-Icons are [Lucide](https://lucide.dev); type is Inter and JetBrains Mono. Full list in [NOTICE](NOTICE).
+The objects are [figuratively icons](https://icons.figuratively.dev); type is Inter and JetBrains Mono. Full list in [NOTICE](NOTICE).
 
 [Apache-2.0](LICENSE). The logo is not covered: see [brand/LICENSE](brand/LICENSE). See [CONTRIBUTING](CONTRIBUTING.md); commits are signed off under the DCO.

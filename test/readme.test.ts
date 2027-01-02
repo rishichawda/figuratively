@@ -7,7 +7,7 @@ import { themePalette } from '../src/theme/theme.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseDraft, parseSpec } from '../src/spec/load.ts';
 import { placeDraft } from '../src/place/place.ts';
-import { lint } from '../src/lint/lint.ts';
+import { figureOf, lint } from '../src/lint/lint.ts';
 
 const at = (path: string) => new URL(`../${path}`, import.meta.url);
 const read = (path: string) => readFileSync(at(path), 'utf8');
@@ -22,7 +22,7 @@ test('every relative link and image in the public pages exists', () => {
 });
 test('credits and licences are listed', () => {
   const text = read('README.md') + read('NOTICE');
-  for (const name of ['Lucide', 'Inter', 'JetBrains Mono', 'mediabunny', 'Open Font License', 'ISC'])
+  for (const name of ['figuratively icons', 'figuratively-icons', 'Inter', 'JetBrains Mono', 'mediabunny', 'Open Font License'])
     assert.ok(text.includes(name), name);
 });
 test('the gallery shows what the generator draws now', async () => {
@@ -111,4 +111,12 @@ test('the site names every command and every fit', () => {
   for (const fit of ['scroll', 'shrink', 'phone']) assert.ok(page('write-a-spec').includes(`| \`${fit}\` |`), fit);
   for (const name of ['placeDraft', 'parseDraft', 'loadDraft', 'formatSpec', 'PlacingError']) assert.ok(page('use-from-code').includes(`| \`${name}`), name);
   assert.match(page('write-a-spec'), /^## Place them$/m);
+});
+test('the landing page shows the size that place prints for the tip now', () => {
+  const draft = JSON.parse(read('examples/news-tip.json'));
+  delete draft.layout;
+  for (const edge of draft.edges) delete edge.turn;
+  const placed = placeDraft(parseDraft(draft))!;
+  const { width, height } = figureOf(placed.spec).layout;
+  assert.ok(read('site/src/data/landing.json').includes(`placed ${placed.count} objects: ${Math.round(width)} x ${Math.round(height)} px, ${placed.crossings} crossings`), `${width} x ${height}`);
 });

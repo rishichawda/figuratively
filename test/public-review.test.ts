@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const skill = () => read('skills/figuratively/SKILL.md');
@@ -14,11 +17,14 @@ test('the skill says what happens to a wide figure that does not fit', () => {
   assert.match(skill(), /fewer objects, or two figures/);
 });
 
-test('the Lucide licence is given in full, with the Feather part', () => {
-  const notice = read('NOTICE');
-  for (const line of ['Lucide Icons and Contributors', 'Permission to use, copy, modify', 'Copyright (c) 2013-present Cole Bemis'])
-    assert.ok(notice.includes(line), line);
-  assert.doesNotMatch(notice, /not copied into this repository:\n- Lucide/);
+test('the objects are credited to their pack, and nothing names the one before', () => {
+  assert.match(read('NOTICE'), /^- figuratively-icons, Apache-2\.0: /m);
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  // the changelog tells what was; the release writes the built files of the skill
+  const builtOrPast = /^(CHANGELOG\.md|skills\/figuratively\/(scripts\/|assets\/|examples\/|schema\/|NOTICE|THIRD_PARTY_NOTICES\.md))/;
+  const before = new RegExp(['luc', 'ide'].join(''), 'i');
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  assert.deepEqual(tracked.filter(f => !builtOrPast.test(f) && existsSync(join(root, f)) && before.test(readFileSync(join(root, f), 'latin1'))), []);
 });
 
 test('the skill sends the agent to the list of objects, and to no table of its own', () => {
