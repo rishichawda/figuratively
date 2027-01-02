@@ -2,6 +2,33 @@
 
 Changes that users of the skill, the command or the npm package notice. Dates are UTC.
 
+## [0.1.0-alpha.4] - 2027-01-02
+
+Specs from earlier alphas need a few changes. They are listed under "Changed".
+
+### Added
+
+- 899 objects to draw with. Every drawing of [figuratively icons](https://icons.figuratively.dev) is a `kind`, and the [Objects](https://figuratively.dev/reference/objects/) page shows them all. Before, there were 21, and Lucide icons for everything else.
+- The message about a `kind` that doesn't exist suggests names that do.
+- The skill has a list of all objects and what each one stands for, so that an agent can choose by meaning. It works without a network.
+- Every object can take a `role`, which draws it in the colour of that role.
+
+### Changed
+
+- `"kind": "icon"` is gone. Use the name of an object as the `kind`. Some names differ from Lucide's: `package` is `parcel`, `bike` is `bicycle`, and `shopping-cart` is `cart`.
+- `detail` is a list of 1 to 3 texts, such as `["orders"]`. Before, it was an object, such as `{ "table": "orders" }`.
+- Four names now draw something else, and no message tells you which name to use instead. Use `load-balancer` for what `switch` was, `service` for `app`, `cache` for `chip`, and `storage-bucket` for `bucket`.
+- Cables and arrows end at the drawing itself, not at a box around it.
+- Words that don't fit inside an object are written under it. Before, `check` refused them. It still refuses text that is too wide for the phone figure.
+- In a moving figure, the whole object grows a little at its step.
+- The docs, the skill and the messages are written in plainer words.
+
+### Fixed
+
+- When lines with different heads come into the same side of an object, one head no longer hides the other. `check` reports it where they can't be drawn apart.
+- A label on a line keeps its distance from the title of another object, so the two don't read as one phrase.
+- The copies in a stack no longer run into each other on the phone figure.
+
 ## [0.1.0-alpha.3] - 2026-12-30
 
 ### Added
@@ -72,6 +99,7 @@ First release: a small JSON spec in, a self-contained SVG figure out.
 - Drawn objects for systems and processes, and Lucide icons.
 - Alt text, and a lint gate for overlaps, text size and contrast.
 
+[0.1.0-alpha.4]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.3...v0.1.0-alpha.4
 [0.1.0-alpha.3]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.2...v0.1.0-alpha.3
 [0.1.0-alpha.2]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.1...v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/rishichawda/figuratively/compare/v0.1.0-alpha.0...v0.1.0-alpha.1
