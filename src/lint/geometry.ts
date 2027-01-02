@@ -3,6 +3,7 @@ import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textBox } from '../objects/index.ts';
 import type { Box } from '../objects/index.ts';
 import { endOf, isLevel, target, type Point, type Side } from '../route/ports.ts';
+import { lineOf } from '../route/arrow.ts';
 import type { Figure, Finding } from './lint.ts';
 
 /** A cable ends on its target's edge; vertical cables stop a label gap below a node. */
@@ -48,6 +49,11 @@ export function geometry({ spec, layout, cables, margin }: Figure): Finding[] {
     if (arrow && Math.abs(Math.hypot(to.x - arrow.tip.x, to.y - arrow.tip.y) - tokens.arrow.gap) > TOLERANCE) add([id], `the head of ${id} is off its target`);
     if (!arrow && !onEdge(to, end)) add([id], `the plug of ${id} is off its cable end`);
   }
+  // heads that look alike may share a point: several lines then run into one head
+  for (const [i, a] of cables.entries())
+    for (const [j, b] of cables.entries())
+      if (i < j && lineOf(spec.edges[i]!) !== lineOf(spec.edges[j]!) && overlaps(a.end, b.end))
+        add([a.id, b.id], `${a.id} and ${b.id} end at the same point with different heads, so one hides the other; move an object in the layout or set "turn" on one of them`);
   /** Whether a cable's end is where the drawing of its object begins at that place along the side. */
   const reaches = (p: Point, id: string, side: Side, into: boolean): boolean => {
     const { x, y, w, h } = target(layout, id);

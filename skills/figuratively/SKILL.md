@@ -49,7 +49,6 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
 10. **Fix what you see.** Only change a position in `layout` by hand to fix something you saw in the picture. Then check, build and look again. Look for:
     - lines that cross
     - a lopsided layout, such as one long row with a single object below it. Put half of the objects in a second row that runs back the other way
-    - two lines that end at the same point, so that one arrowhead covers the other. Set `turn` on one of them
     - an object whose drawing doesn't match your part
     - words that don't tell the reader anything
 11. **Write `meta.alt`** from the picture you saw, not from the spec. Then build once more.

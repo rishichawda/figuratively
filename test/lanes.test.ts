@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { geometry } from '../src/lint/geometry.ts';
 import { figureOf, type Figure } from '../src/lint/lint.ts';
+import type { Cable } from '../src/route/cable.ts';
 import { parseSpec } from '../src/spec/load.ts';
 
 const cells = (ids: string[], across: boolean) => Object.fromEntries(ids.map((id, i) => [id, across ? { col: i, row: 0 } : { col: 0, row: i }]));
@@ -78,4 +80,46 @@ test('lines that go around do not start under the head of another', () => {
       const under = from.x > end.x - half && from.x < end.x + end.w + half && from.y > end.y && from.y < end.y + end.h;
       assert.ok(other.id === id || !under, `${other.id} starts under the end of ${id}`);
     }
+});
+
+/** An arrow and another line that come into the same side of `hub`. */
+const joining = (line: string) => arrows([object('a'), object('b'), object('hub')],
+  [{ from: 'a', to: 'hub' }, { from: 'b', to: 'hub', line }], { a: { col: 0, row: 0 }, b: { col: 0, row: 1 }, hub: { col: 1, row: 0 } });
+const overlap = ({ end: a }: Cable, { end: b }: Cable) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('two lines drawn differently do not end on one point', () => {
+  for (const line of ['dashed', 'cable']) {
+    const { cables: [a, b], layout } = figureOf(joining(line));
+    assert.equal(a!.toSide, b!.toSide);
+    assert.ok(!overlap(a!, b!), `the end of a ${line} line lies on the head of the arrow`);
+    assert.ok(a!.to.y < b!.to.y, 'the upper line ends above');
+    assert.ok(Math.abs(a!.from.y - a!.to.y) < 0.01, 'the level arrow stays level');
+    assert.ok(b!.to.y < layout.nodes.get('hub')!.art.y + layout.nodes.get('hub')!.art.h);
+  }
+});
+test('two lines drawn alike still share one head', () => {
+  const { cables: [a, b] } = figureOf(joining('arrow'));
+  assert.equal(a!.to.y, b!.to.y);
+});
+test('lines that go round and come into one side end apart when they are drawn differently', () => {
+  const ids = ['hub', 'w', 'a', 'x', 'b', 'y', 'c'];
+  const made = (last: string) => parseSpec({
+    meta: { id: 'round', title: 'Round', alt: 'Three lines back to the top.', themes: ['light'] },
+    nodes: ids.map(id => object(id)),
+    edges: ['a', 'b', 'c'].map(from => ({ from, to: 'hub', label: 'x', line: from === 'c' ? last : 'arrow' })),
+    layout: { wide: cells(ids, true), narrow: { at: cells(ids, false) } },
+  });
+  for (const last of ['arrow', 'dashed', 'cable']) {
+    const { cables: [a, , c] } = figureOf(made(last), 'light', 'narrow');
+    assert.equal(a!.toSide, c!.toSide, 'both come into one side');
+    assert.equal(overlap(a!, c!), last === 'arrow', last);
+  }
+});
+test('a head that lies on one drawn differently is a finding', () => {
+  const f = figureOf(joining('dashed'));
+  assert.deepEqual(geometry(f), []);
+  f.cables[1]!.end = { ...f.cables[0]!.end };
+  assert.deepEqual(geometry(f).map(x => x.message), ['edge-a.hub and edge-b.hub end at the same point with different heads, so one hides the other; move an object in the layout or set "turn" on one of them']);
+  const alike = figureOf(joining('arrow'));
+  assert.deepEqual(geometry(alike), []);
 });

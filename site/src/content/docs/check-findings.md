@@ -46,6 +46,7 @@ These messages mean that the spec itself is wrong. The other checks only run onc
 | `a label of "a" collides or leaves its box` | Shorten the label or make room |
 | `would cross the title of "g"` | Shorten the group's title, or move an object it names |
 | `would cross` or `would run through` | Remove the position of an object it names and run `place` again, or shorten the label |
+| `end at the same point with different heads` | Move one of the objects in `layout`, or set `turn` on one of the two connections |
 
 ## type
 

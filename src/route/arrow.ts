@@ -15,6 +15,9 @@ export type Shape = (from: Point, to: Point) => { d: string; samples: Point[] };
 /** The colour a connection rests in. */
 export const restingColour = (edge: EdgeSpec, p: Palette): string => (isArrow(edge) ? p.sub : p.cable);
 
+/** How an edge is drawn when the spec does not say. */
+export const lineOf = (edge: EdgeSpec): NonNullable<EdgeSpec['line']> => edge.line ?? 'cable';
+
 export const isArrow = (edge: EdgeSpec): boolean => edge.line === 'arrow' || edge.line === 'dashed';
 
 /** How far from the middle an edge and its return run, so that they do not draw one path; arrows go further apart, for a label between two heads. */

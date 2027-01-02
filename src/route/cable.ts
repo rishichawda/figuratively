@@ -5,7 +5,7 @@ import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
 import { attach, endOf, ENDS, isLevel, target, turnEnds, type Point, type Side } from './ports.ts';
-import { arrow, endBox, isArrow, leg, pairOffset, reach, type Arrow, type Shape } from './arrow.ts';
+import { arrow, endBox, isArrow, leg, lineOf, pairOffset, reach, type Arrow, type Shape } from './arrow.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
 
@@ -49,10 +49,15 @@ function fractions(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>): Spread {
   return { even: out, parted: partWays(edges, l, round, out) };
 }
 
+/** What may share a point on a side of an object: lines that start there, or heads that look alike. */
+type Kind = 'start' | NonNullable<EdgeSpec['line']>;
+
+const kindOf = (edge: EdgeSpec, into: boolean): Kind => (into ? lineOf(edge) : 'start');
+
 /** One end of an edge on a side of an object; `at` is where the middle of the other object is along that side. */
 interface End { i: number; into: boolean; id: string; other: string; side: Side; at: number }
 
-/** Where a line ends on one side of an object and another starts, a head would sit on the start: they go a third and two thirds along. */
+/** Where a line ends on a side of an object and another starts, or ends with another head, one would cover the other: the kinds spread out along the side. */
 function partWays(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>, even: Map<string, number>): Map<string, number> {
   const out = new Map(even);
   const sides = new Map<string, End[]>();
@@ -68,11 +73,15 @@ function partWays(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>, even: Map<
   const mean = (ends: End[]) => ends.reduce((sum, end) => sum + end.at, 0) / ends.length;
   for (const all of sides.values()) {
     const ends = all.filter(end => !out.has(endKey(end.i, end.into)));
-    const [into, away] = [ends.filter(end => end.into), ends.filter(end => !end.into)];
-    if (!into.length || !away.length) continue;
-    const intoFirst = mean(into) <= mean(away);
-    for (const { i, into, id, other, side, at } of ends) {
-      const part = into === intoFirst ? 1 / 3 : 2 / 3;
+    const byKind = new Map<Kind, End[]>();
+    for (const end of ends) {
+      const kind = kindOf(edges[end.i]!, end.into);
+      byKind.set(kind, [...(byKind.get(kind) ?? []), end]);
+    }
+    if (byKind.size < 2) continue;
+    const kinds = [...byKind.values()].sort((a, b) => mean(a) - mean(b) || Number(b[0]!.into) - Number(a[0]!.into));
+    for (const [nth, alike] of kinds.entries()) for (const { i, into, id, other, side, at } of alike) {
+      const part = (nth + 1) / (kinds.length + 1);
       out.set(endKey(i, into), part);
       const [near, far] = [target(l, id), target(l, other)];
       const [middle, size, reached] = isLevel(side) ? [centre(near).y, near.h, far.h] : [centre(near).x, near.w, far.w];
@@ -124,30 +133,35 @@ const corner = (across: boolean): Shape => (from, to) => {
   return cubic(from, pull(from), pull(to), to);
 };
 
-/** An end of a lane: whether the line arrives there, how far from the middle of the side, and whether it goes up from there. */
-interface LaneEnd { id: string; into: boolean; aside: number; up: boolean }
+/** An end of a lane: what is there, how far from the middle of the side, and whether the lane goes up from there. */
+interface LaneEnd { id: string; kind: Kind; aside: number; up: boolean }
 
 /** A lane already taken: its side, its distance out, the stretch it covers and its two ends. */
 interface Lane { side: 'left' | 'right'; x: number; top: number; bottom: number; ends: LaneEnd[] }
 
-/** How far a head and a line beside it stay apart. */
-const BESIDE = tokens.arrow.half + tokens.stroke.cable / 2 + tokens.edgeLabel.clear;
+/** How far something at the end of a lane reaches to both sides. */
+const HALF: Record<Kind, number> = { start: tokens.stroke.cable / 2, cable: tokens.plug.width / 2, arrow: tokens.arrow.half, dashed: tokens.arrow.half };
 
-/** Where on its side a lane ends: in the middle, or beside a lane that runs the other way, so that no head covers the start of a line. */
-function laneEnd(id: string, into: boolean, up: boolean, side: Lane['side'], taken: Lane[]): LaneEnd {
+/** Where on its side a lane ends: in the middle, or beside the lanes of another kind, so that no head covers the start of a line or another head. */
+function laneEnd(id: string, kind: Kind, up: boolean, side: Lane['side'], taken: Lane[]): LaneEnd {
   const there = taken.filter(t => t.side === side).flatMap(t => t.ends).filter(end => end.id === id);
-  const [other] = there;
-  const alike = there.find(end => end.into === into);
-  // where the other lane does not turn to, so that the two do not cross
-  const aside = alike?.aside ?? (other ? other.aside + (other.up ? BESIDE : -BESIDE) : 0);
-  return { id, into, aside, up };
+  const alike = there.find(end => end.kind === kind);
+  if (alike || !there.length) return { id, kind, aside: alike?.aside ?? 0, up };
+  const beyond = (way: 1 | -1) => {
+    const outer = there.reduce((a, b) => ((b.aside - a.aside) * way > 0 ? b : a));
+    return outer.aside + way * (HALF[outer.kind] + HALF[kind] + tokens.edgeLabel.clear);
+  };
+  // first where the other lane does not turn to, so that the two do not cross; then on whichever side is nearer to the middle
+  const [down, upward] = [beyond(1), beyond(-1)];
+  const below = there.length > 1 && down !== -upward ? down < -upward : there[0]!.up;
+  return { id, kind, aside: below ? down : upward, up };
 }
 
 /** Out of one side, along a lane beside everything on the way, and back into the same side. */
 function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]): { path: Path; taking: Lane } {
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
   const up = centre(b).y < centre(a).y;
-  const ends = [laneEnd(edge.from, false, up, side, taken), laneEnd(edge.to, true, !up, side, taken)] as const;
+  const ends = [laneEnd(edge.from, kindOf(edge, false), up, side, taken), laneEnd(edge.to, kindOf(edge, true), !up, side, taken)] as const;
   const [from, to] = [endOf(l, edge.from, side, 0.5 + ends[0].aside / a.h), endOf(l, edge.to, side, 0.5 + ends[1].aside / b.h, true)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
   const holds = (group: string, id: string) => within(l, group).includes(id);
