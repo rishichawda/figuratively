@@ -41,7 +41,7 @@ test('the skill places, then checks, then builds', () => {
 test('the skill says how to choose for a figure that is too wide', () => {
   const [, section = ''] = read('skills/figuratively/SKILL.md').split('\n## When it is too wide\n');
   const [text = ''] = section.split('\n## ');
-  const order = ['What the user said wins', '1. ', '2. ', 'fewer objects, or two figures'].map(mark => text.indexOf(mark));
+  const order = ['If the user has said what they want', '1. ', '2. ', 'fewer objects, or split it into two figures'].map(mark => text.indexOf(mark));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
   for (const fit of ['scroll', 'shrink', 'phone']) assert.ok(text.includes(`\`${fit}\``), fit);
 });
@@ -67,7 +67,7 @@ test('the plugin manifest points where the package does', () => {
   assert.equal(plugin.version, own.version);
 });
 test('the skill says what it is not for', () => {
-  assert.match(read('skills/figuratively/SKILL.md'), /^Not for .*sequence.*class.*Gantt/m);
+  assert.match(read('skills/figuratively/SKILL.md'), /^Don't use it for .*sequence.*class.*Gantt/m);
 });
 test('the marketplace passes validation', { skip: spawnSync('claude', ['--version']).status !== 0 && 'no claude' }, () => {
   const r = spawnSync('claude', ['plugin', 'validate', '.'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });

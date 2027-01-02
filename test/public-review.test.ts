@@ -14,7 +14,7 @@ test('the skill asks for a draft alt before the first check', () => {
 
 test('the skill says what happens to a wide figure that does not fit', () => {
   assert.match(skill(), /snippet shows only the narrow figure \| .*`meta\.fit`/);
-  assert.match(skill(), /fewer objects, or two figures/);
+  assert.match(skill(), /fewer objects, or split it into two figures/);
 });
 
 test('the objects are credited to their pack, and nothing names the one before', () => {
