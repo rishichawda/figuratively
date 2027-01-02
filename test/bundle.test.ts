@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleSkill } from '../scripts/bundle.ts';
+import { drawing, names } from '../src/assets.ts';
 import { openBrowser } from '../src/lint/browser.ts';
 
 const chrome = await openBrowser().then(async b => (await b.close(), true), () => false);
@@ -26,8 +27,7 @@ const files = (dir: string): string[] => readdirSync(dir, { recursive: true, wit
   .filter(e => e.isFile()).map(e => relative(dir, join(e.parentPath, e.name))).sort();
 
 test('every example builds into the same SVG as the gallery', () => {
-  const names = readdirSync(join(root, 'examples')).map(f => f.replace('.json', ''));
-  for (const name of names) {
+  for (const name of readdirSync(join(root, 'examples')).map(f => f.replace('.json', ''))) {
     const r = cli(['build', example(name), '--out', name]);
     assert.equal(r.status, 0, r.stderr);
     const svgs = readdirSync(join(project, name)).filter(f => f.endsWith('.svg'));
@@ -46,6 +46,23 @@ test('check, pictures and video run with no packages installed', { skip: !chrome
     assert.equal(r.status, 0, r.stderr);
     assert.ok(readdirSync(join(project, format)).some(f => f.endsWith(`.${format}`)));
   }
+});
+test('any object of the pack is drawn with no packages installed', () => {
+  const spec = JSON.parse(readFileSync(example('payment-retry'), 'utf8'));
+  spec.nodes[0].kind = 'truck';
+  delete spec.nodes[0].detail;
+  writeFileSync(join(project, 'truck.json'), JSON.stringify(spec));
+  const r = cli(['build', 'truck.json', '--out', 'truck']);
+  assert.equal(r.status, 0, r.stderr);
+  const shape = / d="[^"]+"/.exec(drawing('truck')!.drawing)![0];
+  assert.ok(readFileSync(join(project, 'truck', `${spec.meta.id}.light.svg`), 'utf8').includes(shape));
+});
+test('the skill carries the list of the pack as the pack wrote it', () => {
+  const list = readFileSync(join(skill, 'references/objects.txt'));
+  assert.ok(list.equals(readFileSync(join(root, 'node_modules/figuratively-icons/dist/llms.txt'))));
+  // a name the list offers is a name the generator draws
+  const offered = new Set([...list.toString('utf8').split('\n## Marks\n')[0]!.matchAll(/^ *- ([a-z0-9-]+): /gm)].map(m => m[1]!));
+  assert.deepEqual([...offered].sort(), names().sort());
 });
 test('a name that every object of the language has is still unknown', () => {
   const spec = JSON.parse(readFileSync(new URL('./specs/parcel-journey.json', import.meta.url), 'utf8'));
@@ -78,6 +95,14 @@ test('the licence of everything copied in travels with the skill', () => {
   assert.match(sections.get('Emscripten')!, /MIT[\s\S]*Permission is hereby granted/);
   assert.match(sections.get('musl')!, /Rich Felker/);
   assert.match(sections.get('Unicode')!, /UNICODE LICENSE V3/);
+});
+test('a build leaves the pages written by hand alone', async () => {
+  const dir = join(temp, 'by-hand');
+  cpSync(join(root, 'skills/figuratively/references'), join(dir, 'references'), { recursive: true });
+  writeFileSync(join(dir, 'SKILL.md'), 'by hand');
+  await bundleSkill(dir);
+  assert.equal(readFileSync(join(dir, 'references/spec.md'), 'utf8'), readFileSync(join(root, 'skills/figuratively/references/spec.md'), 'utf8'));
+  assert.equal(readFileSync(join(dir, 'SKILL.md'), 'utf8'), 'by hand');
 });
 test('two builds give the same files', async () => {
   const again = join(temp, 'again');

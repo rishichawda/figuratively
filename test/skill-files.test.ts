@@ -12,7 +12,7 @@ test('every file the skill pages name exists in the built folder', async () => {
   try {
     await bundleSkill(dir);
     const pages = read('skills/figuratively/SKILL.md') + read('skills/figuratively/references/spec.md');
-    const named = [...pages.matchAll(/`((?:scripts|schema|assets|examples)\/[\w./-]+)`/g)].map(m => m[1]!);
+    const named = [...pages.matchAll(/`((?:scripts|schema|assets|examples|references)\/[\w./-]+)`/g)].map(m => m[1]!);
     assert.ok(named.includes('schema/figure.schema.json'));
     for (const file of named) assert.ok(existsSync(join(dir, file)), file);
   } finally {

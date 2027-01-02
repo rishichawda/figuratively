@@ -169,7 +169,7 @@
         },
         "role": {
           "$ref": "#/definitions/Role",
-          "description": "Draws the object, and a cable that arrives at it, in the hue of this role."
+          "description": "Draws the object in the hue of this role. In a moving figure, what arrives at it along a cable has that hue too."
         }
       },
       "required": [

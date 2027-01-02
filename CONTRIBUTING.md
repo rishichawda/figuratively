@@ -16,10 +16,11 @@
 - No switch that silences a finding of the lint gate.
 - If figures look different, run `node scripts/gallery.ts` (about two minutes, needs Chrome) and look at the pictures. The tests fail while `gallery/` is out of date.
 - After a change to `src/spec/types.ts`, run `npm run schema`.
+- A new version of `figuratively-icons` has to be the same one in `package.json` and `site/package.json`. Then run `npm run outline` (needs Chrome), `npm run schema` and `node scripts/gallery.ts`.
 
 ## The built skill
 
-`skills/figuratively/scripts`, `assets`, `examples` and `schema` there, and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
+`skills/figuratively/scripts`, `assets`, `examples` and `schema` there, `references/objects.txt` and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
 
 ## A release
 

@@ -25,36 +25,11 @@ The schema is `schema/figure.schema.json`. A working example is `examples/scale-
 
 ## `nodes`
 
-Each has `id`, `kind`, `title`, `lines` (short detail under the title; `[]` for none) and `detail`:
+Each has `id`, `kind`, `title` and `lines` (short detail under the title; `[]` for none), and optionally `detail` and `role`.
 
-| `kind` | `detail` | Use for |
-|---|---|---|
-| `terminal` | `lines`: 1 to 3, the first is the command | a client, a script |
-| `switch` | `ports`: 1 to 3 | a load balancer, a router |
-| `app` | `rows`: 1 to 3 | a service, a web app |
-| `chip` | `label`, `value` | a cache, a processor |
-| `database` | `table` | storage |
-| `question` | `text` | a question, a prompt |
-| `checklist` | `rows`: 1 to 3 | scope, tasks |
-| `timer` | `value` | a measurement, a wait |
-| `chart` | `label` | results |
-| `person` | `badge`: a short role | a user, a reviewer |
-| `document` | `type` | a file, a report, a form |
-| `browser` | none | a web page someone sees |
-| `phone` | none | a mobile device or app |
-| `queue` | `label` | work waiting in order |
-| `bucket` | `name` | files and objects |
-| `cloud` | `region` | something hosted elsewhere |
-| `function` | `lines`: 1 to 3, the first is the handler | code that runs on demand |
-| `agent` | none | an AI agent doing work |
-| `mail` | `count` | a message or notification |
-| `lock` | `label` | authentication, a secret |
-| `parcel` | `label` | a physical item or order |
-| `icon` | `name` (a Lucide icon), optional `role` | anything else |
-
-Where `detail` is none, leave it out.
-
-Detail text sits inside the object and is short, about 6 to 14 characters.
+- `kind`: the name of an object. `references/objects.txt` lists all of them, each with what it stands for, and [Objects](https://figuratively.dev/reference/objects/) shows them. Search the list for two or three words that say what the thing is; it is too long to read whole. Choose by the meaning on the line, not by the name alone. Only the names count here: the sets, options and marks it describes are for other uses of the drawings.
+- `detail`: 1 to 3 short texts of the object's own, such as the name of a table, a command or the rows of a checklist. They stand inside the drawing when it has a place for each of them and every one fits; otherwise all of them stand under it, in one line or one below the other. Leave out the `$` of a command: the terminal draws its own prompt.
+- `role`: `client`, `lb`, `app`, `cache` or `db`. Draws the object in the hue of that role; in a moving figure, what arrives at it along a cable has that hue too. Leave it out and the object keeps its own colours.
 
 ## `edges`
 
@@ -84,7 +59,7 @@ Drawn in both figures, so the members have to be neighbours in `layout.narrow` t
 Leave it out, or leave out single objects, and `figuratively place` writes the missing positions into the file. It also sets `turn` on the connections of the objects it places. `check` and `build` need every position.
 
 - `wide`: for every node, `col` and `row`. Empty rows and columns close up. `row` 0.5 sits halfway between rows 0 and 1. A fraction in `col` is not half a step: it makes a column of its own between the two.
-- `narrow`: `at` (the same, for the 320 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same kind, the same `detail`, and the same cables with the same `line`. A cable that would cross something goes around it.
+- `narrow`: `at` (the same, for the 320 px figure, usually one column) and optionally `stacks`: identical nodes drawn as one deep object, each with `id`, `members`, `title`, `lines`. Members need the same `kind`, `detail` and `role`, and the same cables with the same `line`. A cable that would cross something goes around it.
 
 ## `notes` and `steps`
 

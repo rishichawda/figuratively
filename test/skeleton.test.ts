@@ -10,6 +10,6 @@ test('package is ESM, Apache-2.0 and needs Node 22.18', () => {
   assert.equal(p.engines.node, '>=22.18');
 });
 test('fonts and their licences are vendored', () => {
-  for (const f of ['Inter-Medium.ttf', 'Inter-SemiBold.ttf', 'Inter-Bold.ttf', 'JetBrainsMono-Medium.ttf', 'JetBrainsMono-Bold.ttf', 'OFL-Inter.txt', 'OFL-JetBrainsMono.txt'])
+  for (const f of ['Inter-Medium.ttf', 'Inter-SemiBold.ttf', 'Inter-Bold.ttf', 'JetBrainsMono-Medium.ttf', 'OFL-Inter.txt', 'OFL-JetBrainsMono.txt'])
     assert.ok(existsSync(new URL('assets/fonts/' + f, root)), f);
 });

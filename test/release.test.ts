@@ -14,8 +14,10 @@ test('the release check finds built files that do not match the source', async (
     assert.deepEqual(await differences(dir), []);
     appendFileSync(join(dir, 'scripts/bin/figuratively.mjs'), ' ');
     writeFileSync(join(dir, 'assets/left-over.txt'), 'x');
+    appendFileSync(join(dir, 'references/objects.txt'), ' ');
+    writeFileSync(join(dir, 'references/spec.md'), 'written by hand too');
     rmSync(join(dir, 'NOTICE'));
-    assert.deepEqual(await differences(dir), ['NOTICE', 'assets/left-over.txt', 'scripts/bin/figuratively.mjs']);
+    assert.deepEqual(await differences(dir), ['NOTICE', 'assets/left-over.txt', 'references/objects.txt', 'scripts/bin/figuratively.mjs']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

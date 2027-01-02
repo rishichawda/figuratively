@@ -18,7 +18,7 @@ Work from the user's project, not from this skill's folder. Keep the spec and th
 ## Steps
 
 1. **Name the claim.** One sentence the reader should believe after looking. A part that does not support it is left out.
-2. **Pick kinds and motion.** Each thing gets the drawn object closest to what it is; use `icon` when none fits. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
+2. **Pick objects and motion.** Each thing gets the object closest to what it is. Search `references/objects.txt` for two or three words that say what the thing is, and choose by the meaning on the line, not by the name alone. Motion: `flow` for requests or data moving through parts, `story` for an order of events with a caption each, `ambient` for life without order, none when stillness says it all.
 3. **Pick a line for each connection.** `line` on an edge: `cable` (the default) for parts that are wired together, `arrow` for a step or a direction, `dashed` for what happens sometimes or later, such as a retry, a reminder or going round again. Steps, loops and stories want arrows; one figure can mix all three.
 4. **Write the spec.** Every field is in [references/spec.md](references/spec.md). Leave out `layout`: the next step finds the positions. Set `meta.column` if you know the width of the article column. Give a one-line draft `meta.alt`: the check refuses an empty one, and step 10 replaces it.
 5. **Place the objects.**
@@ -70,6 +70,7 @@ A figure can also fit its column and be too tall to follow. Then take `meta.colu
 
 | Finding | Change |
 |---|---|
+| `there is no object "a"` | Take a name it suggests if its meaning fits, or search `references/objects.txt` again |
 | `no position for "a"` | Run `place` |
 | `cannot keep 24 px between "a" and "b"` | Remove the position of one, then run `place` |
 | `would cross` or `would run through` | Remove the position of a node it names, then run `place`; or shorten the label |
@@ -77,7 +78,6 @@ A figure can also fit its column and be too tall to follow. Then take `meta.colu
 | `the positions there are do not work` | Move an object it names, or remove its position, then run `place` |
 | `the positions in "layout.narrow" cannot be drawn` | Remove `layout.narrow.at`, then run `place`; for `layout.wide`, remove `layout.wide` |
 | `these connections stay blocked` | Draw fewer connections or objects, or split the figure |
-| `is too wide for its slot` | Shorten the detail text |
 | `no room to show the label` | Shorten it, or `"show": "wide"` |
 | a column where you wanted a half step | `col` fractions make a column; only `row` has half steps |
 | `narrow figure` | Remove `layout.narrow.at`, then run `place`; or a stack in `layout.narrow` |

@@ -67,6 +67,8 @@ export async function bundleSkill(out: string): Promise<void> {
   // playwright-core reads these two from the folder above its code
   for (const file of ['package.json', 'browsers.json']) cpSync(fromRoot(`node_modules/playwright-core/${file}`), join(scripts, file));
   writeFileSync(join(scripts, 'objects.json'), JSON.stringify(Object.fromEntries(names().map(name => [name, drawing(name)]))));
+  // beside spec.md, which is written by hand
+  cpSync(fromRoot('node_modules/figuratively-icons/dist/llms.txt'), join(out, 'references/objects.txt'));
   for (const file of ['LICENSE', 'NOTICE']) cpSync(fromRoot(file), join(out, file));
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), notices(Object.keys(metafile.inputs)));
   // not cpSync: on Windows it mangles a destination with a non-ASCII letter when it copies a folder

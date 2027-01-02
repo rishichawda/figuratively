@@ -6,7 +6,6 @@ const FILES = {
   sans600: 'Inter-SemiBold.ttf',
   sans700: 'Inter-Bold.ttf',
   mono500: 'JetBrainsMono-Medium.ttf',
-  mono700: 'JetBrainsMono-Bold.ttf',
 };
 export type Face = keyof typeof FILES;
 

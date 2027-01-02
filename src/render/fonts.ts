@@ -6,7 +6,6 @@ export const FAMILY: Record<Face, { family: 'GFSans' | 'GFMono'; weight: number 
   sans600: { family: 'GFSans', weight: 600 },
   sans700: { family: 'GFSans', weight: 700 },
   mono500: { family: 'GFMono', weight: 500 },
-  mono700: { family: 'GFMono', weight: 700 },
 };
 
 /** `@font-face` rules holding only the characters the figure draws. */

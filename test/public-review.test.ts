@@ -21,6 +21,15 @@ test('the Lucide licence is given in full, with the Feather part', () => {
   assert.doesNotMatch(notice, /not copied into this repository:\n- Lucide/);
 });
 
+test('the skill sends the agent to the list of objects, and to no table of its own', () => {
+  assert.match(skill(), /references\/objects\.txt/);
+  const reference = read('skills/figuratively/references/spec.md');
+  assert.match(reference, /objects\.txt/);
+  assert.match(reference, /`role`/);
+  assert.doesNotMatch(skill() + reference, /`(icon|switch|chip|timer)`/);
+  assert.doesNotMatch(skill(), /too wide for its slot/);
+});
+
 test('the README never shows a figure smaller than it was drawn, the hero apart', () => {
   // the hero is the author's pick and wider than a README column; a click opens it at full size
   const hero = 'gallery/scale-out-lab.';

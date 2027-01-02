@@ -21,7 +21,7 @@ export interface NodeSpec {
   lines: string[];
   /** Words of the object's own, such as a table's name. They stand in the drawing where it has room for them, else under it. */
   detail?: UpToThree;
-  /** Draws the object, and a cable that arrives at it, in the hue of this role. */
+  /** Draws the object in the hue of this role. In a moving figure, what arrives at it along a cable has that hue too. */
   role?: Role;
 }
 
