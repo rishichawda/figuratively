@@ -4,6 +4,15 @@ title: Check findings
 
 Each finding starts with the gate that raised it and names what to change. A finding from the 320 px layout starts its message with `narrow figure,`.
 
+## Before the gates
+
+The spec cannot be read, so nothing else is checked.
+
+| Message | Change |
+|---|---|
+| `there is no object "a"` | Take a name it suggests if its meaning fits, or look at the [objects](/reference/objects/) |
+| `"detail" is a list of 1 to 3 texts` | Write what the message shows, and check what it says the name stands for |
+
 ## cues
 
 | Message | Change |
@@ -11,7 +20,7 @@ Each finding starts with the gate that raised it and names what to change. A fin
 | `meta.alt is empty` | Write the alt text; the same for other `meta` fields |
 | `node "a" has no title` | Give the node a title; groups need one too |
 | `line 1 under the title of "a" is empty` | Write the line or remove it |
-| `detail text 1 of "a" is empty` | Write the text inside the object |
+| `detail text 1 of "a" is empty` | Write the text or remove it |
 | `edge a->b has no label` | Say what the connection does |
 | `a step on "a" has no caption` | Write the caption |
 | `the note on "a" is empty` | Write the note or remove it |
@@ -42,7 +51,6 @@ Each finding starts with the gate that raised it and names what to change. A fin
 
 | Message | Change |
 |---|---|
-| `"text" is too wide for its slot` | Shorten the detail text |
 | `shows at 11.0 px at 320 px wide; 13 px is the minimum` | Use fewer columns |
 | `with "fit": "shrink" the smallest text shows at 6.9 px` | Set `meta.fit` to `scroll` or `phone`, or draw fewer objects |
 

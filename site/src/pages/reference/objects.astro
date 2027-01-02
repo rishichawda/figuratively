@@ -1,0 +1,10 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Objects from '../../components/Objects.astro';
+import { Content, frontmatter } from '../../data/objects.md';
+import { areas } from '../../lib/objects.ts';
+---
+<StarlightPage frontmatter={{ title: frontmatter.title }} headings={areas().map(({ id, title }) => ({ depth: 2, slug: id, text: title }))}>
+  <Content />
+  <Objects />
+</StarlightPage>

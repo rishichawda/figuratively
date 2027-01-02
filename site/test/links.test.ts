@@ -8,7 +8,7 @@ const dist = build();
 const pages = () => (readdirSync(dist, { recursive: true }) as string[]).filter(name => name.endsWith('.html'));
 
 test('every docs page is built', () => {
-  for (const page of ['quickstart', 'write-a-spec', 'themes-and-motion', 'accessibility', 'reference/spec', 'command-line', 'use-from-code', 'check-findings'])
+  for (const page of ['quickstart', 'write-a-spec', 'themes-and-motion', 'accessibility', 'reference/spec', 'reference/objects', 'command-line', 'use-from-code', 'check-findings'])
     assert.ok(existsSync(join(dist, page, 'index.html')), page);
 });
 

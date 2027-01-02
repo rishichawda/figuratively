@@ -68,7 +68,7 @@
         "name": "The agent places and checks it",
         "note": "One command finds a position for every part. Another checks the figure before you see it.",
         "window": "terminal",
-        "code": "$ figuratively place tip.json\nplaced 7 objects: 853 x 1188 px, 0 crossings\n\n$ figuratively check tip.json\n# no output: it passes"
+        "code": "$ figuratively place tip.json\nplaced 7 objects: 760 x 1241 px, 0 crossings\n\n$ figuratively check tip.json\n# no output: it passes"
       }
     ]
   },
@@ -168,5 +168,5 @@
     "title": "Draw your first figure",
     "note": "Parts and connections only: no sequence, class, entity or Gantt diagrams. PNG, GIF, MP4 and the browser check need Google Chrome."
   },
-  "footer": "Apache-2.0 · Icons by Lucide · Inter and JetBrains Mono"
+  "footer": "Apache-2.0 · Objects from figuratively icons · Inter and JetBrains Mono"
 }

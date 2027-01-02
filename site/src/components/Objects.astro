@@ -1,0 +1,36 @@
+---
+import { frontmatter } from '../data/objects.md';
+import { areas } from '../lib/objects.ts';
+---
+{areas().map(({ id, title, objects }) => (
+  <section class="fig-objects" aria-labelledby={id}>
+    <h2 id={id}>{title} <small>{objects.length}</small></h2>
+    <ul role="list">
+      {objects.map(({ name, standsFor, words, pictures }) => (
+        <li data-object={name}>
+          {pictures.map(({ url, className }) => <img data-drawing class={className} src={url} alt="" width="112" height="112" loading="lazy" decoding="async" />)}
+          <div><code>{name}</code><p>{standsFor}</p>{words > 0 && <p class="inside">{frontmatter.inside[words - 1]}</p>}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+<style>
+  .fig-objects { margin-top: 2.125rem; }
+  h2 { border-bottom: 1px solid var(--fig-line); padding-bottom: 0.625rem; }
+  small { font-size: 1rem; color: var(--fig-sub); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 0.875rem; margin: 1.375rem 0 0; padding: 0; list-style: none; }
+  li { margin: 0; border: 1px solid var(--fig-line); border-radius: 12px; padding: 1rem; }
+  /* Starlight puts a margin under the last thing in a list item */
+  li > div:last-child { min-width: 0; margin-bottom: 0; }
+  img { display: block; margin: 0 auto 0.75rem; }
+  code { background: none; padding: 0; font-size: 0.8125rem; font-weight: 600; color: var(--fig-accent); overflow-wrap: anywhere; }
+  p { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--fig-sub); }
+  p.inside { font-size: 0.8125rem; color: var(--fig-ink); }
+  /* on a phone the drawing stands beside its words, or the page is four times as long */
+  @media (max-width: 30rem) {
+    li { display: flex; align-items: center; gap: 0.875rem; padding: 0.625rem 0.875rem; }
+    img { flex: none; width: 64px; height: 64px; margin: 0; }
+  }
+  :global(:root[data-theme='dark']) .on-light, :global(:root:not([data-theme='dark'])) .on-dark { display: none; }
+</style>

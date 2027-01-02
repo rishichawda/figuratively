@@ -10,11 +10,11 @@ Write one sentence the reader should believe after looking. Leave out any part t
 
 ## Name the parts
 
-Each thing gets the drawn object closest to what it is, and `icon` with a Lucide icon name when none fits. A title is a name; put one detail under it in `lines`.
+Each thing gets the object closest to what it is. `kind` is the name of one of the [899 objects](/reference/objects/). A title is a name; put one detail under it in `lines`. Words that are on the thing itself, such as the name of a folder, go in `detail`.
 
 ```json title="agent-tools.json"
-{ "id": "files", "kind": "bucket", "title": "Your files", "lines": ["only if allowed"],
-  "detail": { "name": "notes" } }
+{ "id": "files", "kind": "storage-bucket", "title": "Your files", "lines": ["only if allowed"],
+  "detail": ["notes"] }
 ```
 
 ## Connect them

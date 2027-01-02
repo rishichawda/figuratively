@@ -27,7 +27,7 @@ writeFileSync('figure.narrow.svg', await renderSvg(spec, 'light', 'narrow'));
 
 ## Place
 
-`placeDraft` finds the positions a spec leaves out. It returns `undefined` when none is missing, and throws a `PlacingError` when no placement passes. It does not look at the text inside objects: run `lint` on the result, as `figuratively check` does.
+`placeDraft` finds the positions a spec leaves out. It returns `undefined` when none is missing, and throws a `PlacingError` when no placement passes. It looks at positions only: run `lint` on the result, as `figuratively check` does.
 
 ```js title="place.js"
 import { writeFileSync } from 'node:fs';

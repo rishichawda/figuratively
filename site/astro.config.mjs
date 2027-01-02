@@ -50,7 +50,7 @@ export default defineConfig({
     sidebar: [
       { label: 'Start', items: [{ slug: 'quickstart' }] },
       { label: 'Guides', items: [{ slug: 'write-a-spec' }, { slug: 'themes-and-motion' }, { slug: 'accessibility' }] },
-      { label: 'Reference', items: [{ label: 'Spec fields', link: '/reference/spec/' }, { slug: 'command-line' }, { slug: 'use-from-code' }, { slug: 'check-findings' }] },
+      { label: 'Reference', items: [{ label: 'Spec fields', link: '/reference/spec/' }, { label: 'Objects', link: '/reference/objects/' }, { slug: 'command-line' }, { slug: 'use-from-code' }, { slug: 'check-findings' }] },
     ],
   })],
 });
