@@ -2,7 +2,7 @@
 
 ## Branches
 
-`main` is the released version. The site is built from it, and the skill is installed from it. Please open pull requests against `dev`. For a release, `main` is moved up to `dev` and then tagged.
+`main` is the released version. The site is built from it, and the skill is installed from it. Please open pull requests against `dev`. For a release, the version is tagged on `dev`, and `main` moves up to it once npm has it.
 
 If a documentation fix also applies to the released version, it can go to `main` first and then be merged into `dev`.
 
@@ -28,15 +28,19 @@ Before you run that workflow, bump the version in `package.json` and in the plug
 
 ## A release
 
-Run the `release` workflow on `dev` and move `main` to the result. Then push a signed tag before you create the release. If you skip the tag, `gh release create` makes an unsigned one, and the `publish` workflow rejects it. For version 1.2.3, run this on the commit you want to release:
+1. Run the `release` workflow on `dev`. It builds and commits the files of the skill.
+2. Write the release notes in a file, and push a signed tag that holds them. For version 1.2.3, run this on the commit you want to release:
 
-```sh
-git tag -s v1.2.3 -m 1.2.3
-git push origin v1.2.3
-gh release create v1.2.3 --verify-tag --title 1.2.3 --notes-file notes.md
-```
+   ```sh
+   git tag -s v1.2.3 --cleanup=whitespace -m 1.2.3 -m "$(cat notes.md)"
+   git push origin v1.2.3
+   ```
 
-For an alpha, add `--prerelease`, so that npm tags the version `alpha` and not `latest`.
+   The tag starts the `publish` workflow, which stops if the tag isn't signed or has no notes.
+3. Approve the `npm` environment in that run, and then the version on npm. An alpha such as `1.2.3-alpha.1` gets the npm tag `alpha` and not `latest`.
+4. When npm has the version, move `main` to the tag. The site and the skill come from `main`, so they never describe a version that nobody can install.
+
+When npm and `main` both have the version, the workflow makes the GitHub release with your notes. It waits for almost 6 hours. After that, run its last job again.
 
 ## Sign off
 
