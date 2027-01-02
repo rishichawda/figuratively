@@ -1,13 +1,13 @@
 {
   "meta": { "id": "news-tip", "title": "How a tip becomes a story", "alt": "A tip reaches a reporter, who writes a draft. The news desk edits it and checks the facts, then it goes out on the web, on phones and by mail.", "themes": ["light", "dusk"], "motion": "story" },
   "nodes": [
-    { "id": "tip", "kind": "mail", "title": "A tip", "lines": ["from a reader"], "detail": {"count": "1"} },
-    { "id": "rep", "kind": "person", "title": "Reporter", "lines": ["makes the calls"], "detail": {"badge": "press"} },
-    { "id": "edit", "kind": "document", "title": "Edit", "lines": ["cuts it to length"], "detail": {"type": "draft"} },
-    { "id": "fact", "kind": "checklist", "title": "Fact check", "lines": ["every name, twice"], "detail": {"rows": ["names", "dates", "quotes"]} },
+    { "id": "tip", "kind": "mail", "title": "A tip", "lines": ["from a reader"] },
+    { "id": "rep", "kind": "person", "title": "Reporter", "lines": ["makes the calls"], "detail": ["press"] },
+    { "id": "edit", "kind": "document", "title": "Edit", "lines": ["cuts it to length"], "detail": ["draft"] },
+    { "id": "fact", "kind": "checklist", "title": "Fact check", "lines": ["every name, twice"], "detail": ["names", "dates", "quotes"] },
     { "id": "web", "kind": "browser", "title": "Website", "lines": ["out first"] },
     { "id": "app", "kind": "phone", "title": "Phones", "lines": ["a short alert"] },
-    { "id": "letter", "kind": "mail", "title": "Newsletter", "lines": ["the next morning"], "detail": {"count": "1"} }
+    { "id": "letter", "kind": "mail", "title": "Newsletter", "lines": ["the next morning"] }
   ],
   "groups": [
     { "id": "desk", "title": "the news desk", "members": ["edit", "fact"], "role": "lb" }

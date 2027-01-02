@@ -8,7 +8,7 @@ import { parseSpec } from '../src/spec/load.ts';
 
 const two = (edge: object, at = { b: { col: 0, row: 1 } }) => parseSpec({
   meta: { id: 'l', title: 't', alt: 'a', themes: ['light'] },
-  nodes: ['a', 'b'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: { table: id } })),
+  nodes: ['a', 'b'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: [id] })),
   edges: [{ from: 'a', to: 'b', label: 'revise', ...edge }],
   layout: { wide: { a: { col: 0, row: 0 }, ...at } },
 });
@@ -41,7 +41,7 @@ test('the figure grows for a label that has no room on its cable', () => {
 /** Four things in a square, joined by corner cables; the last one returns to the first. */
 const loop = (last: object) => parseSpec({
   meta: { id: 'l', title: 't', alt: 'a', themes: ['light'] },
-  nodes: ['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: ['a line'], detail: { table: id } })),
+  nodes: ['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: ['a line'], detail: [id] })),
   edges: [['a', 'b', 'across-down'], ['b', 'c', 'down-across'], ['c', 'd', 'across-down'], ['d', 'a', 'down-across']]
     .map(([from, to, turn], i) => ({ from, to, turn, label: 'go', ...(i === 3 ? last : {}) })),
   layout: { wide: { a: { col: 1, row: 0 }, b: { col: 2, row: 1 }, c: { col: 1, row: 2 }, d: { col: 0, row: 1 } },
@@ -77,12 +77,12 @@ test('a label can be drawn in one of the two figures only', () => {
   assert.throws(() => loop({ show: 'phone' }), { name: 'SpecError' });
 });
 test('a label keeps air between itself and other text', () => {
-  const node = (id: string, kind: string, detail: object, title: string, line: string) => ({ id, kind, title, lines: [line], detail });
+  const node = (id: string, kind: string, detail: string[], title: string, line: string) => ({ id, kind, title, lines: [line], detail });
   const at = { a: { col: 0, row: 0 }, s: { col: 0, row: 1 }, t: { col: 0, row: 2 }, d: { col: 0, row: 3 } };
   const f = figureOf(parseSpec({
     meta: { id: 'l', title: 't', alt: 'a', themes: ['light'] },
-    nodes: [node('a', 'question', { text: 'who?' }, 'Ask', 'who, how well, how much'), node('s', 'checklist', { rows: ['goals', 'non-goals'] }, 'Scope', 'goals and non-goals'),
-      node('t', 'timer', { value: 'p95' }, 'Write it testable', 'number, condition, measure'), node('d', 'icon', { name: 'pencil-ruler' }, 'Sketch a design', 'see what it teaches you')],
+    nodes: [node('a', 'question', ['who?'], 'Ask', 'who, how well, how much'), node('s', 'checklist', ['goals', 'non-goals'], 'Scope', 'goals and non-goals'),
+      node('t', 'timer', ['p95'], 'Write it testable', 'number, condition, measure'), node('d', 'pencil-ruler', ['draft'], 'Sketch a design', 'see what it teaches you')],
     edges: [{ from: 'a', to: 's', label: 'x' }, { from: 's', to: 't', label: 'y' }, { from: 't', to: 'd', label: 'z' }, { from: 'd', to: 'a', label: 'revise', show: true }],
     layout: { wide: { a: { col: 0, row: 0 }, s: { col: 1, row: 0 }, t: { col: 1, row: 1 }, d: { col: 0, row: 1 } }, narrow: { at } },
   }), 'light', 'narrow');

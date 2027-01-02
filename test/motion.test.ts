@@ -78,3 +78,33 @@ test('a fan cable is lit at its start cue and dark outside it', async t => {
     await browser.close();
   }
 });
+test('each object swells around its middle in the window of its own step', async t => {
+  const browser = await openBrowser().catch(() => undefined);
+  if (!browser) return t.skip('no installed Chrome');
+  t.after(() => browser.close());
+  const s = moving('story', { steps: STEPS });
+  const { seconds, cues } = timeline(s);
+  const page = await browser.newPage();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setContent(await renderSvg(s, 'light'));
+  const at = (ms: number) => page.evaluate(([ms, ids]) => {
+    const doc = (globalThis as any).document;
+    for (const a of doc.getAnimations()) { a.pause(); a.currentTime = ms; }
+    return ids.map(id => { const b = doc.getElementById(`node-${id}`).querySelector('.body').getBoundingClientRect(); return [b.width, b.x + b.width / 2, b.y + b.height / 2]; });
+  }, [ms, STEPS.map(step => step.node)] as const) as Promise<number[][]>;
+  const rest = await at(0);
+  const widest = STEPS.map(() => ({ by: 0, percent: 0 }));
+  for (let percent = 0; percent <= 100; percent += 0.25) {
+    const now = await at((percent / 100) * seconds * 1000);
+    now.forEach(([w, x, y], i) => {
+      const by = w! / rest[i]![0]!;
+      if (by > widest[i]!.by) widest[i] = { by, percent };
+      assert.ok(Math.hypot(x! - rest[i]![1]!, y! - rest[i]![2]!) < 0.5, `${STEPS[i]!.node} keeps its middle at ${percent}%`);
+    });
+  }
+  widest.forEach(({ by, percent }, i) => {
+    const own = cues.find(c => c.id === `node-${STEPS[i]!.node}`)!;
+    assert.ok(Math.abs(by - 1.08) < 0.01, `${STEPS[i]!.node} grows to ${by}`);
+    assert.ok(percent >= own.start && percent <= own.end, `${STEPS[i]!.node} is widest at ${percent}%, its step is ${own.start} to ${own.end}`);
+  });
+});

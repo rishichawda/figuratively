@@ -1,7 +1,7 @@
 import { fills } from '../motion/fills.ts';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { contrast, softEdge } from '../theme/color.ts';
-import { roleOf, shapesOf, slotsOf } from '../objects/index.ts';
+import { wordsOf } from '../objects/index.ts';
 import { underObject } from '../objects/shared.ts';
 import { isArrow, restingColour } from '../route/arrow.ts';
 import type { Role } from '../spec/types.ts';
@@ -40,8 +40,6 @@ export function contrastPairs(figure: Figure): Pair[] {
     ...moving.map(({ id, fg }) => ({ id, fg })),
   ];
   const outlines = [
-    ...spec.nodes.flatMap(node => [...shapesOf(node, palette).matchAll(/ stroke="(#[0-9A-Fa-f]{6})"/g)]
-      .map(m => ({ id: `outline-${roleOf(node)}`, fg: m[1]!, bg: behind(figure, node.id), floor: mark }))),
     // a well or a flat tint without a role draws no edge
     ...groups.filter(g => g.container === 'platform' || g.container === 'brackets' || (g.container === 'well' && g.role))
       .map(g => ({ id: `outline-group-${g.id}`, fg: groupEdge(palette, g.role), bg: behind(figure, g.id), floor: mark })),
@@ -52,8 +50,8 @@ export function contrastPairs(figure: Figure): Pair[] {
     ...spec.nodes.flatMap(node => {
       const ground = behind(figure, node.id);
       return [
-        ...layout.nodes.get(node.id)!.labels.map((l, i) => ({ id: `node-${node.id}.${i ? `line-${i}` : 'title'}`, fg: l.fill, bg: ground, floor: text })),
-        ...slotsOf(node, palette).map((s, i) => ({ id: `node-${node.id}.detail-${i + 1}`, fg: s.fill, bg: s.ground ?? (s.under ? underObject(ground, palette) : ground), floor: text })),
+        ...layout.nodes.get(node.id)!.labels.map(l => ({ id: `node-${node.id}.${l.part}`, fg: l.fill, bg: l.part.startsWith('detail') ? underObject(ground, palette) : ground, floor: text })),
+        ...wordsOf(node, palette).inside.map((s, i) => ({ id: `node-${node.id}.detail-${i + 1}`, fg: s.fill, bg: s.ground, floor: text })),
       ];
     }),
     ...groups.map(g => ({ id: `group-${g.id}.title`, fg: g.titles[0]!.fill, bg: g.container === 'brackets' ? behind(figure, g.id) : fill(palette, g.role), floor: text })),

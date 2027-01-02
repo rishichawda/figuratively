@@ -12,7 +12,7 @@ import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
 import { example, spec } from './helpers.ts';
 
-const chip = (id: string) => ({ id, kind: 'chip', title: id, lines: [], detail: { label: 'a', value: '1' } });
+const chip = (id: string) => ({ id, kind: 'cache', title: id, lines: [], detail: ['a', '1'] });
 const figure = (nodes: [string, number, number][], edges: [string, string][], groups: any[] = []) => parseSpec({
   meta: { id: 'f', title: 't', alt: 'a', themes: ['light'] },
   nodes: nodes.map(([id]) => chip(id)),
@@ -41,8 +41,9 @@ test('layout entries must match nodes', () => {
 });
 test('schema errors name the node and skip the noise', () => {
   const fail = (change: (s: any) => void) => { const s = spec(); change(s); try { parseSpec(s); } catch (e) { return (e as Error).message; } return ''; };
-  assert.equal(fail(s => delete s.nodes[1].detail.ports), 'node "lb" (switch): /detail must have required property \'ports\'');
-  assert.match(fail(s => (s.nodes[1].kind = 'nope')), /^node "lb": unknown kind "nope" \(use terminal, switch, app, chip, database, .*\)$/);
+  assert.equal(fail(s => delete s.nodes[1].title), 'node "lb": must have required property \'title\'');
+  assert.equal(fail(s => (s.nodes[1].size = 2)), 'node "lb": must NOT have additional properties "size"');
+  assert.match(fail(s => (s.nodes[1].kind = 'nope')), /^node "lb": there is no object "nope"\. /);
 });
 test('an invisible character is named by code point', () => {
   const s = spec();

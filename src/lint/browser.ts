@@ -1,6 +1,6 @@
 import { chromium, type Browser } from 'playwright-core';
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { slotsOf } from '../objects/index.ts';
+import { wordsOf } from '../objects/index.ts';
 import { textWidth, type Face } from '../text/measure.ts';
 import type { Figure, Finding } from './lint.ts';
 
@@ -27,14 +27,14 @@ export async function openBrowser(): Promise<Browser> {
 const DRIFT = 1.5;
 
 /** The labels as the generator measured them. */
-function measured({ spec, layout, cables }: Figure): Map<string, { width: number; max?: number }> {
+function measured({ spec, layout, cables }: Figure): Map<string, { width: number }> {
   const width = (l: { text: string; face: Face; size: number }) => textWidth(l.text, l.face, l.size);
-  return new Map<string, { width: number; max?: number }>([
+  return new Map<string, { width: number }>([
     ...cables.flatMap(c => (c.tag ? [[`${c.id}.text`, { width: width(c.tag.run) }] as const] : [])),
-    ...[...layout.nodes.values()].flatMap(n => n.labels.map((l, i) => [`node-${n.id}.${i ? `line-${i}` : 'title'}`, { width: width(l) }] as const)),
+    ...[...layout.nodes.values()].flatMap(n => n.labels.map(l => [`node-${n.id}.${l.part}`, { width: width(l) }] as const)),
     ...[...layout.groups.values()].flatMap(g => g.titles.map((t, i) => [`group-${g.id}.title${i ? `-${i + 1}` : ''}`, { width: width(t) }] as const)),
-    ...spec.nodes.flatMap(node => slotsOf(node).map((slot, i) => [`node-${node.id}.detail-${i + 1}`,
-      { width: textWidth(slot.text, slot.face, slot.size ?? tokens.type.mono.size), max: slot.max }] as const)),
+    ...spec.nodes.flatMap(node => wordsOf(node).inside.map(({ text }, i) => [`node-${node.id}.detail-${i + 1}`,
+      { width: textWidth(text, 'mono500', tokens.type.mono.size) }] as const)),
     ...layout.notes.flatMap(n => n.lines.map((l, i) => [`note-${n.number}.line-${i + 1}`, { width: width(l) }] as const)),
   ]);
 }
@@ -82,9 +82,7 @@ export async function browserCheck(svg: string, figure: Figure, widths: number[]
     const expected = measured(figure);
     for (const t of texts) {
       const want = expected.get(t.id);
-      if (want?.max !== undefined && t.length > want.max + DRIFT)
-        found.push({ gate: 'type', ids: [t.id], message: `${t.id} overflows its slot` });
-      else if (want && Math.abs(want.width - t.length) > DRIFT)
+      if (want && Math.abs(want.width - t.length) > DRIFT)
         found.push({ gate: 'type', ids: [t.id], message: `${t.id} is ${t.length.toFixed(1)} px wide, not ${want.width.toFixed(1)}: the embedded font is not used` });
       if (t.left < 0 || t.top < 0 || t.right > box.w || t.bottom > box.h)
         found.push({ gate: 'geometry', ids: [t.id], message: `${t.id} is clipped by the canvas` });

@@ -3,14 +3,15 @@ import { textWidth } from '../text/measure.ts';
 import { wrap as wrapText } from '../text/wrap.ts';
 import { isArrow, pairOffset } from '../route/arrow.ts';
 import { checkText } from '../objects/shared.ts';
-import { nodeBox, type Box, type NodeBox, type TextRun } from '../objects/index.ts';
+import { nodeBox, type Box, type Label, type NodeBox, type TextRun } from '../objects/index.ts';
+import { outlineOf } from '../objects/outline.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
 import type { Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Runs, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
 /** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways; `corner` is its top left as the eye sees it, where a number goes. */
-export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; corner: { x: number; y: number }; labels: TextRun[] }
+export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; corner: { x: number; y: number }; labels: Label[] }
 export interface PlacedGroup {
   id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
 }
@@ -26,6 +27,8 @@ export interface Layout {
 const SPARE_ROUNDS = 20;
 /** Distance of a left-aligned container title from its wall. */
 const TITLE_LEFT = 24;
+/** How far past the first thing drawn at its corner a number sits on the object. */
+const ON_ART = 4;
 /** Distance a container title keeps from a cable coming down past it. */
 const TITLE_CLEAR = 12;
 
@@ -176,8 +179,9 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order
     // labels hang below the tallest object of the row
     const drop = (rowArt.get(row)! - b.art.h) / 2;
     // a number on the corner reaches a little above the object
-    const size = tokens.objects[kinds.get(id)!];
-    const lift = numbered.has(id) ? Math.max(0, tokens.space.note.radius - size.corner[1]! * size.scale) : 0;
+    const outline = outlineOf(kinds.get(id)!);
+    const corner = Math.min(tokens.space.corner, outline.corner + ON_ART);
+    const lift = numbered.has(id) ? Math.max(0, tokens.space.note.radius - corner) : 0;
     const box = { x: left, y: y - lift, w, h: b.h + drop + lift };
     if (note) {
       const { gap } = tokens.space.note;
@@ -195,12 +199,13 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order
       notes.push(note);
     }
     const art = { x: x + b.art.x, y, w: b.art.w, h: b.art.h };
-    const inset = ('inset' in size ? size.inset : 0) * size.scale;
+    const inset = (side: number[]) => Math.min(...side.slice(3, 6));
+    const [from, to] = [inset(outline.left), inset(outline.right)];
     nodes.set(id, {
       id,
       box,
-      corner: { x: art.x + size.corner[0]! * size.scale, y: art.y + size.corner[1]! * size.scale },
-      shape: { ...art, x: art.x + inset, w: art.w - 2 * inset },
+      corner: { x: art.x + corner, y: art.y + corner },
+      shape: { ...art, x: art.x + from, w: art.w - from - to },
       art,
       labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y + drop })),
     });

@@ -6,7 +6,7 @@ import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
 import { spec } from './helpers.ts';
 
-const chip = (id: string, title = id) => ({ id, kind: 'chip', title, lines: ['one line'], detail: { label: 'a', value: '1' } });
+const chip = (id: string, title = id) => ({ id, kind: 'cache', title, lines: ['one line'], detail: ['a', '1'] });
 const figure = (nodes: [string, number, number][], edges: [string, string][], groups: any[] = []) => ({
   meta: { id: 'f', title: 't', alt: 'a', themes: ['light'] },
   nodes: nodes.map(([id]) => chip(id)),
@@ -47,9 +47,11 @@ test('many small widenings all get done', () => {
   const groups = nodes.map(([id]) => ({ id: `g${id}`, title: 'a container title wider than its member', members: [id] }));
   assert.doesNotThrow(() => layout(parseSpec(figure(nodes, [], groups))));
 });
-test('labels on one row share a baseline', () => {
+test('labels on one row start at one height', () => {
   const l = layout(spec());
-  assert.equal(l.nodes.get('client')!.labels[0]!.y, l.nodes.get('lb')!.labels[0]!.y);
+  // the words of the terminal stand inside it, those of the load balancer above its title
+  const first = (id: string) => Math.min(...l.nodes.get(id)!.labels.map(run => run.y - run.size));
+  assert.ok(Math.abs(first('client') - first('lb')) <= 4, `${first('client')} and ${first('lb')}`);
 });
 test('every id is unique and every label has one', async () => {
   const s = figure([['a-b', 0, 0], ['c', 1, 0], ['a', 0, 1], ['b-c', 1, 1], ['a-title', 2, 0]], [['a-b', 'c'], ['a', 'b-c']]);

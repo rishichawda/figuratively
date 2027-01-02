@@ -1,12 +1,12 @@
 {
   "meta": { "id": "agent-tools", "title": "What your agent does with a question", "alt": "You ask a question. The agent searches the web, runs code and reads your files, then writes an answer with its sources.", "themes": ["light", "dusk", "mono"], "motion": "flow" },
   "nodes": [
-    { "id": "ask", "kind": "question", "title": "You ask", "lines": ["in plain words"], "detail": {"text": "why?"} },
+    { "id": "ask", "kind": "question", "title": "You ask", "lines": ["in plain words"], "detail": ["why?"] },
     { "id": "ag", "kind": "agent", "title": "Agent", "lines": ["picks the tools"] },
     { "id": "web", "kind": "browser", "title": "Search", "lines": ["looks it up"] },
-    { "id": "run", "kind": "function", "title": "Code", "lines": ["works it out"], "detail": {"lines": ["run()", "sum: 42"]} },
-    { "id": "files", "kind": "bucket", "title": "Your files", "lines": ["only if allowed"], "detail": {"name": "notes"} },
-    { "id": "ans", "kind": "document", "title": "Answer", "lines": ["with its sources"], "detail": {"type": "answer"} }
+    { "id": "run", "kind": "function", "title": "Code", "lines": ["works it out"], "detail": ["run()", "sum: 42"] },
+    { "id": "files", "kind": "storage-bucket", "title": "Your files", "lines": ["only if allowed"], "detail": ["notes"] },
+    { "id": "ans", "kind": "document", "title": "Answer", "lines": ["with its sources"] }
   ],
   "groups": [
     { "id": "tools", "title": "tools it can use", "members": ["web", "run", "files"], "role": "app" }

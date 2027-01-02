@@ -5,6 +5,7 @@ import { typeGate } from '../src/lint/type.ts';
 import { narrowSpec } from '../src/layout/narrow.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
+import { drawing } from '../src/assets.ts';
 import { spec } from './helpers.ts';
 
 const lab = () => figureOf(parseSpec(spec()), 'light', 'narrow');
@@ -33,7 +34,8 @@ test('a cable that skips an object goes around it', () => {
 test('the stack is drawn three deep with one set of text', async () => {
   const svg = await renderSvg(parseSpec(spec()), 'light', 'narrow');
   assert.match(svg, /width="320"/);
-  assert.equal(svg.match(/fill="#F4FBF8"/g)!.length, 3);
+  const shape = / d="[^"]+"/.exec(drawing('service')!.drawing)![0];
+  assert.equal(svg.split(shape).length - 1, 3);
   assert.equal(svg.match(/id="node-apps.detail-1"/g)!.length, 1);
 });
 test('a narrow layout must place everything', () => {
@@ -81,8 +83,13 @@ test('no narrow layout and a too wide one are findings', () => {
 });
 test('stacked nodes that draw different details are refused, not shown as the first', () => {
   const s = spec();
-  s.nodes.find((n: any) => n.id === 'app2').detail.rows = ['PUT'];
+  s.nodes.find((n: any) => n.id === 'app2').detail = ['PUT'];
   assert.throws(() => parseSpec(s), { name: 'SpecError', message: /stack "apps": its members must have the same detail/ });
+});
+test('stacked nodes with different roles are refused, not drawn in the hue of the first', () => {
+  const s = spec();
+  s.nodes.find((n: any) => n.id === 'app2').role = 'cache';
+  assert.throws(() => parseSpec(s), { name: 'SpecError', message: /stack "apps": its members must have the same role, since one drawing stands for all/ });
 });
 test('the one cable of a stack is read out with every label it stands for', () => {
   const labels = narrowSpec(parseSpec(spec())).spec.edges.map(e => e.label);

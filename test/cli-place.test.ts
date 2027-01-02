@@ -45,14 +45,14 @@ test('build says what to run when a position is missing', () => {
 });
 test('a fault that is not about placement is named and nothing is written', () => {
   const loan = unplaced('library-loan');
-  loan.nodes[2].detail.value = 'twenty-one days';
+  loan.nodes[2].detail = ['二十一'];
   loan.edges[0].label = '';
   const file = write(loan);
   const before = readFileSync(file, 'utf8');
   const r = run('place', file);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /cues: edge reader->desk has no label/);
-  assert.match(r.stderr, /type: node "loan": "twenty-one days" is too wide for its slot/);
+  assert.match(r.stderr, /type: node "loan": the font has no glyph for some of "二十一"/);
   assert.equal(readFileSync(file, 'utf8'), before);
 });
 test('nothing is written when nothing passes', () => {
@@ -103,11 +103,6 @@ test('nothing is written when the phone figure cannot be drawn', () => {
 });
 test('the size of the figure is named, its height too', () => {
   assert.match(run('place', write(unplaced('newsletter'))).stdout, /^placed \d+ objects: \d+ x \d+ px, 0 crossings\n$/);
-});
-test('text that is too wide says how much fits', () => {
-  const loan = unplaced('library-loan');
-  loan.nodes.find((n: any) => n.id === 'loan').detail.value = 'twenty-one days';
-  assert.match(run('place', write(loan)).stderr, /"twenty-one days" is too wide for its slot; about \d+ characters fit/);
 });
 test('a spec changed while its positions are looked for is not written over', () => {
   const file = write(unplaced('support-desk'));

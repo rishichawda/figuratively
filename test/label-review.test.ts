@@ -13,7 +13,7 @@ import { themePalette } from '../src/theme/theme.ts';
 type At = Record<string, [number, number]>;
 const spec = (at: At, edges: object[], extra: object = {}) => parseSpec({
   meta: { id: 'l', title: 't', alt: 'a', themes: ['light'] },
-  nodes: Object.keys(at).map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: { table: id } })),
+  nodes: Object.keys(at).map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: [id] })),
   edges, layout: { wide: Object.fromEntries(Object.entries(at).map(([id, [col, row]]) => [id, { col, row }])) }, ...extra,
 });
 const edge = (from: string, to: string, more: object = {}) => ({ from, to, label: `${from} to ${to}`, ...more });
@@ -80,7 +80,7 @@ test('a stack keeps a label any of its edges draws, and refuses two', () => {
   const of = (a: string, b: string) => {
     const s = spec(at, [edge('x', 'm1', { label: a }), edge('x', 'm2', { label: b, show: true })]);
     // both databases hold the same table, as a stack needs
-    const nodes = s.nodes.map(n => ({ ...n, detail: { table: 'jobs' } })) as typeof s.nodes;
+    const nodes = s.nodes.map(n => ({ ...n, detail: ['jobs'] })) as typeof s.nodes;
     return narrowSpec({ ...s, nodes, layout: { ...s.layout, narrow } });
   };
   assert.equal(of('go', 'go').spec.edges[0]!.show, true);

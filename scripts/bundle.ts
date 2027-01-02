@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { cp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drawing, names } from '../src/assets.ts';
 import licences from './licences.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -27,7 +28,7 @@ const swaps: Plugin = {
 };
 
 /** Packages copied beside the bundle, which its list of inputs does not show. */
-const COPIED = ['lucide-static', 'mediabunny'];
+const COPIED = ['figuratively-icons', 'mediabunny'];
 
 /** One section per package and compiled library the skill folder carries, each with its licence text. */
 function notices(inputs: string[]): string {
@@ -65,10 +66,7 @@ export async function bundleSkill(out: string): Promise<void> {
   cpSync(fromRoot('node_modules/mediabunny/dist/bundles/mediabunny.mjs'), join(bin, 'mediabunny.mjs'));
   // playwright-core reads these two from the folder above its code
   for (const file of ['package.json', 'browsers.json']) cpSync(fromRoot(`node_modules/playwright-core/${file}`), join(scripts, file));
-  const icons = fromRoot('node_modules/lucide-static/icons');
-  writeFileSync(join(scripts, 'icons.json'), JSON.stringify(Object.fromEntries(
-    readdirSync(icons).filter(f => f.endsWith('.svg')).sort().map(f => [f.slice(0, -4), readFileSync(join(icons, f), 'utf8')]),
-  )));
+  writeFileSync(join(scripts, 'objects.json'), JSON.stringify(Object.fromEntries(names().map(name => [name, drawing(name)]))));
   for (const file of ['LICENSE', 'NOTICE']) cpSync(fromRoot(file), join(out, file));
   writeFileSync(join(out, 'THIRD_PARTY_NOTICES.md'), notices(Object.keys(metafile.inputs)));
   // not cpSync: on Windows it mangles a destination with a non-ASCII letter when it copies a folder

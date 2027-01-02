@@ -3,10 +3,10 @@
   "nodes": [
     {"id": "web", "kind": "browser", "title": "Web shop", "lines": []},
     {"id": "phone", "kind": "phone", "title": "Phone order", "lines": []},
-    {"id": "pay", "kind": "lock", "title": "Payment", "lines": ["card or invoice"], "detail": {"label": "paid"}},
-    {"id": "clerk", "kind": "person", "title": "Clerk", "lines": ["types it in"], "detail": {"badge": "clerk"}},
-    {"id": "pack", "kind": "checklist", "title": "Packing", "lines": [], "detail": {"rows": ["pick", "box", "label"]}},
-    {"id": "out", "kind": "parcel", "title": "On its way", "lines": [], "detail": {"label": "#7"}}
+    {"id": "pay", "kind": "card", "title": "Payment", "lines": ["card or invoice"], "detail": ["paid"]},
+    {"id": "clerk", "kind": "person", "title": "Clerk", "lines": ["types it in"], "detail": ["clerk"]},
+    {"id": "pack", "kind": "checklist", "title": "Packing", "lines": [], "detail": ["pick", "box", "label"]},
+    {"id": "out", "kind": "parcel", "title": "On its way", "lines": [], "detail": ["#7"]}
   ],
   "edges": [
     {"from": "web", "to": "pay", "label": "order", "show": "wide", "line": "arrow"},

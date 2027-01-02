@@ -11,7 +11,7 @@ import { grey } from '../src/theme/theme.ts';
 
 const roles = ['client', 'lb', 'app', 'cache', 'db'];
 /** One object on the page and one in a container of each role. */
-const figure = (kind: string, detail: object) => parseSpec({
+const figure = (kind: string, detail: string[]) => parseSpec({
   meta: { id: 'shade', title: 'Shade', alt: 'Objects.', themes: ['light', 'dusk', 'mono'] },
   nodes: ['page', ...roles].map(id => ({ id: `s-${id}`, kind, title: id, lines: [], detail })),
   edges: [],
@@ -22,8 +22,8 @@ const figure = (kind: string, detail: object) => parseSpec({
   },
 });
 
-/** The kinds whose own text stands below the drawing, in its shadow. */
-const below = { switch: { ports: ['a1', 'a2', 'a3'] }, cloud: { region: 'eu-west-1' }, queue: { label: 'orders' } };
+/** Objects whose words stand below the drawing, in its shadow. */
+const below = { 'load-balancer': ['a1', 'a2', 'a3'], cloud: ['eu-west-1'], queue: ['orders'] };
 for (const [kind, detail] of Object.entries(below)) test(`the text under a ${kind} reads on the pixels behind it, shadow included`, async t => {
   const browser = await openBrowser().catch(() => undefined);
   if (!browser) return t.skip('no installed Chrome');

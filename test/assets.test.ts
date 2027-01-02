@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { fontBytes, iconSvg, mediabunnyLibrary } from '../src/assets.ts';
+import { drawing, fontBytes, mediabunnyLibrary, names } from '../src/assets.ts';
 
-test('an icon is found by name, and an unknown one is not', () => {
-  assert.match(iconSvg('pencil')!, /<svg/);
-  assert.equal(iconSvg('no-such-icon'), undefined);
+test('an object is found by name, and an unknown one is not', () => {
+  assert.match(drawing('truck')!.drawing, /<path/);
+  assert.ok(names().includes('truck'));
+  assert.equal(drawing('no-such-object'), undefined);
 });
 test('every vendored font can be read', () => {
   const fonts = readdirSync(new URL('../assets/fonts', import.meta.url)).filter(f => f.endsWith('.ttf'));

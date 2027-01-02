@@ -81,8 +81,8 @@ A spec names the things and what joins them:
   "meta": { "id": "backup", "title": "Nightly backup", "alt": "The app writes to a database, which is copied to storage every night.", "themes": ["light"] },
   "nodes": [
     { "id": "app", "kind": "browser", "title": "App", "lines": [] },
-    { "id": "data", "kind": "database", "title": "Database", "lines": ["one row per order"], "detail": { "table": "orders" } },
-    { "id": "copy", "kind": "bucket", "title": "Storage", "lines": ["kept 30 days"], "detail": { "name": "copies" } }
+    { "id": "data", "kind": "database", "title": "Database", "lines": ["one row per order"], "detail": ["orders"] },
+    { "id": "copy", "kind": "storage-bucket", "title": "Storage", "lines": ["kept 30 days"], "detail": ["copies"] }
   ],
   "edges": [
     { "from": "app", "to": "data", "label": "saves", "line": "arrow", "show": true },

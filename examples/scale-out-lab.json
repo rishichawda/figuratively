@@ -16,85 +16,75 @@
       "lines": [
         "curl loop :curl"
       ],
-      "detail": {
-        "lines": [
-          "$ curl lb:80",
-          "200 OK",
-          "200 OK"
-        ]
-      }
+      "detail": [
+        "curl lb:80",
+        "200 OK",
+        "200 OK"
+      ]
     },
     {
       "id": "lb",
-      "kind": "switch",
+      "kind": "load-balancer",
       "title": "Load balancer",
       "lines": [
         "round robin :80"
       ],
-      "detail": {
-        "ports": [
-          "a1",
-          "a2",
-          "a3"
-        ]
-      }
+      "detail": [
+        "a1",
+        "a2",
+        "a3"
+      ]
     },
     {
       "id": "app1",
-      "kind": "app",
+      "kind": "service",
       "title": "App 1",
       "lines": [
         "container :3000"
       ],
-      "detail": {
-        "rows": [
-          "GET",
-          "POST",
-          "GET"
-        ]
-      }
+      "detail": [
+        "GET",
+        "POST",
+        "GET"
+      ]
     },
     {
       "id": "app2",
-      "kind": "app",
+      "kind": "service",
       "title": "App 2",
       "lines": [
         "container :3000"
       ],
-      "detail": {
-        "rows": [
-          "GET",
-          "POST",
-          "GET"
-        ]
-      }
+      "detail": [
+        "GET",
+        "POST",
+        "GET"
+      ]
     },
     {
       "id": "app3",
-      "kind": "app",
+      "kind": "service",
       "title": "App 3",
       "lines": [
         "container :3000"
       ],
-      "detail": {
-        "rows": [
-          "GET",
-          "POST",
-          "GET"
-        ]
-      }
+      "detail": [
+        "GET",
+        "POST",
+        "GET"
+      ]
     },
     {
       "id": "redis",
-      "kind": "chip",
+      "kind": "cache",
       "title": "Redis",
       "lines": [
         "shared cache :6379"
       ],
-      "detail": {
-        "label": "hits",
-        "value": "4821"
-      }
+      "detail": [
+        "hits",
+        "4821"
+      ]
     },
     {
       "id": "postgres",
@@ -103,9 +93,9 @@
       "lines": [
         "single primary :5432"
       ],
-      "detail": {
-        "table": "users"
-      }
+      "detail": [
+        "users"
+      ]
     }
   ],
   "groups": [

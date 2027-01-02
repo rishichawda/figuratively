@@ -1,17 +1,17 @@
 {
   "meta": { "id": "question-desk", "title": "How a support question gets its answer", "alt": "Questions from chat, mail and phone go into one inbox and from there to an assistant that follows the house rules. The assistant looks things up in the manual, the orders and past answers, uses a language model for wording, and can start a refund. It hands hard cases to a colleague. An arrow marked answer runs from the assistant, and another from the colleague, back to the same channels.", "themes": ["light"] },
   "nodes": [
-    { "id": "chat", "kind": "icon", "title": "Chat", "lines": ["typed live"], "detail": {"name": "message-circle"} },
-    { "id": "mail", "kind": "mail", "title": "Mail", "lines": ["written"], "detail": {"count": "1"} },
+    { "id": "chat", "kind": "chat", "title": "Chat", "lines": ["typed live"] },
+    { "id": "mail", "kind": "mail", "title": "Mail", "lines": ["written"] },
     { "id": "phone", "kind": "phone", "title": "Phone", "lines": ["spoken"] },
-    { "id": "inbox", "kind": "queue", "title": "One inbox", "lines": ["every question"], "detail": {"label": "questions"} },
+    { "id": "inbox", "kind": "queue", "title": "One inbox", "lines": ["every question"], "detail": ["questions"] },
     { "id": "assistant", "kind": "agent", "title": "Assistant", "lines": ["follows the house rules"] },
-    { "id": "manual", "kind": "document", "title": "Manual", "lines": ["how it works"], "detail": {"type": "manual"} },
-    { "id": "orders", "kind": "database", "title": "Orders", "lines": ["what was bought"], "detail": {"table": "orders"} },
-    { "id": "past", "kind": "bucket", "title": "Past answers", "lines": ["what helped before"], "detail": {"name": "answers"} },
-    { "id": "refund", "kind": "icon", "title": "Refund", "lines": ["it can start one"], "detail": {"name": "banknote"} },
-    { "id": "model", "kind": "cloud", "title": "Language model", "lines": ["helps with wording"], "detail": {"region": "AI"} },
-    { "id": "colleague", "kind": "person", "title": "Colleague", "lines": ["takes hard cases"], "detail": {"badge": "support"} }
+    { "id": "manual", "kind": "book", "title": "Manual", "lines": ["how it works"], "detail": ["manual"] },
+    { "id": "orders", "kind": "database", "title": "Orders", "lines": ["what was bought"], "detail": ["orders"] },
+    { "id": "past", "kind": "storage-bucket", "title": "Past answers", "lines": ["what helped before"], "detail": ["answers"] },
+    { "id": "refund", "kind": "banknote", "title": "Refund", "lines": ["it can start one"] },
+    { "id": "model", "kind": "model", "title": "Language model", "lines": ["helps with wording"], "detail": ["AI"] },
+    { "id": "colleague", "kind": "person", "title": "Colleague", "lines": ["takes hard cases"], "detail": ["support"] }
   ],
   "groups": [
     { "id": "channels", "title": "the customer's channel", "members": ["chat", "mail", "phone"], "role": "client" },

@@ -1,10 +1,10 @@
 {
   "meta": { "id": "study-loop", "title": "A loop for learning by building", "alt": "Four steps in a loop: ask a question, cut its scope, run a test, explain the numbers, then ask again.", "themes": ["light"], "motion": "flow" },
   "nodes": [
-    { "id": "ask", "kind": "question", "title": "Ask", "lines": ["What to learn?"], "detail": { "text": "how fast?" } },
-    { "id": "scope", "kind": "checklist", "title": "Scope", "lines": ["Smallest test"], "detail": { "rows": ["one box", "one path", "one load"] } },
-    { "id": "run", "kind": "timer", "title": "Run", "lines": ["Build, measure"], "detail": { "value": "42 ms" } },
-    { "id": "explain", "kind": "chart", "title": "Explain", "lines": ["What it means"], "detail": { "label": "p95" } }
+    { "id": "ask", "kind": "question", "title": "Ask", "lines": ["What to learn?"], "detail": ["how fast?"] },
+    { "id": "scope", "kind": "checklist", "title": "Scope", "lines": ["Smallest test"], "detail": ["one box", "one path", "one load"] },
+    { "id": "run", "kind": "timer", "title": "Run", "lines": ["Build, measure"], "detail": ["42 ms"] },
+    { "id": "explain", "kind": "chart", "title": "Explain", "lines": ["What it means"], "detail": ["p95"] }
   ],
   "edges": [
     { "from": "ask", "to": "scope", "label": "narrow the question", "turn": "across-down" },

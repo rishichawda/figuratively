@@ -1,17 +1,16 @@
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
-import parts from '../scripts/gallery.json' with { type: 'json' };
-import { test, type TestContext } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { geometry } from '../src/lint/geometry.ts';
-import { openBrowser } from '../src/lint/browser.ts';
 import { figureOf, lint } from '../src/lint/lint.ts';
-import { shapesOf, type Box } from '../src/objects/index.ts';
+import type { Box } from '../src/objects/index.ts';
+import { outlineOf } from '../src/objects/outline.ts';
 import type { NodeSpec } from '../src/spec/types.ts';
 import { parseSpec } from '../src/spec/load.ts';
 import { spec as lab } from './helpers.ts';
 
 /** A column of nodes joined top to bottom; the same in both layouts. */
-function column(kinds: Record<string, [kind: string, detail: object]>, extra: object = {}) {
+function column(kinds: Record<string, [kind: string, detail: string[]]>, extra: object = {}) {
   const ids = Object.keys(kinds);
   const grid = Object.fromEntries(ids.map((id, row) => [id, { col: 0, row }]));
   return parseSpec({
@@ -21,49 +20,27 @@ function column(kinds: Record<string, [kind: string, detail: object]>, extra: ob
     layout: { wide: grid, narrow: { at: grid } }, ...extra,
   });
 }
-const db = (table: string): [string, object] => ['database', { table }];
+const db = (table: string): [string, string[]] => ['database', [table]];
 const gap = (a: Box, b: Box) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
 const { radius } = tokens.space.note;
 const disc = (m: { x: number; y: number }): Box => ({ x: m.x - radius, y: m.y - radius, w: 2 * radius, h: 2 * radius });
 
-test('the corner given for each object is where its drawing starts', async (t: TestContext) => {
-  const browser = await openBrowser().catch(() => undefined);
-  if (!browser) return t.skip('no installed Chrome');
-  t.after(() => browser.close());
-  const page = await browser.newPage();
-  const details = { ...parts.parts, question: { text: 'why?' }, icon: { name: 'truck' } } as Record<string, object | null>;
-  for (const [kind, size] of Object.entries(tokens.objects)) {
-    const node = { id: 'x', kind, title: 'x', lines: [], ...(details[kind] && { detail: details[kind] }) } as unknown as NodeSpec;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${4 * size.w}" height="${4 * size.h}" viewBox="0 0 ${size.w} ${size.h}">${shapesOf(node, tokens.light)}</svg>`;
-    // the first painted point on the way in from the top left
-    const found = await page.evaluate(async ({ svg, w, h, from }) => {
-      const global = globalThis as any;
-      const image = new global.Image();
-      image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-      await image.decode();
-      const context = new global.OffscreenCanvas(4 * w, 4 * h).getContext('2d');
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(0, 0, 4 * w, 4 * h);
-      for (let i = 0; ; i++) if (data[4 * (i * 4 * w + 4 * from + i) + 3] > 127) return [from + i / 4, i / 4];
-    }, { svg, w: size.w, h: size.h, from: 'inset' in size ? size.inset : 0 });
-    for (const axis of [0, 1]) assert.ok(Math.abs(found[axis]! - size.corner[axis]!) <= 1, `${kind}: drawn from ${found}, given ${size.corner}`);
-  }
-});
 const story = (kinds: Parameters<typeof column>[0], extra: object = {}) =>
   column(kinds, { steps: Object.keys(kinds).map(node => ({ node, caption: 'then this' })), ...extra });
 test('a number sits on the corner of the drawn object', () => {
-  const s = story({ a: ['timer', { value: '42 ms' }], b: ['checklist', { rows: ['one'] }], c: ['terminal', { lines: ['$ ls'] }] });
+  const s = story({ a: ['timer', ['42 ms']], b: ['checklist', ['one']], c: ['person', ['nurse']] });
   for (const variant of ['wide', 'narrow'] as const) {
     const { markers, nodes } = figureOf(s, 'light', variant).layout;
     for (const [i, n] of s.nodes.entries()) {
       const { art } = nodes.get(n.id)!;
-      const { corner, scale } = tokens.objects[n.kind];
-      assert.ok(Math.hypot(markers[i]!.x - art.x - corner[0]! * scale, markers[i]!.y - art.y - corner[1]! * scale) < 0.01, `${variant} ${n.id}`);
+      // never so far in that it covers a face
+      const at = Math.min(12, outlineOf(n.kind).corner + 4);
+      assert.ok(Math.hypot(markers[i]!.x - art.x - at, markers[i]!.y - art.y - at) < 0.01, `${variant} ${n.id}`);
     }
   }
 });
 test('a number keeps off the canvas edge and off a wrapped title above it', () => {
-  const s = story({ a: ['terminal', { lines: ['$ ls'] }], b: ['terminal', { lines: ['$ ls'] }] }, { groups: [{ id: 'g', title: 'A long name for a part', members: ['b'] }] });
+  const s = story({ a: ['terminal', ['$ ls']], b: ['terminal', ['$ ls']] }, { groups: [{ id: 'g', title: 'A long name for a part', members: ['b'] }] });
   const { markers, groups, nodes } = figureOf(s, 'light', 'narrow').layout;
   assert.ok(markers[0]!.y - radius >= tokens.space.narrow.margin - 0.01, `${markers[0]!.y - radius} px from the top`);
   assert.equal(groups.get('g')!.titles.length, 2);
@@ -100,7 +77,7 @@ test('a long note makes room beside its own row only', () => {
   assert.deepEqual(lint(s), []);
 });
 test('a narrow figure with things side by side is told to use one column', () => {
-  const s = column({ a: ['terminal', { lines: ['$ ls'] }], b: ['terminal', { lines: ['$ ls'] }] });
+  const s = column({ a: ['terminal', ['$ ls']], b: ['terminal', ['$ ls']] });
   s.layout.narrow!.at.b = { col: 1, row: 0 };
   assert.match(lint(s).find(f => f.gate === 'narrow')!.message, /has to fit 320 px\. Drawn objects seldom fit side by side there: give each a row of its own in layout\.narrow/);
 });

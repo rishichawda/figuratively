@@ -8,7 +8,7 @@ import { parseSpec } from '../src/spec/load.ts';
 const grid = (ids: string[], edges: [string, string, object?][]) => {
   const spec = parseSpec({
     meta: { id: 'grid', title: 'Grid', alt: 'Icons on a grid.', themes: ['light'] },
-    nodes: ids.map(id => ({ id, kind: 'icon', title: id, lines: [], detail: { name: 'package' } })),
+    nodes: ids.map(id => ({ id, kind: 'parcel', title: id, lines: [] })),
     edges: edges.map(([from, to, more]) => ({ from, to, label: 'x', line: 'arrow', ...more })),
     layout: { wide: Object.fromEntries(ids.map(id => [id, { col: Number(id[0]), row: Number(id[1]) }])) },
   });

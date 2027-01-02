@@ -1,11 +1,8 @@
 /** Every file the generator reads at run time. The bundled skill swaps this module for assets.bundled.ts. */
 import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { illustrations, type Slot } from 'figuratively-icons';
-
-const require = createRequire(import.meta.url);
 
 export function fontBytes(file: string): Buffer {
   return readFileSync(new URL(`../assets/fonts/${file}`, import.meta.url));
@@ -27,15 +24,6 @@ export function drawing(name: string): Drawing | undefined {
 }
 
 export const names = (): string[] => Object.keys(illustrations);
-
-/** The text of a Lucide icon file, or nothing if there is no icon of that name. */
-export function iconSvg(name: string): string | undefined {
-  try {
-    return readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8');
-  } catch {
-    return undefined;
-  }
-}
 
 /** mediabunny's single-file browser build. */
 export function mediabunnyLibrary(): Buffer {

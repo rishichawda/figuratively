@@ -1,11 +1,11 @@
 {
   "meta": { "id": "request-path", "title": "One request, cache first", "alt": "A request goes from a terminal through a load balancer to the app, which reads the cache and then the database.", "themes": ["light", "dusk", "mono"], "motion": "flow" },
   "nodes": [
-    { "id": "client", "kind": "terminal", "title": "Client", "lines": ["GET /user/42"], "detail": { "lines": ["$ curl api", "200 OK", "12 ms"] } },
-    { "id": "lb", "kind": "switch", "title": "Load balancer", "lines": ["round robin"], "detail": { "ports": ["a1", "a2", "a3"] } },
-    { "id": "app", "kind": "app", "title": "App", "lines": ["container :3000"], "detail": { "rows": ["GET", "POST", "GET"] } },
-    { "id": "cache", "kind": "chip", "title": "Redis", "lines": ["cache first"], "detail": { "label": "hits", "value": "4821" } },
-    { "id": "db", "kind": "database", "title": "Postgres", "lines": ["on a miss"], "detail": { "table": "users" } }
+    { "id": "client", "kind": "terminal", "title": "Client", "lines": ["GET /user/42"], "detail": ["curl api", "200 OK", "12 ms"] },
+    { "id": "lb", "kind": "load-balancer", "title": "Load balancer", "lines": ["round robin"], "detail": ["a1", "a2", "a3"] },
+    { "id": "app", "kind": "service", "title": "App", "lines": ["container :3000"], "detail": ["GET", "POST", "GET"] },
+    { "id": "cache", "kind": "cache", "title": "Redis", "lines": ["cache first"], "detail": ["hits", "4821"] },
+    { "id": "db", "kind": "database", "title": "Postgres", "lines": ["on a miss"], "detail": ["users"] }
   ],
   "edges": [
     { "from": "client", "to": "lb", "label": "request" },

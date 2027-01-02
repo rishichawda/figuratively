@@ -19,7 +19,7 @@ export interface Outline {
   role?: Role;
 }
 
-export const outline = data as unknown as { pack: string; objects: Record<string, Outline> };
+export const outline = data as unknown as { pack: string; site: string; objects: Record<string, Outline> };
 
 export function outlineOf(name: string): Outline {
   const found = Object.hasOwn(outline.objects, name) ? outline.objects[name] : undefined;

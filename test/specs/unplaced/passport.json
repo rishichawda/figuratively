@@ -1,11 +1,11 @@
 {
   "meta": {"id": "passport", "title": "How a passport is made", "alt": "You apply, the office checks the photo and the data, the printer makes the book, and you pick it up.", "themes": ["light"]},
   "nodes": [
-    {"id": "you", "kind": "person", "title": "You", "lines": [], "detail": {"badge": "you"}},
-    {"id": "office", "kind": "app", "title": "Office", "lines": [], "detail": {"rows": ["FORM", "PIC", "FEE"]}},
-    {"id": "check", "kind": "icon", "title": "Identity check", "lines": [], "detail": {"name": "shield-check"}},
-    {"id": "print", "kind": "icon", "title": "Printer", "lines": [], "detail": {"name": "printer"}},
-    {"id": "book", "kind": "document", "title": "Passport", "lines": [], "detail": {"type": "PASS"}}
+    {"id": "you", "kind": "person", "title": "You", "lines": [], "detail": ["you"]},
+    {"id": "office", "kind": "desk", "title": "Office", "lines": [], "detail": ["FORM", "PIC", "FEE"]},
+    {"id": "check", "kind": "shield", "title": "Identity check", "lines": []},
+    {"id": "print", "kind": "printer", "title": "Printer", "lines": []},
+    {"id": "book", "kind": "passport", "title": "Passport", "lines": [], "detail": ["PASS"]}
   ],
   "edges": [
     {"from": "you", "to": "office", "label": "form and photo", "show": "wide", "line": "arrow"},

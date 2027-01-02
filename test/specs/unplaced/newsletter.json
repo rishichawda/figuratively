@@ -1,12 +1,12 @@
 {
   "meta": {"id": "newsletter", "title": "How a letter reaches its readers", "alt": "Writers finish a text in the office, the mail service sends it and counts who opened it.", "themes": ["light"]},
   "nodes": [
-    {"id": "draft", "kind": "document", "title": "Draft", "lines": [], "detail": {"type": "DOC"}},
-    {"id": "edit", "kind": "person", "title": "Editor", "lines": ["reads it twice"], "detail": {"badge": "editor"}},
-    {"id": "list", "kind": "database", "title": "Reader list", "lines": [], "detail": {"table": "readers"}},
-    {"id": "send", "kind": "queue", "title": "Sender", "lines": ["a thousand a minute"], "detail": {"label": "mails"}},
-    {"id": "stats", "kind": "chart", "title": "Openings", "lines": [], "detail": {"label": "opened"}},
-    {"id": "inbox", "kind": "mail", "title": "Inbox", "lines": [], "detail": {"count": "1"}}
+    {"id": "draft", "kind": "document", "title": "Draft", "lines": [], "detail": ["DOC"]},
+    {"id": "edit", "kind": "person", "title": "Editor", "lines": ["reads it twice"], "detail": ["editor"]},
+    {"id": "list", "kind": "database", "title": "Reader list", "lines": [], "detail": ["readers"]},
+    {"id": "send", "kind": "queue", "title": "Sender", "lines": ["a thousand a minute"], "detail": ["mails"]},
+    {"id": "stats", "kind": "chart", "title": "Openings", "lines": [], "detail": ["opened"]},
+    {"id": "inbox", "kind": "inbox", "title": "Inbox", "lines": []}
   ],
   "edges": [
     {"from": "draft", "to": "edit", "label": "text", "show": "wide", "line": "arrow"},

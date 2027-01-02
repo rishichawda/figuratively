@@ -47,13 +47,13 @@ test('check, pictures and video run with no packages installed', { skip: !chrome
     assert.ok(readdirSync(join(project, format)).some(f => f.endsWith(`.${format}`)));
   }
 });
-test('an icon name that is a property of every object is still unknown', () => {
+test('a name that every object of the language has is still unknown', () => {
   const spec = JSON.parse(readFileSync(new URL('./specs/parcel-journey.json', import.meta.url), 'utf8'));
-  spec.nodes.find((n: any) => n.kind === 'icon').detail.name = 'constructor';
+  spec.nodes[0].kind = 'constructor';
   writeFileSync(join(project, 'bad.json'), JSON.stringify(spec));
   const r = cli(['build', 'bad.json']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /there is no Lucide icon "constructor"/);
+  assert.match(r.stderr, /there is no object "constructor"/);
 });
 test('a linked skill folder works', () => {
   const link = join(temp, 'linked');
@@ -66,7 +66,7 @@ test('the licence of everything copied in travels with the skill', () => {
   for (const file of ['LICENSE', 'NOTICE']) assert.equal(readFileSync(join(skill, file), 'utf8'), readFileSync(join(root, file), 'utf8'));
   const notices = readFileSync(join(skill, 'THIRD_PARTY_NOTICES.md'), 'utf8');
   const sections = new Map(notices.split(/^## /m).slice(1).map(s => [s.split(' ')[0]!, s]));
-  for (const name of ['ajv', 'fast-deep-equal', 'fast-uri', 'fontverter', 'gifenc', 'harfbuzzjs', 'json-schema-traverse', 'lucide-static',
+  for (const name of ['ajv', 'fast-deep-equal', 'fast-uri', 'fontverter', 'gifenc', 'harfbuzzjs', 'json-schema-traverse', 'figuratively-icons',
     'mediabunny', 'p-limit', 'pako', 'playwright-core', 'pngjs', 'subset-font', 'wawoff2', 'woff2sfnt-sfnt2woff', 'yocto-queue', 'HarfBuzz', 'woff2', 'Brotli',
     'Emscripten', 'musl', 'Unicode'])
     assert.ok((sections.get(name)?.length ?? 0) > 400, name);

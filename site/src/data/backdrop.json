@@ -22,13 +22,13 @@
     ],
     "cables": [[0, 1], [2, 3]],
     "faint": [
-      {"name": "switch", "x": 62, "y": 219, "width": 111},
+      {"name": "load-balancer", "x": 62, "y": 219, "width": 111},
       {"name": "chart", "x": 10, "y": 549, "width": 148}
     ]
   },
   "outputs": {
     "parts": [
-      {"name": "bucket", "x": 38, "y": 191, "width": 96},
+      {"name": "storage-bucket", "x": 38, "y": 191, "width": 96},
       {"name": "phone", "x": 38, "y": 540, "width": 91},
       {"name": "globe", "x": 1306, "y": 171, "width": 96},
       {"name": "database", "x": 1315, "y": 558, "width": 84}
@@ -46,7 +46,7 @@
       {"name": "mail", "x": 293, "y": 438, "width": 84},
       {"name": "globe", "x": 113, "y": 578, "width": 84},
       {"name": "phone", "x": 1086, "y": 271, "width": 98},
-      {"name": "switch", "x": 1306, "y": 451, "width": 96},
+      {"name": "load-balancer", "x": 1306, "y": 451, "width": 96},
       {"name": "cloud", "x": 1096, "y": 591, "width": 98}
     ],
     "cables": [[0, 1], [1, 2], [3, 4], [4, 5]],
@@ -57,7 +57,7 @@
   },
   "examples": {
     "parts": [
-      {"name": "chip", "x": 38, "y": 218, "width": 83},
+      {"name": "cache", "x": 38, "y": 218, "width": 83},
       {"name": "lock", "x": 49, "y": 465, "width": 72},
       {"name": "parcel", "x": 1312, "y": 180, "width": 91},
       {"name": "agent", "x": 1306, "y": 451, "width": 96}
@@ -75,7 +75,7 @@
     ],
     "cables": [],
     "faint": [
-      {"name": "app", "x": 62, "y": 101, "width": 174}
+      {"name": "service", "x": 62, "y": 101, "width": 174}
     ]
   }
 }

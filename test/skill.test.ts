@@ -11,16 +11,15 @@ test('the skill has a name and a trigger description', () => {
   assert.match(front, /^name: figuratively$/m);
   assert.match(front, /^description: Use when /m);
 });
-test('every spec field and node kind is in the reference', () => {
+test('every spec field is in the reference', () => {
   const reference = read('skills/figuratively/references/spec.md');
   const words = new Set<string>();
   (function walk(part: any) {
     if (!part || typeof part !== 'object') return;
     for (const name of Object.keys(part.properties ?? {})) words.add(name);
-    if (typeof part.properties?.kind?.const === 'string') words.add(part.properties.kind.const);
     Object.values(part).forEach(walk);
   })(JSON.parse(read('schema/figure.schema.json')));
-  assert.ok(words.has('checklist') && words.has('stacks'));
+  assert.ok(words.has('detail') && words.has('stacks'));
   for (const word of words) assert.ok(reference.includes(`\`${word}\``), word);
 });
 test('every figure command in the skill exists', () => {

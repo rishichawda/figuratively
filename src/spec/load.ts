@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { Ajv, type ErrorObject } from 'ajv';
 import schema from '../../schema/figure.schema.json' with { type: 'json' };
-import type { Draft, Grid, Spec } from './types.ts';
+import type { Draft, Grid, NodeSpec, Spec } from './types.ts';
 import { stacked } from '../layout/narrow.ts';
+import { closest, known } from '../objects/names.ts';
+import { outline } from '../objects/outline.ts';
 
 export class SpecError extends Error {
   override name = 'SpecError';
@@ -14,17 +16,26 @@ const validate = ajv.compile(schema);
 const describe = (e: ErrorObject): string =>
   `${e.instancePath || '/'} ${e.message}${e.params.additionalProperty ? ` "${e.params.additionalProperty}"` : ''}`;
 
-/** A node is checked against its own kind, so the message is not buried under the other kinds. */
-function nodeProblem(json: unknown, path: string): string | undefined {
-  const index = /^\/nodes\/(\d+)/.exec(path)?.[1];
+/** What is wrong with the node a schema error points at. The form of the first alphas is answered with the one that replaced it. */
+function nodeProblem(json: unknown, error: ErrorObject): string | undefined {
+  const index = /^\/nodes\/(\d+)/.exec(error.instancePath)?.[1];
   if (index === undefined) return undefined;
-  const node = (json as { nodes: { id?: unknown; kind?: unknown }[] }).nodes[Number(index)];
-  const name = typeof node?.id === 'string' ? `node "${node.id}"` : `/nodes/${index}`;
-  const kinds = schema.definitions.NodeSpec.anyOf;
-  const branch = kinds.find(k => k.properties.kind.const === node?.kind);
-  if (!branch) return `${name}: unknown kind "${node?.kind}" (use ${kinds.map(k => k.properties.kind.const).join(', ')})`;
-  const check = ajv.compile({ ...branch, definitions: schema.definitions });
-  return check(node) ? undefined : `${name} (${node.kind}): ${describe(check.errors![0]!)}`;
+  const { id, kind, detail } = ((json as { nodes: unknown[] }).nodes[Number(index)] ?? {}) as { id?: unknown; kind?: unknown; detail?: unknown };
+  const name = typeof id === 'string' ? `node "${id}"` : `/nodes/${index}`;
+  const old = detail !== null && typeof detail === 'object' && !Array.isArray(detail) ? detail : undefined;
+  if (typeof kind === 'string' && known(kind) === undefined) {
+    const missing = `${name}: there is no object "${kind}".`;
+    const icon = (old as { name?: unknown } | undefined)?.name;
+    const meant = typeof icon === 'string' ? known(icon) ?? closest(icon)[0] : undefined;
+    if (kind === 'icon' && meant) return `${missing} Write the name as the kind: "${meant}"`;
+    const close = closest(kind);
+    return `${missing} ${close.length ? `Close: ${close.join(', ')}` : `Search them at ${outline.site}`}`;
+  }
+  if (old) {
+    const words = Object.values(old).flat().filter(word => typeof word === 'string').slice(0, 3);
+    return `${name}: "detail" is a list of 1 to 3 texts${words.length ? `, such as [${words.map(word => JSON.stringify(word)).join(', ')}]` : ''}`;
+  }
+  return `${name}: ${describe(error).replace(/^\/nodes\/\d+ ?/, '')}`;
 }
 
 /** Reads a spec that may leave positions out. */
@@ -37,9 +48,11 @@ export const parseSpec = (json: unknown, path = '<spec.json>'): Spec => parse(js
 function parse(json: unknown, path?: string): Draft {
   if (!validate(json)) {
     const errors = validate.errors ?? [];
-    throw new SpecError(nodeProblem(json, errors[0]?.instancePath ?? '') ?? [...new Set(errors.map(describe))].join('; '));
+    throw new SpecError((errors[0] && nodeProblem(json, errors[0])) ?? [...new Set(errors.map(describe))].join('; '));
   }
   const draft = json as Draft;
+  // a name the pack has changed since is read as the current one
+  for (const node of draft.nodes) node.kind = known(node.kind) as NodeSpec['kind'];
   checkReferences(draft);
   checkGrid('layout', draft.layout?.wide, draft.nodes, 'a node', path);
   if (draft.layout?.narrow) checkGrid('layout.narrow', draft.layout.narrow.at, stacked(draft).spec.nodes, 'a node or a stack', path);

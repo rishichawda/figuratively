@@ -138,6 +138,6 @@ try {
 }
 if (wrong.length) throw new Error(wrong.join('\n'));
 
-const pack = (createRequire(import.meta.url)('figuratively-icons/package.json') as { version: string }).version;
+const { version, homepage } = createRequire(import.meta.url)('figuratively-icons/package.json') as { version: string; homepage: string };
 const lines = Object.entries(objects).map(([name, o]) => `    ${JSON.stringify(name)}: ${JSON.stringify(o)}`);
-writeFileSync(new URL('../src/objects/outline.json', import.meta.url), `{\n  "pack": ${JSON.stringify(pack)},\n  "objects": {\n${lines.join(',\n')}\n  }\n}\n`);
+writeFileSync(new URL('../src/objects/outline.json', import.meta.url), `{\n  "pack": ${JSON.stringify(version)},\n  "site": ${JSON.stringify(homepage)},\n  "objects": {\n${lines.join(',\n')}\n  }\n}\n`);

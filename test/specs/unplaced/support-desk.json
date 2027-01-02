@@ -1,18 +1,18 @@
 {
   "meta": {"id": "support-desk", "title": "What happens to a support question", "alt": "Questions arrive by chat and mail. A helper agent looks things up, asks people when it has to, and writes the answer.", "themes": ["light"]},
   "nodes": [
-    {"id": "chat", "kind": "browser", "title": "Chat", "lines": []},
-    {"id": "mail", "kind": "mail", "title": "Mail", "lines": [], "detail": {"count": "3"}},
-    {"id": "inbox", "kind": "queue", "title": "Inbox", "lines": ["one line for all"], "detail": {"label": "open 12"}},
+    {"id": "chat", "kind": "chat", "title": "Chat", "lines": []},
+    {"id": "mail", "kind": "mail", "title": "Mail", "lines": [], "detail": ["3"]},
+    {"id": "inbox", "kind": "queue", "title": "Inbox", "lines": ["one line for all"], "detail": ["open 12"]},
     {"id": "helper", "kind": "agent", "title": "Helper", "lines": ["reads and decides"]},
-    {"id": "rules", "kind": "document", "title": "House rules", "lines": [], "detail": {"type": "RULES"}},
-    {"id": "memory", "kind": "database", "title": "Memory", "lines": ["earlier answers"], "detail": {"table": "past"}},
-    {"id": "model", "kind": "icon", "title": "Language model", "lines": [], "detail": {"name": "brain"}},
-    {"id": "orders", "kind": "database", "title": "Orders", "lines": [], "detail": {"table": "orders"}},
-    {"id": "manual", "kind": "bucket", "title": "Manual", "lines": [], "detail": {"name": "pages"}},
-    {"id": "refund", "kind": "icon", "title": "Refunds", "lines": [], "detail": {"name": "banknote"}},
-    {"id": "human", "kind": "person", "title": "Colleague", "lines": ["for hard cases"], "detail": {"badge": "staff"}},
-    {"id": "answer", "kind": "checklist", "title": "Answer", "lines": [], "detail": {"rows": ["facts", "tone", "link"]}}
+    {"id": "rules", "kind": "document", "title": "House rules", "lines": [], "detail": ["RULES"]},
+    {"id": "memory", "kind": "database", "title": "Memory", "lines": ["earlier answers"], "detail": ["past"]},
+    {"id": "model", "kind": "model", "title": "Language model", "lines": []},
+    {"id": "orders", "kind": "database", "title": "Orders", "lines": [], "detail": ["orders"]},
+    {"id": "manual", "kind": "book", "title": "Manual", "lines": [], "detail": ["pages"]},
+    {"id": "refund", "kind": "banknote", "title": "Refunds", "lines": []},
+    {"id": "human", "kind": "person", "title": "Colleague", "lines": ["for hard cases"], "detail": ["staff"]},
+    {"id": "answer", "kind": "checklist", "title": "Answer", "lines": [], "detail": ["facts", "tone", "link"]}
   ],
   "edges": [
     {"from": "chat", "to": "inbox", "label": "question", "show": "wide", "line": "arrow"},

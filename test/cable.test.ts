@@ -27,8 +27,9 @@ test('a right-to-left cable leaves the left side', () => {
   const s = spec();
   const l = layout(s);
   const [c] = route([{ from: 'lb', to: 'client', label: 'back' }], l);
-  assert.equal(c!.from.x, l.nodes.get('lb')!.art.x);
-  assert.equal(c!.to.x, l.nodes.get('client')!.art.x + l.nodes.get('client')!.art.w);
+  const [lb, client] = [l.nodes.get('lb')!.shape, l.nodes.get('client')!.shape];
+  assert.equal(c!.from.x, lb.x);
+  assert.equal(c!.to.x, client.x + client.w);
   assert.equal(c!.end.x, c!.to.x);
 });
 test('objects in one column are joined top to bottom', () => {

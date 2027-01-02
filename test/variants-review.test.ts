@@ -10,7 +10,7 @@ import { spec } from './helpers.ts';
 
 /** A column of plain nodes; `edges` are "from>to" pairs. */
 function column(ids: string[], edges: string[], extra: object = {}, at?: Record<string, { col: number; row: number }>) {
-  const nodes = ids.map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: { table: id } }));
+  const nodes = ids.map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: [id] }));
   const grid = at ?? Object.fromEntries(ids.map((id, row) => [id, { col: 0, row }]));
   return {
     meta: { id: 'col', title: 't', alt: 'a', themes: ['light'] }, nodes,
@@ -32,7 +32,7 @@ test('an empty step list does not drop the notes', () => {
 });
 test('the question mark is drawn, not set in a font that may lack it', async () => {
   const s = column(['q'], []);
-  Object.assign(s.nodes[0]!, { kind: 'question', detail: { text: 'latency' } });
+  Object.assign(s.nodes[0]!, { kind: 'question', detail: ['latency'] });
   const svg = await renderSvg(parseSpec(s), 'light');
   assert.doesNotMatch(svg, />\?<\/text>/);
 });

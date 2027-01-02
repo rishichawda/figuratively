@@ -1,3 +1,5 @@
+import type { IconName, OldName } from 'figuratively-icons';
+
 export type Theme = 'light' | 'dusk' | 'mono';
 export type Role = 'client' | 'lb' | 'app' | 'cache' | 'db';
 export type Container = 'well' | 'flat' | 'brackets' | 'platform';
@@ -11,35 +13,17 @@ export type UpToThree = string[];
 /** @pattern ^[A-Za-z0-9_-]+$ */
 export type Id = string;
 
-type Base = { id: Id; title: string; lines: string[] };
-
-export type NodeSpec = Base & (
-  /** The first line is the command. */
-  | { kind: 'terminal'; detail: { lines: UpToThree } }
-  | { kind: 'switch'; detail: { ports: UpToThree } }
-  | { kind: 'app'; detail: { rows: UpToThree } }
-  | { kind: 'chip'; detail: { label: string; value: string } }
-  | { kind: 'database'; detail: { table: string } }
-  | { kind: 'question'; detail: { text: string } }
-  | { kind: 'checklist'; detail: { rows: UpToThree } }
-  | { kind: 'timer'; detail: { value: string } }
-  | { kind: 'chart'; detail: { label: string } }
-  | { kind: 'person'; detail: { badge: string } }
-  | { kind: 'document'; detail: { type: string } }
-  | { kind: 'browser'; detail?: Record<string, never> }
-  | { kind: 'phone'; detail?: Record<string, never> }
-  | { kind: 'queue'; detail: { label: string } }
-  | { kind: 'bucket'; detail: { name: string } }
-  | { kind: 'cloud'; detail: { region: string } }
-  /** The first line is the handler. */
-  | { kind: 'function'; detail: { lines: UpToThree } }
-  | { kind: 'agent'; detail?: Record<string, never> }
-  | { kind: 'mail'; detail: { count: string } }
-  | { kind: 'lock'; detail: { label: string } }
-  | { kind: 'parcel'; detail: { label: string } }
-  /** A concept with no drawn object: a Lucide icon on a shape. */
-  | { kind: 'icon'; detail: { name: string; role?: Role } }
-);
+export interface NodeSpec {
+  id: Id;
+  /** The name of an object of the icon pack. */
+  kind: IconName | OldName;
+  title: string;
+  lines: string[];
+  /** Words of the object's own, such as a table's name. They stand in the drawing where it has room for them, else under it. */
+  detail?: UpToThree;
+  /** Draws the object, and a cable that arrives at it, in the hue of this role. */
+  role?: Role;
+}
 
 /** @minItems 1 */
 export type AtLeastOne = string[];

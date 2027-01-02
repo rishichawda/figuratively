@@ -1,5 +1,5 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
-import { slotsOf } from '../objects/index.ts';
+import { wordsOf } from '../objects/index.ts';
 import type { Figure, Finding } from './lint.ts';
 
 /** Every text size in the figure, in figure px. */
@@ -7,8 +7,8 @@ export function typeSizes({ spec, layout, cables }: Figure): { id: string; size:
   return [
     ...cables.flatMap(c => (c.tag ? [{ id: `${c.id}.text`, size: c.tag.run.size }] : [])),
     ...spec.nodes.flatMap(node => [
-      ...layout.nodes.get(node.id)!.labels.map((label, i) => ({ id: `node-${node.id}.${i ? `line-${i}` : 'title'}`, size: label.size })),
-      ...slotsOf(node).map((slot, i) => ({ id: `node-${node.id}.detail-${i + 1}`, size: (slot.size ?? tokens.type.mono.size) * tokens.objects[node.kind].scale })),
+      ...layout.nodes.get(node.id)!.labels.map(label => ({ id: `node-${node.id}.${label.part}`, size: label.size })),
+      ...wordsOf(node).inside.map((_, i) => ({ id: `node-${node.id}.detail-${i + 1}`, size: tokens.type.mono.size })),
     ]),
     ...[...layout.groups.values()].map(g => ({ id: `group-${g.id}.title`, size: g.titles[0]!.size })),
     ...layout.notes.flatMap(n => n.lines.map((l, i) => ({ id: `note-${n.number}.line-${i + 1}`, size: l.size }))),

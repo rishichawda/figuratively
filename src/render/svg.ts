@@ -98,13 +98,11 @@ const mark = (n: number, x: number, y: number, id: string, theme: Palette): stri
 
 function object(node: NodeSpec, l: Layout, theme: Palette, stacked: boolean): string {
   const { art, labels } = l.nodes.get(node.id)!;
-  const { scale } = tokens.objects[node.kind];
   const depth = stacked ? 2 : 0;
-  const at = (i: number) => `translate(${fmt(art.x + i * tokens.space.stackStep)} ${fmt(art.y + i * tokens.space.stackStep)}) scale(${scale})`;
+  const at = (i: number) => `translate(${fmt(art.x + i * tokens.space.stackStep)} ${fmt(art.y + i * tokens.space.stackStep)})`;
   // copies behind show their shapes; only the front one carries the text
   const behind = Array.from({ length: depth }, (_, i) => `<g transform="${at(depth - i)}">${shapesOf(node, theme)}</g>`).join('');
-  const place = at(0);
-  return `<g id="node-${node.id}"><g filter="url(#object-shadow)">${behind}<g transform="${place}">${drawObject(node, theme)}</g></g>${labels.map((label, i) => text(label, `node-${node.id}.${i ? `line-${i}` : 'title'}`)).join('')}</g>`;
+  return `<g id="node-${node.id}"><g filter="url(#object-shadow)">${behind}<g transform="${at(0)}">${drawObject(node, theme)}</g></g>${labels.map(label => text(label, `node-${node.id}.${label.part}`)).join('')}</g>`;
 }
 
 export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'wide'): Promise<string> {
@@ -131,7 +129,7 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     `<title>${esc(spec.meta.title)}</title>`,
     `<desc>${esc(spec.meta.alt)}</desc>`,
     '<!-- Fonts: Inter and JetBrains Mono, SIL Open Font License 1.1 -->',
-    `<style>${await fontFaces(runs)}${motionCss(moving, new Map(spec.nodes.map(n => [`node-${n.id}`, n.kind])))}</style>`,
+    `<style>${await fontFaces(runs)}${motionCss(moving)}</style>`,
     `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),

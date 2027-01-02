@@ -11,6 +11,7 @@ function checkStack(spec: Draft, stack: StackSpec): void {
   if (nodes.some(n => !n)) throw bad('its members must be nodes');
   if (new Set(nodes.map(n => n!.kind)).size > 1) throw bad('its members must be of the same kind');
   if (!nodes.every(n => isDeepStrictEqual(n!.detail, nodes[0]!.detail))) throw bad('its members must have the same detail, since one drawing stands for all');
+  if (new Set(nodes.map(n => n!.role)).size > 1) throw bad('its members must have the same role, since one drawing stands for all');
   const holders = new Set(stack.members.map(id => spec.groups?.find(g => g.members.includes(id))?.id));
   if (holders.size > 1) throw bad('its members must be in the same group');
   const cables = (id: string) => spec.edges

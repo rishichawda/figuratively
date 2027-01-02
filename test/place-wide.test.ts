@@ -19,7 +19,7 @@ const passes = (json: object, column?: number): Verdict => {
   assert.deepEqual(placing(placedBy(spec, best), 'wide'), []);
   return best;
 };
-const icon = (id: string) => ({ id, kind: 'icon', title: id, lines: [], detail: { name: 'package' } });
+const icon = (id: string) => ({ id, kind: 'parcel', title: id, lines: [] });
 const figure = (nodes: object[], edges: [string, string][], more = {}) => ({
   meta: { id: 'made', title: 'Made', alt: 'Objects made for a test.', themes: ['light'] },
   nodes, edges: edges.map(([from, to]) => ({ from, to, label: 'goes to', line: 'arrow' })), ...more,
@@ -34,7 +34,7 @@ for (const [name, crossed] of Object.entries(most))
   });
 // written down from a run, so that every system has to find the same ones
 const exact = {
-  'plant-watering': 'soil 0,0; check 1,0; water 1,1; wait 1,2',
+  'plant-watering': 'soil 0,0; check 0,1; water 0,2; wait 1,2',
   newsletter: 'draft 0,0; edit 0,1; list 1,0; send 1,1; stats 1,2; inbox 2,1',
 };
 for (const [name, cells] of Object.entries(exact))
@@ -107,7 +107,7 @@ test('a figure in a column is no taller than it has to be', () => {
 });
 test('a corner that cannot be drawn after all is the connection named', () => {
   const pairs: [string, string][] = [['b', 'd'], ['d', 'c'], ['b', 'c'], ['c', 'b'], ['a', 'b']];
-  const spec = parseDraft(figure(['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'browser', title: id, lines: [] })), pairs));
+  const spec = parseDraft(figure(['a', 'b', 'c', 'd'].map(id => ({ id, kind: 'terminal', title: id, lines: [] })), pairs));
   const cells = new Map([['a', { col: 0, row: 0 }], ['b', { col: 0, row: 3 }], ['c', { col: 2, row: 0 }], ['d', { col: 1, row: 2 }]]);
   assert.deepEqual(judge(spec, cells, 0)!.blocked, ['c>b']);
 });

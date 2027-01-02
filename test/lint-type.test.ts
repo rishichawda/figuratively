@@ -15,13 +15,14 @@ test('type shrinks below the minimum at phone width', () => {
   assert.ok(found.length > 0);
   assert.ok(found.every(f => f.gate === 'type' && f.ids.length === 1));
 });
-test('slot text counts at the scale of its object', () => {
-  assert.equal(typeSizes(lab()).find(t => t.id === 'node-app1.detail-1')!.size, 13 * tokens.objects.app.scale);
+test('words count inside an object and under it', () => {
+  // a terminal holds its three lines, a service has no place for words
+  for (const id of ['node-client.detail-3', 'node-app1.detail-1']) assert.equal(typeSizes(lab()).find(t => t.id === id)!.size, tokens.type.mono.size);
 });
 test('the lab meets every contrast floor', () => {
   assert.deepEqual(contrastGate(lab()), []);
   const ids = contrastPairs(lab()).map(p => p.id);
-  for (const id of ['node-client.title', 'node-lb.detail-1', 'group-replicas.title', 'cable', 'outline-app']) assert.ok(ids.includes(id), id);
+  for (const id of ['node-client.title', 'node-client.detail-1', 'node-lb.detail-1', 'group-replicas.title', 'cable']) assert.ok(ids.includes(id), id);
 });
 test('a pale ink is found', () => {
   const sub = tokens.light.sub;
@@ -72,7 +73,7 @@ test('a moving cable too close to its resting colour is found', () => {
   // a cable into a group without a role fills in the ink
   const flow = parseSpec({
     meta: { id: 'f', title: 't', alt: 'a', themes: ['light'], motion: 'flow' },
-    nodes: ['a', 'b', 'c'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: { table: id } })),
+    nodes: ['a', 'b', 'c'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: [], detail: [id] })),
     edges: [{ from: 'a', to: 'g', label: 'copy' }], groups: [{ id: 'g', title: 'Group', members: ['b', 'c'] }],
     layout: { wide: { a: { col: 0, row: 0.5 }, b: { col: 1, row: 0 }, c: { col: 1, row: 1 } } },
   });

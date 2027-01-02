@@ -28,8 +28,7 @@ test('two connections that go round and meet at one object take a side each', ()
   assert.deepEqual([out.fromSide, out.toSide], ['left', 'left']);
 });
 
-const DETAILS: Record<string, object> = { terminal: { lines: ['$ run'] }, database: { table: 't' }, icon: { name: 'package' } };
-const object = (id: string, kind = 'browser') => ({ id, kind, title: id.toUpperCase(), lines: [], ...(DETAILS[kind] ? { detail: DETAILS[kind] } : {}) });
+const object = (id: string, kind = 'browser') => ({ id, kind, title: id.toUpperCase(), lines: [] });
 const arrows = (nodes: object[], edges: object[], wide: object) => parseSpec({
   meta: { id: 'arrows', title: 'Arrows', alt: 'Arrows between objects.', themes: ['light'] },
   nodes, edges: edges.map(e => ({ label: 'x', line: 'arrow', ...e })), layout: { wide },
@@ -54,15 +53,15 @@ test('corner arrows in and out on one side go apart too', () => {
   assert.deepEqual(parts(figureOf(meeting(true))), ['0.33', '0.67']);
 });
 test('opposite connections between objects of different size stay straight', () => {
-  for (const [a, b] of [['terminal', 'agent'], ['database', 'icon']])
+  for (const [a, b] of [['terminal', 'agent'], ['database', 'parcel']])
     for (const upright of [false, true])
       for (const c of figureOf(pair(a!, b!, upright)).cables)
         assert.ok(Math.abs(upright ? c.from.x - c.to.x : c.from.y - c.to.y) < 0.01, `${a} ${b} ${upright}`);
 });
 test('a line that would hit something a third along stays in the middle', () => {
   const lined = (id: string, kind: string) => ({ ...object(id, kind), lines: ['a line'] });
-  const { cables, layout } = figureOf(arrows([lined('a', 'terminal'), lined('b', 'database'), lined('c', 'icon')], [{ from: 'c', to: 'b' }, { from: 'b', to: 'a', line: 'cable' }],
-    { a: { col: 0, row: 2 }, b: { col: 3, row: 1 }, c: { col: 1, row: 2 } }));
+  const { cables, layout } = figureOf(arrows([lined('a', 'terminal'), lined('b', 'database'), lined('c', 'person')], [{ from: 'c', to: 'b' }, { from: 'b', to: 'a', line: 'cable' }],
+    { a: { col: 0, row: 2 }, b: { col: 2, row: 1 }, c: { col: 1, row: 2 } }));
   const { y, h } = layout.nodes.get('b')!.shape;
   assert.equal(((cables[1]!.from.y - y) / h).toFixed(2), '0.50');
 });

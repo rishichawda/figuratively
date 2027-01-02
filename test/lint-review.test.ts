@@ -18,14 +18,12 @@ test('a switch inside a tinted group lints clean', () => {
   assert.deepEqual(lint(parseSpec(s)).filter(f => f.gate === 'contrast'), []);
 });
 test('lint refuses what build would refuse', () => {
-  for (const [value, message] of [['averyverylonglabel', /too wide/], ['日本', /no glyph/]] as const) {
-    const s = spec();
-    s.nodes[5].detail.label = value;
-    s.edges[0].label = '';
-    const found = lint(parseSpec(s));
-    assert.ok(found.some(f => f.gate === 'type' && message.test(f.message)), value);
-    assert.ok(found.some(f => f.gate === 'cues'), 'other findings are still listed');
-  }
+  const s = spec();
+  s.nodes[5].detail = ['日本'];
+  s.edges[0].label = '';
+  const found = lint(parseSpec(s));
+  assert.ok(found.some(f => f.gate === 'type' && /no glyph/.test(f.message)));
+  assert.ok(found.some(f => f.gate === 'cues'), 'other findings are still listed');
 });
 test('text that draws nothing is blank', () => {
   for (const blank of ['\u0001', '\u200B', '\u00AD', ' \u2060']) {
@@ -56,7 +54,6 @@ test('every outline the figure draws has a contrast pair', () => {
   s.groups[0].container = 'brackets';
   const pairs = contrastPairs(figureOf(parseSpec(s)));
   assert.ok(pairs.some(p => p.id === 'outline-group-replicas'));
-  assert.ok(pairs.some(p => p.id === 'outline-db'));
 });
 test('the browser check covers mono text and short labels', async t => {
   if (!(await openBrowser().then(async b => (await b.close(), true), () => false))) return t.skip('no installed Chrome');
@@ -66,13 +63,13 @@ test('the browser check covers mono text and short labels', async t => {
     const found = await browserCheck(svg.replace(rule, ''), lab(), [360]);
     assert.ok(found.some(f => f.gate === 'type' && /did not load/.test(f.message)), String(rule));
   }
-  const long = svg.replace(/(<text id="node-redis\.detail-2"[^>]*>)[^<]*/, '$14821482148214821');
-  assert.ok((await browserCheck(long, lab(), [360])).some(f => /slot/.test(f.message)));
+  const long = svg.replace(/(<text id="node-postgres\.detail-1"[^>]*>)[^<]*/, '$14821482148214821');
+  assert.ok((await browserCheck(long, lab(), [360])).some(f => /node-postgres\.detail-1 is .* px wide/.test(f.message)));
 });
 /** Two databases in one group, linted wide. */
 const pair = (container: string, role?: string, node: object = {}) => parseSpec({
   meta: { id: 'p', title: 't', alt: 'a', themes: ['light'] },
-  nodes: ['a', 'b'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: ['kept'], detail: { table: id }, ...node })),
+  nodes: ['a', 'b'].map(id => ({ id, kind: 'database', title: id.toUpperCase(), lines: ['kept'], detail: [id], ...node })),
   edges: [{ from: 'a', to: 'b', label: 'copy', show: true }], groups: [{ id: 'g', title: 'Group', members: ['a', 'b'], container, ...(role ? { role } : {}) }],
   layout: { wide: { a: { col: 0, row: 0 }, b: { col: 1, row: 0 } } },
 });
@@ -127,5 +124,5 @@ test('blank text under a title or inside an object is a cue finding', () => {
   const messages = (node: object) => cues({ spec: pair('well', undefined, node) }).map(f => f.message);
   assert.deepEqual(messages({}), []);
   assert.deepEqual(messages({ lines: ['kept', ' '] }), ['line 2 under the title of "a" is empty', 'line 2 under the title of "b" is empty']);
-  assert.deepEqual(messages({ detail: { table: '' } }), ['detail text 1 of "a" is empty', 'detail text 1 of "b" is empty']);
+  assert.deepEqual(messages({ detail: [''] }), ['detail text 1 of "a" is empty', 'detail text 1 of "b" is empty']);
 });

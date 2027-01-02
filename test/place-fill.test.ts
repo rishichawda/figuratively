@@ -162,7 +162,7 @@ const thirty = (far: boolean, layout?: object) => {
   const pairs = [...ids.slice(1).map((id, i) => [ids[i]!, id]), ...(far ? ids.filter((_, i) => i % 5 === 0 && i + 7 < 30).map(id => [id, ids[ids.indexOf(id) + 7]!]) : [])];
   return parseDraft({
     meta: { id: 'thirty', title: 'Thirty', alt: 'Thirty steps.', themes: ['light'] },
-    nodes: ids.map(id => ({ id, kind: 'icon', title: id, lines: [], detail: { name: 'package' } })),
+    nodes: ids.map(id => ({ id, kind: 'parcel', title: id, lines: [] })),
     edges: pairs.map(([from, to]) => ({ from, to, label: 'goes to', line: 'arrow' })),
     ...(layout ? { layout } : {}),
   });
