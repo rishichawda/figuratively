@@ -39,7 +39,7 @@ const meeting = (corners = false) => arrows([object('a'), object('b'), object('h
   { a: { col: 0, row: 0 }, b: { col: 0, row: corners ? 2 : 1 }, hub: { col: 1, row: corners ? 1 : 0 } });
 /** How far down the side of `hub` the arrow in and the arrow out are. */
 const parts = ({ cables, layout }: Figure) => {
-  const { y, h } = layout.nodes.get('hub')!.shape;
+  const { y, h } = layout.nodes.get('hub')!.art;
   return [cables[0]!.to.y, cables[1]!.from.y].map(at => ((at - y) / h).toFixed(2));
 };
 const pair = (a: string, b: string, upright: boolean) => arrows([object('a', a), object('b', b)], [{ from: 'a', to: 'b' }, { from: 'b', to: 'a' }], cells(['a', 'b'], !upright));
@@ -62,7 +62,7 @@ test('a line that would hit something a third along stays in the middle', () => 
   const lined = (id: string, kind: string) => ({ ...object(id, kind), lines: ['a line'] });
   const { cables, layout } = figureOf(arrows([lined('a', 'terminal'), lined('b', 'database'), lined('c', 'person')], [{ from: 'c', to: 'b' }, { from: 'b', to: 'a', line: 'cable' }],
     { a: { col: 0, row: 2 }, b: { col: 2, row: 1 }, c: { col: 1, row: 2 } }));
-  const { y, h } = layout.nodes.get('b')!.shape;
+  const { y, h } = layout.nodes.get('b')!.art;
   assert.equal(((cables[1]!.from.y - y) / h).toFixed(2), '0.50');
 });
 

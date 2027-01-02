@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { HUES, paint, type Hue } from 'figuratively-icons/draw';
 import { drawing, names } from '../src/assets.ts';
 import { contrast } from '../src/theme/color.ts';
-import { outline, outlineOf } from '../src/objects/outline.ts';
+import { outline, outlineOf, PLACES } from '../src/objects/outline.ts';
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
 
 const pack = createRequire(import.meta.url)('figuratively-icons/package.json') as { version: string };
@@ -19,10 +19,10 @@ test('every outline is complete and lies on the canvas', () => {
     const { box: [x, y, w, h], left, right, top, corner } = outlineOf(name);
     assert.ok(x >= 0 && y >= 0 && x + w <= 144 && y + h <= 144 && w > 0 && h > 0, name);
     for (const [side, size] of [[left, w], [right, w], [top, h]] as const) {
-      assert.equal(side.length, 9, name);
-      assert.ok(side.every(v => v >= 0 && v < size), name);
+      assert.equal(side.length, PLACES.count, name);
+      assert.ok(side.every(v => Number.isInteger(v) && v >= 0 && v < size), name);
     }
-    for (let i = 0; i < 9; i++) assert.ok(left[i]! + right[i]! < w, `${name} at ${i}`);
+    for (let i = 0; i < PLACES.count; i++) assert.ok(left[i]! + right[i]! < w, `${name} at ${i}`);
     assert.ok(corner >= 0 && corner < Math.min(w, h), name);
     const { slots } = drawing(name)!, { ground = [], room = [] } = outlineOf(name);
     assert.deepEqual([ground.length, room.length], [slots.length, slots.length], name);

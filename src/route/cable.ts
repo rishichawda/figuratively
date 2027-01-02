@@ -4,7 +4,7 @@ import type { Layout, PlacedGroup } from '../layout/layout.ts';
 import { textBox, type Box, type TextRun } from '../objects/index.ts';
 import { textWidth } from '../text/measure.ts';
 import { checkText } from '../objects/shared.ts';
-import { attach, isLevel, port, target, turnEnds, type Point, type Side } from './ports.ts';
+import { attach, endOf, ENDS, isLevel, target, turnEnds, type Point, type Side } from './ports.ts';
 import { arrow, endBox, isArrow, leg, pairOffset, reach, type Arrow, type Shape } from './arrow.ts';
 import type { EdgeSpec } from '../spec/types.ts';
 import { fmt } from '../render/xml.ts';
@@ -78,7 +78,7 @@ function partWays(edges: EdgeSpec[], l: Layout, round: Set<EdgeSpec>, even: Map<
       const [middle, size, reached] = isLevel(side) ? [centre(near).y, near.h, far.h] : [centre(near).x, near.w, far.w];
       // a line that runs level or upright stays so: its other end moves along
       if (!edges[i]!.turn && !l.groups.has(other) && !out.has(endKey(i, !into)) && Math.abs(at - middle) < EPSILON)
-        out.set(endKey(i, !into), Math.min(0.8, Math.max(0.2, 0.5 + ((part - 0.5) * size) / reached)));
+        out.set(endKey(i, !into), Math.min(ENDS[1], Math.max(ENDS[0], 0.5 + ((part - 0.5) * size) / reached)));
     }
   }
   return out;
@@ -148,7 +148,7 @@ function lane(l: Layout, edge: EdgeSpec, side: 'left' | 'right', taken: Lane[]):
   const [a, b] = [target(l, edge.from), target(l, edge.to)];
   const up = centre(b).y < centre(a).y;
   const ends = [laneEnd(edge.from, false, up, side, taken), laneEnd(edge.to, true, !up, side, taken)] as const;
-  const [from, to] = [port(a, side, 0.5 + ends[0].aside / a.h), port(b, side, 0.5 + ends[1].aside / b.h)];
+  const [from, to] = [endOf(l, edge.from, side, 0.5 + ends[0].aside / a.h), endOf(l, edge.to, side, 0.5 + ends[1].aside / b.h, true)];
   const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
   const holds = (group: string, id: string) => within(l, group).includes(id);
   const passed = [
@@ -206,8 +206,8 @@ function obstacle(l: Layout, edge: EdgeSpec, path: Path): string | undefined {
 
 /** The single bend between two ends, or the quarter curve round a corner; none when there is no room for it. */
 function between(l: Layout, edge: EdgeSpec, i: number, turn: EdgeSpec['turn'], at: Map<string, number>): Path | undefined {
-  const path = ({ a, b, fromSide, toSide }: ReturnType<typeof attach>, shape: Shape) =>
-    ended(edge, port(a, fromSide, at.get(endKey(i, false))), port(b, toSide, at.get(endKey(i, true))), fromSide, toSide, shape);
+  const path = ({ fromSide, toSide }: ReturnType<typeof attach>, shape: Shape) =>
+    ended(edge, endOf(l, edge.from, fromSide, at.get(endKey(i, false))), endOf(l, edge.to, toSide, at.get(endKey(i, true)), true), fromSide, toSide, shape);
   if (turn) {
     const ends = turnEnds(l, edge.from, edge.to, turn);
     return Math.min(ends.x, ends.y) < leg(edge, tokens.space.minCableRun) - EPSILON ? undefined : path(ends, corner(turn === 'across-down'));
@@ -348,7 +348,7 @@ function tag(l: Layout, edge: EdgeSpec, cable: Cable, paths: Map<Cable, Stretch[
   const texts = [...[...l.nodes.values()].flatMap(n => n.labels.map(textBox)), ...[...l.groups.values()].map(g => g.titleBox)];
   const open = (box: Box, except: PlacedGroup[] = []) => !(
     box.y < clear || (l.width > 0 && box.y + box.h > l.height - clear)
-    || [...l.nodes.values()].some(n => near(n.shape, box, clear))
+    || [...l.nodes.values()].some(n => near(n.art, box, clear))
     || texts.some(t => near(t, box, clear))
     || [...l.groups.values()].some(g => !except.includes(g) &&
       // all inside or all outside, never across the wall

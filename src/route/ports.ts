@@ -1,6 +1,7 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import type { Layout, PlacedNode } from '../layout/layout.ts';
 import type { Box } from '../objects/index.ts';
+import { outlineOf, PLACES } from '../objects/outline.ts';
 
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
@@ -17,6 +18,47 @@ export const port = (b: Box, side: Side, fraction = 0.5): Point =>
 /** A node as a cable from above or below meets it: from the top of the object to clear of its labels. */
 const standing = ({ art, box }: PlacedNode): Box => ({ x: art.x, y: art.y, w: art.w, h: box.y + box.h + tokens.space.labelGap - art.y });
 
+/** A group's wall, or the full box of a node's drawing. */
+export const target = (l: Layout, id: string): Box => l.nodes.get(id)?.art ?? l.groups.get(id)!.box;
+
+/** The place measured nearest to this one; the outermost count up to the corners. */
+const placeAt = (fraction: number): number => Math.min(PLACES.count - 1, Math.max(0, Math.round((fraction - PLACES.first) / PLACES.step)));
+
+/** How far inside the box of a node its drawing begins, `half` px to both sides of this place. Nothing for the wall of a group, or under the labels. */
+function inward(l: Layout, id: string, side: Side, fraction: number, half: number): number {
+  const node = l.nodes.get(id);
+  if (!node || side === 'bottom') return 0;
+  const { box: [, , w, h], [side]: places } = outlineOf(node.kind);
+  const [full, own] = isLevel(side) ? [node.art.h, h] : [node.art.w, w];
+  const { stackStep } = tokens.space;
+  const last = Math.round((node.art.w - w) / stackStep);
+  // in a stack, the copy that reaches furthest out at this place; copies step down and to the right
+  return Math.min(...Array.from({ length: last + 1 }, (_, copy) => {
+    const [first, end] = [-half, half].map(by => (fraction * full - copy * stackStep + by) / own) as [number, number];
+    if (end < -1e-9 || first > 1 + 1e-9) return Infinity;
+    return Math.min(...places.slice(placeAt(first), placeAt(end) + 1)) + (side === 'right' ? last - copy : copy) * stackStep;
+  }));
+}
+
+/** Where a cable ends on a side: on the wall of a group, at the drawing of a node, or clear of its labels. The end that arrives has a head or a plug, which is wider than the line. */
+export function endOf(l: Layout, id: string, side: Side, fraction = 0.5, into = false): Point {
+  const node = l.nodes.get(id);
+  const { x, y } = port(node && side === 'bottom' ? standing(node) : target(l, id), side, fraction);
+  const by = inward(l, id, side, fraction, into ? tokens.plug.width / 2 : 0);
+  return { x: x + (side === 'left' ? by : side === 'right' ? -by : 0), y: y + (side === 'top' ? by : 0) };
+}
+
+/** From where to where along the side of a node its cables may end. */
+export const ENDS = [0.2, 0.8] as const;
+
+/** The box that free cable is measured from: cut on this side to where the drawing comes out furthest. */
+function facing(l: Layout, id: string, side: Side): Box {
+  const node = l.nodes.get(id);
+  const { x, y, w, h } = node && !isLevel(side) ? standing(node) : target(l, id);
+  const by = node && side !== 'bottom' ? Math.min(...outlineOf(node.kind)[side].slice(placeAt(ENDS[0]), placeAt(ENDS[1]) + 1)) : 0;
+  return { x: x + (side === 'left' ? by : 0), y: y + (side === 'top' ? by : 0), w: w - (isLevel(side) ? by : 0), h: h - (isLevel(side) ? 0 : by) };
+}
+
 /** The ends of a corner cable and the boxes they attach to; `across` sets off sideways and arrives from above or below. */
 export function turnEnds(l: Layout, from: string, to: string, turn: 'across-down' | 'down-across') {
   const [a, b] = [target(l, from), target(l, to)];
@@ -25,12 +67,7 @@ export function turnEnds(l: Layout, from: string, to: string, turn: 'across-down
   const below = b.y + b.h / 2 > a.y + a.h / 2;
   const fromSide: Side = across ? (right ? 'right' : 'left') : (below ? 'bottom' : 'top');
   const toSide: Side = across ? (below ? 'top' : 'bottom') : (right ? 'left' : 'right');
-  // below a node, cables clear its labels
-  const boxOf = (id: string, side: Side): Box => {
-    const node = l.nodes.get(id);
-    return node && side === 'bottom' ? standing(node) : target(l, id);
-  };
-  const boxes = { a: boxOf(from, fromSide), b: boxOf(to, toSide) };
+  const boxes = { a: facing(l, from, fromSide), b: facing(l, to, toSide) };
   const [start, end] = [port(boxes.a, fromSide), port(boxes.b, toSide)];
   // how far each leg runs the right way; negative when the nodes share a row or column
   const x = (end.x - start.x) * (right ? 1 : -1);
@@ -44,16 +81,8 @@ export function sides(a: Box, b: Box): [Side, Side] {
   return a.y < b.y ? ['bottom', 'top'] : ['top', 'bottom'];
 }
 
-/** A group's wall, or a node's drawn object. */
-export const target = (l: Layout, id: string): Box => l.nodes.get(id)?.shape ?? l.groups.get(id)!.box;
-
 /** The sides an edge uses and the boxes its ends attach to; top to bottom a node ends below its labels. */
 export function attach(l: Layout, from: string, to: string) {
   const [fromSide, toSide] = sides(target(l, from), target(l, to));
-  const vertical = fromSide === 'top' || fromSide === 'bottom';
-  const boxOf = (id: string): Box => {
-    const node = l.nodes.get(id);
-    return node && vertical ? standing(node) : target(l, id);
-  };
-  return { fromSide, toSide, a: boxOf(from), b: boxOf(to) };
+  return { fromSide, toSide, a: facing(l, from, fromSide), b: facing(l, to, toSide) };
 }

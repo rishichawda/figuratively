@@ -2,7 +2,7 @@ import { violations } from '../layout/spacing.ts';
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { textBox } from '../objects/index.ts';
 import type { Box } from '../objects/index.ts';
-import { attach, target } from '../route/ports.ts';
+import { endOf, isLevel, target, type Point, type Side } from '../route/ports.ts';
 import type { Figure, Finding } from './lint.ts';
 
 /** A cable ends on its target's edge; vertical cables stop a label gap below a node. */
@@ -48,13 +48,17 @@ export function geometry({ spec, layout, cables, margin }: Figure): Finding[] {
     if (arrow && Math.abs(Math.hypot(to.x - arrow.tip.x, to.y - arrow.tip.y) - tokens.arrow.gap) > TOLERANCE) add([id], `the head of ${id} is off its target`);
     if (!arrow && !onEdge(to, end)) add([id], `the plug of ${id} is off its cable end`);
   }
+  /** Whether a cable's end is where the drawing of its object begins at that place along the side. */
+  const reaches = (p: Point, id: string, side: Side, into: boolean): boolean => {
+    const { x, y, w, h } = target(layout, id);
+    const fraction = isLevel(side) ? (p.y - y) / h : (p.x - x) / w;
+    if (fraction < 0 || fraction > 1) return false;
+    const end = endOf(layout, id, side, fraction, into);
+    return Math.hypot(end.x - p.x, end.y - p.y) <= TOLERANCE;
+  };
   spec.edges.forEach((edge, i) => {
-    const cable = cables[i]!;
-    const lane = cable.fromSide === cable.toSide;
-    // a corner cable has its ends computed for it
-    if (edge.turn) return;
-    const { a, b } = lane ? { a: target(layout, edge.from), b: target(layout, edge.to) } : attach(layout, edge.from, edge.to);
-    if (!onEdge(cable.from, a) || !onEdge(cable.to, b)) add([cable.id], `${cable.id} does not end on "${edge.from}" and "${edge.to}"`);
+    const { id, from, to, fromSide, toSide } = cables[i]!;
+    if (!reaches(from, edge.from, fromSide, false) || !reaches(to, edge.to, toSide, true)) add([id], `${id} does not end on "${edge.from}" and "${edge.to}"`);
   });
   return found;
 }

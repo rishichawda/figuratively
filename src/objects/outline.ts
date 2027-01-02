@@ -1,11 +1,14 @@
 import type { Role } from '../spec/types.ts';
 import data from './outline.json' with { type: 'json' };
 
+/** Where along a side the drawings are measured: from a tenth to nine tenths, close enough together to find a thin handle. */
+export const PLACES = { first: 0.1, step: 0.025, count: 33 };
+
 /** What a drawing of the pack does not say about itself, measured once by scripts/outline.ts. Sizes are px on the 144 canvas. */
 export interface Outline {
   /** x, y, width and height of what is drawn. */
   box: [x: number, y: number, w: number, h: number];
-  /** At 0.1 to 0.9 of the side: from that side of the box to the first thing drawn. */
+  /** At each of the places: from that side of the box to the first thing drawn. */
   left: number[];
   right: number[];
   top: number[];

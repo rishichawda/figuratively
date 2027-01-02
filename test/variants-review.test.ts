@@ -21,7 +21,7 @@ function column(ids: string[], edges: string[], extra: object = {}, at?: Record<
 
 test('a cable run short of the minimum only by rounding is accepted', () => {
   const l = layout(parseSpec(column(['c', 'q'], [], {}, { c: { col: 0, row: 0 }, q: { col: 1, row: 0 } })));
-  const [c, q] = [l.nodes.get('c')!.shape, l.nodes.get('q')!.shape];
+  const [c, q] = [l.nodes.get('c')!.art, l.nodes.get('q')!.art];
   q.x = c.x + c.w + tokens.space.minCableRun - 1e-9;
   assert.equal(route([{ from: 'c', to: 'q', label: 'go' }], l).length, 1);
 });

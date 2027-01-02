@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { paint, shapes, type Hue, type PaintOptions } from 'figuratively-icons/draw';
 import { drawing, names } from '../src/assets.ts';
 import { openBrowser } from '../src/lint/browser.ts';
-import type { Outline } from '../src/objects/outline.ts';
+import { PLACES, type Outline } from '../src/objects/outline.ts';
 import type { Role } from '../src/spec/types.ts';
 import { contrast } from '../src/theme/color.ts';
 import tokens from '../src/theme/tokens.json' with { type: 'json' };
@@ -21,11 +21,11 @@ const roles = new Map(Object.entries(tokens.roleHue).map(([role, hue]) => [hue, 
 const familyOf = (name: string): string => name.split('.')[0]!;
 
 type Place = { x0: number; x1: number; y0: number; y1: number };
-interface Job { svg: string; rows: number[]; slots: Place[]; scale: number; size: number }
+interface Job { svg: string; places: typeof PLACES; slots: Place[]; scale: number; size: number }
 interface Measured { box: Outline['box']; left: number[]; right: number[]; top: number[]; corner: number; drawn: number; colours: Record<string, number>; under: string[][][] }
 
 /** Runs in the page, so it uses nothing from outside itself. */
-async function measure({ svg, rows, slots, scale, size }: Job): Promise<Measured> {
+async function measure({ svg, places, slots, scale, size }: Job): Promise<Measured> {
   const page = globalThis as any;
   const image = new page.Image();
   image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -47,13 +47,21 @@ async function measure({ svg, rows, slots, scale, size }: Job): Promise<Measured
   }
   const w = r - l + 1, h = b - t + 1;
 
-  /** From one side inwards, on the line nearest to the wanted one that has anything drawn on it. */
-  const inset = (length: number, depth: number, hit: (along: number, into: number) => boolean) => rows.map(share => {
-    const at = Math.round((length - 1) * share);
-    for (let off = 0; off < length; off++) for (const along of [at - off, at + off])
-      if (along >= 0 && along < length) for (let into = 0; into < depth; into++) if (hit(along, into)) return into / scale;
-    throw new Error('nothing is drawn');
-  });
+  /** From one side inwards to what comes first on the stretch around each place, in whole px. An empty stretch takes the nearest line with something on it. */
+  const inset = (length: number, depth: number, hit: (along: number, into: number) => boolean) => {
+    const first = Array.from({ length }, (_, along) => {
+      for (let into = 0; into < depth; into++) if (hit(along, into)) return into;
+      return Infinity;
+    });
+    return Array.from({ length: places.count }, (_, i) => {
+      const at = (length - 1) * (places.first + i * places.step), half = (length * places.step) / 2;
+      for (let off = 0; off < length; off++) {
+        const into = Math.min(...first.slice(Math.max(0, Math.round(at - half) - off), Math.round(at + half) + off + 1));
+        if (into < Infinity) return Math.floor(into / scale);
+      }
+      throw new Error('nothing is drawn');
+    });
+  };
   // a drawing can leave its whole diagonal empty, such as a ring
   let corner = 0;
   while (corner < Math.min(w, h) - 1 && !on(l + corner, t + corner)) corner++;
@@ -101,7 +109,7 @@ try {
     const paints = [...new Set([...markup.matchAll(/ (?:fill|stroke)="([^"]+)"/g)].map(m => m[1]!))].filter(p => p !== 'none' && p !== 'page');
     const look = (options: PaintOptions) => page.evaluate(measure, {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS} ${CANVAS}" width="${CANVAS * SCALE}" height="${CANVAS * SCALE}" fill="none" stroke-width="${tokens.stroke.outline}" stroke-linecap="round" stroke-linejoin="round">${shapes({ canvas: CANVAS, drawing: markup, slots }, options)}</svg>`,
-      rows: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], scale: SCALE, size: CANVAS,
+      places: PLACES, scale: SCALE, size: CANVAS,
       slots: slots.map(s => {
         const x0 = s.anchor === 'middle' ? s.x - s.max / 2 : s.x;
         return { x0, x1: x0 + s.max, y0: s.y - LETTERS, y1: s.y };

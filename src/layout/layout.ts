@@ -11,7 +11,8 @@ import { SpacingError, violations, type Runs, type Violation } from './spacing.t
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
 /** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways; `corner` is its top left as the eye sees it, where a number goes. */
-export interface PlacedNode { id: string; box: Box; art: Box; shape: Box; corner: { x: number; y: number }; labels: Label[] }
+/** `art` is the full box of the drawing; cables end further in, where it begins. */
+export interface PlacedNode { id: string; kind: string; box: Box; art: Box; corner: { x: number; y: number }; labels: Label[] }
 export interface PlacedGroup {
   id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
 }
@@ -199,13 +200,11 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order
       notes.push(note);
     }
     const art = { x: x + b.art.x, y, w: b.art.w, h: b.art.h };
-    const inset = (side: number[]) => Math.min(...side.slice(3, 6));
-    const [from, to] = [inset(outline.left), inset(outline.right)];
     nodes.set(id, {
       id,
+      kind: kinds.get(id)!,
       box,
       corner: { x: art.x + corner, y: art.y + corner },
-      shape: { ...art, x: art.x + from, w: art.w - from - to },
       art,
       labels: b.labels.map(l => ({ ...l, x: x + l.x, y: y + l.y + drop })),
     });
@@ -235,7 +234,7 @@ function move(l: Layout, x: number, y: number): void {
   const all = extent(l);
   const [dx, dy] = [x - all.x, y - all.y];
   const shift = (b: { x: number; y: number }) => { b.x += dx; b.y += dy; };
-  for (const n of l.nodes.values()) [n.box, n.art, n.shape, n.corner, ...n.labels].forEach(shift);
+  for (const n of l.nodes.values()) [n.box, n.art, n.corner, ...n.labels].forEach(shift);
   for (const g of l.groups.values()) [g.box, g.titleBox, ...g.titles].forEach(shift);
   for (const n of l.notes) moveNote(n, dx, dy);
 }

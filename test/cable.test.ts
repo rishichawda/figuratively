@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layout } from '../src/layout/layout.ts';
 import { route } from '../src/route/cable.ts';
+import { endOf } from '../src/route/ports.ts';
 import { spec } from './helpers.ts';
 
 const lab = () => {
@@ -27,9 +28,8 @@ test('a right-to-left cable leaves the left side', () => {
   const s = spec();
   const l = layout(s);
   const [c] = route([{ from: 'lb', to: 'client', label: 'back' }], l);
-  const [lb, client] = [l.nodes.get('lb')!.shape, l.nodes.get('client')!.shape];
-  assert.equal(c!.from.x, lb.x);
-  assert.equal(c!.to.x, client.x + client.w);
+  assert.equal(c!.from.x, endOf(l, 'lb', 'left').x);
+  assert.equal(c!.to.x, endOf(l, 'client', 'right', 0.5, true).x);
   assert.equal(c!.end.x, c!.to.x);
 });
 test('objects in one column are joined top to bottom', () => {

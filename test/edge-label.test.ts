@@ -60,7 +60,7 @@ test('a label on a cable that goes around stands beside its lane', () => {
   const cable = f.cables[3]!;
   assert.equal(cable.fromSide, cable.toSide);
   const { box } = cable.tag!;
-  for (const n of f.layout.nodes.values()) assert.ok(apart(box, n.shape) >= tokens.edgeLabel.clear);
+  for (const n of f.layout.nodes.values()) assert.ok(apart(box, n.art) >= tokens.edgeLabel.clear);
   assert.deepEqual(lint(loop({ show: true })), []);
 });
 test('a label can be drawn in one of the two figures only', () => {

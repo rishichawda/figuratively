@@ -108,14 +108,14 @@ test('a group title off its place or over a member is a finding', () => {
 });
 test('a cable shorter than its minimum is a finding, straight or around a corner', () => {
   let f = figureOf(pair('well'));
-  let [a, b] = [f.layout.nodes.get('a')!.shape, f.layout.nodes.get('b')!.shape];
+  let [a, b] = [f.layout.nodes.get('a')!.art, f.layout.nodes.get('b')!.art];
   b.x = a.x + a.w + 30;
   assert.deepEqual(spacing(f).map(x => x.message), ['"a" and "b" are 30 px apart; 48 px is the minimum']);
   const corner = pair('well');
   corner.layout.wide.b = { col: 1, row: 1 };
   corner.edges[0] = { from: 'a', to: 'b', label: 'copy', turn: 'across-down' };
   f = figureOf(corner);
-  [a, b] = [f.layout.nodes.get('a')!.shape, f.layout.nodes.get('b')!.shape];
+  [a, b] = [f.layout.nodes.get('a')!.art, f.layout.nodes.get('b')!.art];
   // the cable leaves the middle of a's side and comes down on b
   b.y = a.y + a.h / 2 + 10;
   assert.deepEqual(spacing(f).map(x => x.message), ['"a" and "b" are 10 px apart; 24 px is the minimum']);
