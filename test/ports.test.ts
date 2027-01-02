@@ -69,3 +69,15 @@ test('two opposite arrows between thin drawings each end at the drawing at their
   const x = (id: string) => ends.flat().filter(([p]) => Math.abs(p.x - l.nodes.get(id)!.art.x - l.nodes.get(id)!.art.w / 2) < l.nodes.get(id)!.art.w).map(([p]) => p.x);
   assert.notEqual(x('golf')[0], x('golf')[1], 'the golf club is not as wide at both heights');
 });
+test('opposite arrows keep the free run that a single one has, whatever they join', () => {
+  const short: string[] = [];
+  for (const kind of names()) {
+    if (kind === 'server') continue;
+    for (const cell of [[1, 0], [0, 1]] as [number, number][]) {
+      const { cables } = figureOf(figure({ server: [0, 0], [kind]: cell }, [['server', kind], [kind, 'server']]));
+      const run = (c: (typeof cables)[number]) => Math.abs(cell[0] ? c.to.x - c.from.x : c.to.y - c.from.y);
+      for (const c of cables) if (run(c) < tokens.space.minCableRun - 0.01) short.push(`${c.id}: ${run(c).toFixed(1)} px`);
+    }
+  }
+  assert.deepEqual(short, []);
+});

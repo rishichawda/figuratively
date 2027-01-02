@@ -51,11 +51,16 @@ export function endOf(l: Layout, id: string, side: Side, fraction = 0.5, into = 
 /** From where to where along the side of a node its cables may end. */
 export const ENDS = [0.2, 0.8] as const;
 
-/** The box that free cable is measured from: cut on this side to where the drawing comes out furthest. */
+/** The box that free cable is measured from: cut on this side to where the drawing comes out furthest beside any end, or its plug. */
 function facing(l: Layout, id: string, side: Side): Box {
   const node = l.nodes.get(id);
   const { x, y, w, h } = node && !isLevel(side) ? standing(node) : target(l, id);
-  const by = node && side !== 'bottom' ? Math.min(...outlineOf(node.kind)[side].slice(placeAt(ENDS[0]), placeAt(ENDS[1]) + 1)) : 0;
+  let by = 0;
+  if (node && side !== 'bottom') {
+    const { box: [, , wide, high], [side]: places } = outlineOf(node.kind);
+    const beside = tokens.plug.width / 2 / (isLevel(side) ? high : wide);
+    by = Math.min(...places.slice(placeAt(ENDS[0] - beside), placeAt(ENDS[1] + beside) + 1));
+  }
   return { x: x + (side === 'left' ? by : 0), y: y + (side === 'top' ? by : 0), w: w - (isLevel(side) ? by : 0), h: h - (isLevel(side) ? 0 : by) };
 }
 

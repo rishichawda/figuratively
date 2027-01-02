@@ -10,8 +10,7 @@ import { surfaceOf, type Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Runs, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
-/** `art` is where the object is drawn; `shape` is as far as what is drawn reaches sideways; `corner` is its top left as the eye sees it, where a number goes. */
-/** `art` is the full box of the drawing; cables end further in, where it begins. */
+/** `art` is the full box of the drawing; cables end further in, where it begins. `corner` is its top left as the eye sees it, where a number goes. */
 export interface PlacedNode { id: string; kind: string; box: Box; art: Box; corner: { x: number; y: number }; labels: Label[] }
 export interface PlacedGroup {
   id: string; members: string[]; box: Box; titles: TextRun[]; titleBox: Box; depth: number; container: Container; role?: Role;
