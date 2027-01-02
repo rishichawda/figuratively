@@ -145,895 +145,943 @@
       "minItems": 1
     },
     "NodeSpec": {
-      "anyOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "terminal"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "lines": {
-                  "$ref": "#/definitions/UpToThree"
-                }
-              },
-              "required": [
-                "lines"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Id"
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "switch"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "ports": {
-                  "$ref": "#/definitions/UpToThree"
-                }
-              },
-              "required": [
-                "ports"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+        "kind": {
+          "$ref": "#/definitions/IconName",
+          "description": "The name of an object of the icon pack."
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "app"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "rows": {
-                  "$ref": "#/definitions/UpToThree"
-                }
-              },
-              "required": [
-                "rows"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+        "title": {
+          "type": "string"
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "chip"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label",
-                "value"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "database"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "table": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "table"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+        "detail": {
+          "$ref": "#/definitions/UpToThree",
+          "description": "Short texts that belong to the object itself, such as a table's name. They go inside the drawing if it has room for all of them, otherwise under it."
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "question"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "text": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "text"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "checklist"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "rows": {
-                  "$ref": "#/definitions/UpToThree"
-                }
-              },
-              "required": [
-                "rows"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "timer"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "value"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "chart"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "person"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "badge": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "badge"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "document"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "type"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "browser"
-            },
-            "detail": {
-              "type": "object",
-              "additionalProperties": {
-                "not": {}
-              }
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "phone"
-            },
-            "detail": {
-              "type": "object",
-              "additionalProperties": {
-                "not": {}
-              }
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "queue"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "bucket"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "cloud"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "region": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "region"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "function"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "lines": {
-                  "$ref": "#/definitions/UpToThree"
-                }
-              },
-              "required": [
-                "lines"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "agent"
-            },
-            "detail": {
-              "type": "object",
-              "additionalProperties": {
-                "not": {}
-              }
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "mail"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "count": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "count"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "lock"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "parcel"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "label"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "icon"
-            },
-            "detail": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "role": {
-                  "$ref": "#/definitions/Role"
-                }
-              },
-              "required": [
-                "name"
-              ],
-              "additionalProperties": false
-            },
-            "id": {
-              "$ref": "#/definitions/Id"
-            },
-            "title": {
-              "type": "string"
-            },
-            "lines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "required": [
-            "detail",
-            "id",
-            "kind",
-            "lines",
-            "title"
-          ]
+        "role": {
+          "$ref": "#/definitions/Role",
+          "description": "Draws the object in the colour of this role. In a moving figure, whatever reaches it along a cable has the same colour."
         }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "lines"
+      ],
+      "additionalProperties": false
+    },
+    "IconName": {
+      "type": "string",
+      "enum": [
+        "ab-test",
+        "abacus",
+        "adviser",
+        "adviser-business",
+        "adviser-financial",
+        "adviser-legal",
+        "adviser-study",
+        "adviser-technical",
+        "agenda",
+        "agent",
+        "agent-team",
+        "alarm",
+        "alarm-ringing",
+        "alien",
+        "ambulance",
+        "anchor",
+        "anomaly",
+        "antenna",
+        "anvil",
+        "apartment",
+        "api",
+        "app",
+        "app-mobile",
+        "apple",
+        "apple-bitten",
+        "archive",
+        "armchair",
+        "artist",
+        "astronaut",
+        "atm",
+        "atom",
+        "auction",
+        "autoscaling",
+        "avocado",
+        "axe",
+        "baby",
+        "baby-bottle",
+        "backpack",
+        "badminton",
+        "balloon",
+        "balloon-bunch",
+        "ballot",
+        "banana",
+        "banana-peel",
+        "bandage",
+        "bank",
+        "banknote",
+        "banknote-stack",
+        "barcode",
+        "barcode-scanner",
+        "barn",
+        "barrel",
+        "baseball",
+        "basketball",
+        "bath",
+        "battery",
+        "battery-charging",
+        "battery-empty",
+        "battery-low",
+        "battery-low-charging",
+        "bear",
+        "bed",
+        "bed-bunk",
+        "bee",
+        "beehive",
+        "beer",
+        "bell",
+        "bell-notification",
+        "bell-off",
+        "bell-ringing",
+        "bicycle",
+        "binder",
+        "binoculars",
+        "biohazard",
+        "bird",
+        "blackboard",
+        "blender",
+        "blockchain",
+        "blood-bag",
+        "blueprint",
+        "bolt",
+        "bomb",
+        "bone",
+        "book",
+        "book-closed",
+        "book-stack",
+        "bookmark",
+        "bottle",
+        "bottle-empty",
+        "bottleneck",
+        "bow-tie",
+        "bowling",
+        "boxing-glove",
+        "brain",
+        "bread",
+        "bread-slice",
+        "breaking-change",
+        "bricks",
+        "bridge",
+        "bridge-broken",
+        "briefcase",
+        "broccoli",
+        "broom",
+        "browser",
+        "browser-error",
+        "browser-extension",
+        "browser-loading",
+        "browser-login",
+        "bucket",
+        "bucket-empty",
+        "bug",
+        "bug-fixed",
+        "bulb",
+        "bulb-unlit",
+        "bulldozer",
+        "burger",
+        "bus",
+        "bus-stop",
+        "butterfly",
+        "cable",
+        "cable-car",
+        "cache",
+        "cactus",
+        "cake",
+        "cake-slice",
+        "calculator",
+        "calendar",
+        "calendar-cancelled",
+        "calendar-done",
+        "calendar-locked",
+        "calendar-overdue",
+        "call",
+        "camera",
+        "camera-off",
+        "campfire",
+        "canary-release",
+        "candle",
+        "candle-unlit",
+        "candy",
+        "canoe",
+        "captcha",
+        "car",
+        "car-electric",
+        "car-front",
+        "car-taxi",
+        "caravan",
+        "card",
+        "card-declined",
+        "card-expired",
+        "carrot",
+        "cart",
+        "cart-full",
+        "cash-register",
+        "cassette",
+        "castle",
+        "castle-ruined",
+        "cat",
+        "certificate",
+        "certificate-expired",
+        "chair",
+        "charging-station",
+        "chart",
+        "chat",
+        "check-seal",
+        "checklist",
+        "checklist-done",
+        "checkpoint",
+        "cheese",
+        "chef",
+        "cherry",
+        "chess",
+        "chess-bishop",
+        "chess-king",
+        "chess-pawn",
+        "chess-queen",
+        "chess-rook",
+        "chicken",
+        "child",
+        "chip",
+        "chocolate",
+        "church",
+        "circuit-board",
+        "circuit-breaker",
+        "circuit-breaker-tripped",
+        "city",
+        "clapperboard",
+        "cleaner",
+        "clock",
+        "cloud",
+        "cloud-hosting",
+        "cloud-offline",
+        "cloud-synced",
+        "clover",
+        "cluster",
+        "cluster-warning",
+        "code",
+        "code-review",
+        "code-tangled",
+        "coffee",
+        "coffee-empty",
+        "coins",
+        "cold-start",
+        "community",
+        "compass",
+        "component",
+        "container",
+        "container-open",
+        "container-stack",
+        "contract",
+        "control-plane",
+        "control-tower",
+        "conveyor",
+        "cookie",
+        "cookie-consent",
+        "cooking-pot",
+        "corn",
+        "cow",
+        "crab",
+        "crane",
+        "croissant",
+        "cron-job",
+        "crowd",
+        "crown",
+        "crutches",
+        "crystal-ball",
+        "cupcake",
+        "cutlery",
+        "dam",
+        "dashboard",
+        "data-catalog",
+        "data-center",
+        "data-lake",
+        "data-privacy",
+        "data-stream",
+        "data-stream-stopped",
+        "data-table",
+        "data-warehouse",
+        "database",
+        "database-locked",
+        "database-replica",
+        "database-search",
+        "database-verified",
+        "database-warning",
+        "desk",
+        "desktop",
+        "dice",
+        "digital-twin",
+        "dna",
+        "dns",
+        "doctor",
+        "document",
+        "document-approved",
+        "document-code",
+        "document-locked",
+        "document-rejected",
+        "document-stack",
+        "dog",
+        "dolphin",
+        "domino",
+        "donut",
+        "donut-bitten",
+        "door",
+        "door-open",
+        "dress",
+        "drill",
+        "drill-down",
+        "driver",
+        "drone",
+        "drop",
+        "drum",
+        "duck",
+        "dumbbell",
+        "ear",
+        "earbuds",
+        "easel",
+        "edge-server",
+        "egg",
+        "egg-cracked",
+        "egg-fried",
+        "elephant",
+        "elevator",
+        "elevator-open",
+        "emergency-exit",
+        "engine",
+        "eraser",
+        "event-bus",
+        "event-log",
+        "excavator",
+        "eye",
+        "eye-closed",
+        "face-mask",
+        "factory",
+        "failover",
+        "fan",
+        "farmer",
+        "feather",
+        "fence",
+        "ferris-wheel",
+        "ferry",
+        "film-reel",
+        "fingerprint",
+        "fingerprint-scan",
+        "fire",
+        "fire-engine",
+        "fire-extinguisher",
+        "firefighter",
+        "firewall",
+        "firewall-breached",
+        "firework",
+        "first-aid",
+        "fish",
+        "fishing-rod",
+        "flag",
+        "flag-finish",
+        "flashlight",
+        "flask",
+        "flask-reaction",
+        "floppy-disk",
+        "flowchart",
+        "flower",
+        "flower-wilted",
+        "flute",
+        "flywheel",
+        "fog",
+        "folder",
+        "folder-locked",
+        "folder-open",
+        "football",
+        "forklift",
+        "form",
+        "fountain",
+        "french-fries",
+        "fridge",
+        "fridge-open",
+        "frog",
+        "fuel-pump",
+        "function",
+        "funnel",
+        "galaxy",
+        "game-controller",
+        "garage",
+        "garbage-truck",
+        "gate",
+        "gateway",
+        "gauge",
+        "gauge-high",
+        "gauge-low",
+        "gavel",
+        "gear",
+        "gear-pair",
+        "gem",
+        "generator",
+        "ghost",
+        "gift",
+        "gift-open",
+        "git-branch",
+        "git-branch-conflict",
+        "git-branch-merged",
+        "git-commit",
+        "glasses",
+        "globe",
+        "globe-network",
+        "glove",
+        "glove-leather",
+        "glove-leather-pair",
+        "glove-pair",
+        "gold-bar",
+        "golf",
+        "graduation-cap",
+        "grapes",
+        "graphics-card",
+        "greenhouse",
+        "guardrail",
+        "guitar",
+        "hammer",
+        "hammer-nail",
+        "hand",
+        "hand-pointing",
+        "hand-truck",
+        "handbag",
+        "handcuffs",
+        "handshake",
+        "hard-drive",
+        "hard-hat",
+        "hat",
+        "headphones",
+        "headphones-muted",
+        "headset",
+        "hearing-aid",
+        "heart",
+        "heart-broken",
+        "heatmap",
+        "helicopter",
+        "hockey",
+        "home",
+        "home-solar",
+        "honey-pot",
+        "hook",
+        "horse",
+        "horseshoe",
+        "hospital",
+        "hospital-bed",
+        "hot-air-balloon",
+        "hotel",
+        "hourglass",
+        "hourglass-finished",
+        "house-of-cards",
+        "human-in-the-loop",
+        "ice-cream",
+        "ice-skate",
+        "iceberg",
+        "id-card",
+        "image-recognition",
+        "inbox",
+        "inbox-empty",
+        "infinity",
+        "iron",
+        "island",
+        "kanban-board",
+        "kettle",
+        "key",
+        "key-card",
+        "key-expired",
+        "key-pair",
+        "keyboard",
+        "kidney",
+        "kiosk",
+        "kite",
+        "knowledge-graph",
+        "ladder",
+        "lamp",
+        "lamp-unlit",
+        "laptop",
+        "laptop-closed",
+        "laptop-code",
+        "lawyer",
+        "layers",
+        "leaf",
+        "lectern",
+        "legacy-system",
+        "lemon",
+        "lemon-slice",
+        "licence",
+        "life-buoy",
+        "lighthouse",
+        "lightning",
+        "line-chart",
+        "line-chart-falling",
+        "link",
+        "link-broken",
+        "load-balancer",
+        "load-test",
+        "loan",
+        "lock",
+        "lock-open",
+        "long-term-support",
+        "loyalty-card",
+        "luggage",
+        "lungs",
+        "magic-wand",
+        "magnet",
+        "magnifier",
+        "magnifier-document",
+        "mail",
+        "mail-notification",
+        "mail-open",
+        "mail-scheduled",
+        "mainframe",
+        "maintenance-window",
+        "map",
+        "map-pin",
+        "map-pin-off",
+        "market-stall",
+        "maze",
+        "medal",
+        "medicine-bottle",
+        "meeting",
+        "megaphone",
+        "memory-card",
+        "message-in-a-bottle",
+        "meteor",
+        "meter",
+        "metronome",
+        "microphone",
+        "microphone-muted",
+        "microscope",
+        "microwave",
+        "migration",
+        "milk",
+        "mind-map",
+        "mirror",
+        "model",
+        "molecule",
+        "monkey",
+        "monolith",
+        "moon",
+        "moon-full",
+        "mortgage",
+        "mosque",
+        "motorcycle",
+        "mountain",
+        "mountain-flag",
+        "mouse",
+        "mouth",
+        "multi-tenancy",
+        "museum",
+        "mushroom",
+        "music",
+        "needle",
+        "newspaper",
+        "noodles",
+        "nose",
+        "notebook",
+        "notebook-code",
+        "notebook-open",
+        "nut",
+        "octopus",
+        "office",
+        "office-chair",
+        "oil-barrel",
+        "onion",
+        "orange-slice",
+        "org-chart",
+        "oven",
+        "owl",
+        "paint-brush",
+        "paint-roller",
+        "palette",
+        "pallet",
+        "palm-tree",
+        "panda",
+        "paperclip",
+        "paperclip-document",
+        "parachute",
+        "parcel",
+        "parcel-delivered",
+        "parcel-open",
+        "parcel-returned",
+        "parliament",
+        "passkey",
+        "passport",
+        "password",
+        "password-manager",
+        "paw",
+        "payment-terminal",
+        "payslip",
+        "pen",
+        "pencil-ruler",
+        "penguin",
+        "pepper",
+        "person",
+        "person-away",
+        "person-blocked",
+        "person-running",
+        "person-verified",
+        "person-walking",
+        "petri-dish",
+        "phone",
+        "phone-off",
+        "phone-ringing",
+        "photo",
+        "photo-missing",
+        "photo-stack",
+        "piano",
+        "pie-chart",
+        "pie-chart-donut",
+        "pig",
+        "piggy-bank",
+        "piggy-bank-broken",
+        "pill",
+        "pilot",
+        "pine-tree",
+        "pineapple",
+        "pipeline",
+        "pipeline-failed",
+        "pizza",
+        "pizza-whole",
+        "plane",
+        "plane-landing",
+        "plane-takeoff",
+        "planet",
+        "platform",
+        "playing-cards",
+        "pliers",
+        "plug",
+        "plug-connected",
+        "pocket-knife",
+        "pod",
+        "pod-crashed",
+        "podium",
+        "polaroid",
+        "police-badge",
+        "police-car",
+        "police-officer",
+        "popcorn",
+        "postbox",
+        "power-plant",
+        "power-tower",
+        "presentation",
+        "price-tag",
+        "price-tag-discount",
+        "printer",
+        "printer-error",
+        "prism",
+        "prison",
+        "progress-bar",
+        "projector",
+        "prompt",
+        "pushpin",
+        "puzzle",
+        "puzzle-complete",
+        "pyramid",
+        "qr-code",
+        "quantum-computer",
+        "question",
+        "queue",
+        "queue-empty",
+        "queue-failed",
+        "queue-full",
+        "rabbit",
+        "radar",
+        "radar-chart",
+        "radiation",
+        "radio",
+        "railway-track",
+        "rain",
+        "rainbow",
+        "ransomware",
+        "razor",
+        "receipt",
+        "receipt-overdue",
+        "receipt-paid",
+        "recycle",
+        "relay-baton",
+        "release-notes",
+        "remote-control",
+        "repository",
+        "repository-locked",
+        "resume",
+        "rice",
+        "road",
+        "roadmap",
+        "robot",
+        "robot-arm",
+        "robot-chat",
+        "rocket",
+        "rocket-launch",
+        "role",
+        "rollback",
+        "roller-coaster",
+        "rope",
+        "rose",
+        "rota",
+        "router",
+        "router-offline",
+        "rubber-duck",
+        "rugby",
+        "ruler",
+        "safe",
+        "safe-open",
+        "sailboat",
+        "salad",
+        "sandbox",
+        "satellite",
+        "satellite-dish",
+        "saw",
+        "saxophone",
+        "scale",
+        "scale-tipped",
+        "scanner",
+        "scatter-plot",
+        "schema",
+        "school",
+        "scientist",
+        "scissors",
+        "scissors-cutting",
+        "scooter",
+        "scope",
+        "scoreboard",
+        "screw",
+        "screwdriver",
+        "scroll",
+        "scroll-sealed",
+        "search-index",
+        "security-camera",
+        "sensor",
+        "sensor-offline",
+        "server",
+        "server-down",
+        "server-warning",
+        "service",
+        "service-down",
+        "service-healthy",
+        "session",
+        "set-square",
+        "shark",
+        "shelf",
+        "shelf-empty",
+        "shield",
+        "shield-broken",
+        "shield-warning",
+        "ship",
+        "shirt",
+        "shoe",
+        "shopping-bag",
+        "shopping-basket",
+        "shopping-basket-full",
+        "shovel",
+        "shredder",
+        "signpost",
+        "silo",
+        "sim-card",
+        "single-point-of-failure",
+        "single-sign-on",
+        "siren",
+        "siren-unlit",
+        "skateboard",
+        "ski",
+        "skull",
+        "sliders",
+        "slot-machine",
+        "smart-speaker",
+        "smartwatch",
+        "smoke-detector",
+        "snail",
+        "snake",
+        "snowball",
+        "snowflake",
+        "soap",
+        "social-post",
+        "sock",
+        "sofa",
+        "solar-panel",
+        "spam",
+        "sparkles",
+        "speaker",
+        "spider",
+        "spotlight",
+        "spray-can",
+        "spreadsheet",
+        "sprout",
+        "spy",
+        "stadium",
+        "stairs",
+        "stamp",
+        "stamp-approved",
+        "stapler",
+        "star",
+        "star-empty",
+        "star-half",
+        "state-machine",
+        "steering-wheel",
+        "stethoscope",
+        "sticky-note",
+        "stomach",
+        "stop-sign",
+        "storage-bucket",
+        "store",
+        "store-closed",
+        "storm",
+        "strawberry",
+        "street-lamp",
+        "stroller",
+        "student",
+        "submarine",
+        "suggestion-box",
+        "sun",
+        "sun-cloudy",
+        "sun-rising",
+        "supply-chain-attack",
+        "sushi",
+        "swimming-pool",
+        "switch",
+        "sword",
+        "synagogue",
+        "syringe",
+        "table-tennis",
+        "tablet",
+        "tap",
+        "tap-closed",
+        "tape-measure",
+        "target",
+        "target-hit",
+        "target-missed",
+        "tax",
+        "teacher",
+        "team",
+        "teapot",
+        "tech-debt",
+        "teddy-bear",
+        "telephone",
+        "telescope",
+        "temple",
+        "tennis",
+        "tent",
+        "terminal",
+        "test-tube",
+        "test-tube-rack",
+        "theatre-masks",
+        "thermometer",
+        "thermometer-cold",
+        "thermometer-hot",
+        "thermostat",
+        "ticket",
+        "ticket-used",
+        "tightrope",
+        "timer",
+        "timesheet",
+        "tire",
+        "toaster",
+        "toggle",
+        "toggle-off",
+        "toilet",
+        "tomato",
+        "toolbox",
+        "tooth",
+        "tooth-cavity",
+        "toothbrush",
+        "tornado",
+        "toy-blocks",
+        "trace",
+        "tractor",
+        "traffic-cone",
+        "traffic-light",
+        "traffic-light-amber",
+        "traffic-light-red",
+        "train",
+        "translate",
+        "trash",
+        "trash-full",
+        "treasure-chest",
+        "treasure-chest-closed",
+        "tree",
+        "tree-bare",
+        "trojan-horse",
+        "trophy",
+        "truck",
+        "truck-delayed",
+        "truck-front",
+        "truck-open",
+        "trumpet",
+        "tug-of-war",
+        "tunnel",
+        "turnstile",
+        "turtle",
+        "tv",
+        "tv-offline",
+        "two-factor",
+        "typewriter",
+        "umbrella",
+        "umbrella-closed",
+        "umbrella-rain",
+        "usb-stick",
+        "vacuum-cleaner",
+        "valve",
+        "van",
+        "vector-store",
+        "vending-machine",
+        "vendor-lock-in",
+        "venn-diagram",
+        "video",
+        "video-off",
+        "vinyl-record",
+        "violin",
+        "virtual-machine",
+        "virus",
+        "vital-signs",
+        "volcano",
+        "volcano-dormant",
+        "volleyball",
+        "vpn",
+        "vr-headset",
+        "walkie-talkie",
+        "wallet",
+        "warehouse",
+        "warning",
+        "washing-machine",
+        "watermelon",
+        "wave",
+        "webcam",
+        "webhook",
+        "whale",
+        "wheat",
+        "wheelbarrow",
+        "wheelchair",
+        "whistle",
+        "whiteboard",
+        "wind",
+        "wind-turbine",
+        "window",
+        "window-locked",
+        "window-open",
+        "wine-glass",
+        "wireframe",
+        "work-in-progress",
+        "worker",
+        "wrecking-ball",
+        "wrench",
+        "zero-trust"
       ]
     },
     "UpToThree": {
@@ -1080,11 +1128,11 @@
               "const": "narrow"
             }
           ],
-          "description": "Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it."
+          "description": "Also draws the label next to the line, in both figures or only in the one you name. Without it, only screen readers get the label."
         },
         "line": {
           "$ref": "#/definitions/Line",
-          "description": "How it is drawn, and what that says. A cable unless named."
+          "description": "The kind of connection. The default is a cable."
         },
         "turn": {
           "type": "string",
@@ -1092,7 +1140,7 @@
             "across-down",
             "down-across"
           ],
-          "description": "A corner cable: which way it sets off."
+          "description": "For a line that turns a corner: whether it leaves sideways first, or up or down first."
         }
       },
       "required": [
@@ -1109,7 +1157,7 @@
         "arrow",
         "dashed"
       ],
-      "description": "A cable joins parts that are wired together. An arrow is a step or a direction; a dashed one happens sometimes or later."
+      "description": "A cable joins parts that are connected. An arrow shows a step or a direction. A dashed line is for something that happens sometimes or later."
     },
     "GroupSpec": {
       "type": "object",
@@ -1198,7 +1246,7 @@
         "lines"
       ],
       "additionalProperties": false,
-      "description": "Identical nodes drawn as one deep object."
+      "description": "Identical nodes, drawn as one pile."
     },
     "StackMembers": {
       "type": "array",
@@ -1222,7 +1270,7 @@
         "text"
       ],
       "additionalProperties": false,
-      "description": "A numbered remark tied to a node."
+      "description": "A numbered note on a node."
     },
     "Step": {
       "type": "object",
