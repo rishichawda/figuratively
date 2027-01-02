@@ -1,6 +1,6 @@
 import tokens from '../theme/tokens.json' with { type: 'json' };
 import { softEdge } from '../theme/color.ts';
-import type { Layout, PlacedGroup } from '../layout/layout.ts';
+import { groundOf, type Layout, type PlacedGroup } from '../layout/layout.ts';
 import { place, type Variant } from '../layout/variant.ts';
 import type { Arrow } from '../route/arrow.ts';
 import type { Cable } from '../route/cable.ts';
@@ -9,9 +9,9 @@ import { timeline } from '../motion/timeline.ts';
 import { motionCss } from './motion.ts';
 import { detailRuns, drawObject, shapesOf, type Box, type TextRun } from '../objects/index.ts';
 import type { NodeSpec, Spec, Theme } from '../spec/types.ts';
-import { monotone, themePalette, type Palette } from '../theme/theme.ts';
+import { monotone, surfaceOf, themePalette, type Palette } from '../theme/theme.ts';
 import { FAMILY, fontFaces } from './fonts.ts';
-import { objectShadow, wellShadow } from './filters.ts';
+import { objectShadow, rim, wellShadow } from './filters.ts';
 import { esc, fmt } from './xml.ts';
 
 const rect = (b: Box, radius: number, attrs: string): string =>
@@ -33,7 +33,7 @@ function brackets(b: Box, stroke: string): string {
 
 function container(g: PlacedGroup, theme: Palette): string {
   const radius = g.depth === 0 ? tokens.containerRadius.outer : tokens.containerRadius.nested;
-  const fill = `fill="${(theme.groupFill as Record<string, string>)[g.role ?? 'default'] ?? theme.groupFill.default}"`;
+  const fill = `fill="${surfaceOf(theme, g.role)}"`;
   const edge = `stroke="${softEdge(groupHue(g, theme), theme.zone, theme.edgeFloor)}" stroke-width="${tokens.stroke.outline}"`;
   switch (g.container) {
     case 'well': return rect(g.box, radius, `${fill}${g.role ? ` ${edge}` : ''} filter="url(#well-${g.id})"`);
@@ -101,8 +101,9 @@ function object(node: NodeSpec, l: Layout, theme: Palette, stacked: boolean): st
   const depth = stacked ? 2 : 0;
   const at = (i: number) => `translate(${fmt(art.x + i * tokens.space.stackStep)} ${fmt(art.y + i * tokens.space.stackStep)})`;
   // copies behind show their shapes; only the front one carries the text
-  const behind = Array.from({ length: depth }, (_, i) => `<g transform="${at(depth - i)}">${shapesOf(node, theme)}</g>`).join('');
-  return `<g id="node-${node.id}"><g filter="url(#object-shadow)">${behind}<g transform="${at(0)}">${drawObject(node, theme)}</g></g>${labels.map(label => text(label, `node-${node.id}.${label.part}`)).join('')}</g>`;
+  const rimmed = stacked ? ` filter="url(#rim-${node.id})"` : '';
+  const behind = Array.from({ length: depth }, (_, i) => `<g transform="${at(depth - i)}"${rimmed}>${shapesOf(node, theme)}</g>`).join('');
+  return `<g id="node-${node.id}"><g filter="url(#object-shadow)">${behind}<g transform="${at(0)}"${rimmed}>${drawObject(node, theme)}</g></g>${labels.map(label => text(label, `node-${node.id}.${label.part}`)).join('')}</g>`;
 }
 
 export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'wide'): Promise<string> {
@@ -130,7 +131,7 @@ export async function renderSvg(source: Spec, name: Theme, variant: Variant = 'w
     `<desc>${esc(spec.meta.alt)}</desc>`,
     '<!-- Fonts: Inter and JetBrains Mono, SIL Open Font License 1.1 -->',
     `<style>${await fontFaces(runs)}${motionCss(moving)}</style>`,
-    `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}</defs>`,
+    `<defs>${objectShadow(theme)}${groups.filter(g => g.container === 'well').map(g => wellShadow(g.id, groupHue(g, theme))).join('')}${[...stacks].map(id => rim(id, groundOf(l, id, theme))).join('')}</defs>`,
     `<rect width="${w}" height="${h}" fill="${theme.page}"/>`,
     ...groups.map(g => `<g id="group-${g.id}">${container(g, theme)}${wallPieces(g, spec, cables, theme)}${g.titles.map((t, i) => text(t, `group-${g.id}.title${i ? `-${i + 1}` : ''}`)).join('')}</g>`),
     // monotone moves in black

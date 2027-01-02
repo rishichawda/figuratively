@@ -1,5 +1,6 @@
 import type { Palette } from '../theme/theme.ts';
 import { hsl } from '../theme/color.ts';
+import tokens from '../theme/tokens.json' with { type: 'json' };
 
 /** Two soft layers under anything that stands on the page. */
 export function objectShadow({ shadow, shadowAlpha }: Palette): string {
@@ -15,3 +16,8 @@ export function wellShadow(id: string, hue: string): string {
     + `<feFlood flood-color="${hsl(hue, 0.3, 0.55)}" flood-opacity=".16"/><feComposite in2="rim" operator="in" result="s"/>`
     + '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge></filter>';
 }
+
+/** A rim around each copy of a stack in the colour behind it. Without one, drawings with no outline run into one shape. */
+export const rim = (id: string, ground: string): string =>
+  `<filter id="rim-${id}" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="${tokens.stroke.rim}" result="wide"/>`
+  + `<feFlood flood-color="${ground}"/><feComposite in2="wide" operator="in" result="rim"/><feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;

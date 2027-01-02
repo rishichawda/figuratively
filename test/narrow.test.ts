@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureOf, lint } from '../src/lint/lint.ts';
 import { typeGate } from '../src/lint/type.ts';
+import { groundOf } from '../src/layout/layout.ts';
 import { narrowSpec } from '../src/layout/narrow.ts';
 import { renderSvg } from '../src/render/svg.ts';
 import { parseSpec } from '../src/spec/load.ts';
 import { drawing } from '../src/assets.ts';
+import tokens from '../src/theme/tokens.json' with { type: 'json' };
 import { spec } from './helpers.ts';
 
 const lab = () => figureOf(parseSpec(spec()), 'light', 'narrow');
@@ -37,6 +39,19 @@ test('the stack is drawn three deep with one set of text', async () => {
   const shape = / d="[^"]+"/.exec(drawing('service')!.drawing)![0];
   assert.equal(svg.split(shape).length - 1, 3);
   assert.equal(svg.match(/id="node-apps.detail-1"/g)!.length, 1);
+});
+test('each copy of a stack has a rim in the colour behind it', async () => {
+  for (const theme of ['light', 'dusk'] as const) {
+    const s = parseSpec(spec());
+    const svg = await renderSvg(s, theme, 'narrow');
+    const { layout, palette } = figureOf(s, theme, 'narrow');
+    const ground = groundOf(layout, 'apps', palette);
+    assert.equal(ground, tokens[theme].groupFill.default, 'the stack stands in the docker network');
+    assert.match(svg, new RegExp(`<filter id="rim-apps"[^>]*>.*flood-color="${ground}"`));
+    assert.equal(svg.match(/filter="url\(#rim-apps\)"/g)!.length, 3);
+    // the one figure without a stack
+    assert.doesNotMatch(await renderSvg(s, theme, 'wide'), /rim-/);
+  }
 });
 test('a narrow layout must place everything', () => {
   const s = spec();

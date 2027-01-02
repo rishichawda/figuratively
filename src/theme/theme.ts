@@ -1,10 +1,13 @@
 import tokens from './tokens.json' with { type: 'json' };
-import type { Theme } from '../spec/types.ts';
+import type { Role, Theme } from '../spec/types.ts';
 
 export type Palette = typeof tokens.light;
 
 /** Monotone is drawn in the light palette and greyed afterwards, so it keeps the light contrast. */
 export const themePalette = (theme: Theme): Palette => (theme === 'dusk' ? tokens.dusk : tokens.light);
+
+/** The colour a container paints its surface in. */
+export const surfaceOf = (p: Palette, role?: Role): string => (p.groupFill as Record<string, string>)[role ?? 'default'] ?? p.groupFill.default;
 
 const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 

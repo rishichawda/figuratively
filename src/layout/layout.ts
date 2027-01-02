@@ -6,7 +6,7 @@ import { checkText } from '../objects/shared.ts';
 import { nodeBox, type Box, type Label, type NodeBox, type TextRun } from '../objects/index.ts';
 import { outlineOf } from '../objects/outline.ts';
 import type { Container, GroupSpec, Role, Spec } from '../spec/types.ts';
-import type { Palette } from '../theme/theme.ts';
+import { surfaceOf, type Palette } from '../theme/theme.ts';
 import { SpacingError, violations, type Runs, type Violation } from './spacing.ts';
 import { listEntries, moveNote, noteBlock, noteSide, type Entry, type NoteSide, type PlacedNote } from './notes.ts';
 
@@ -225,6 +225,13 @@ function place(spec: Spec, boxes: Map<string, NodeBox>, columns: number[], order
   for (const g of groups.values()) g.depth = [...groups.values()].filter(o => contains(groups, o, g.id)).length;
 
   return { width: 0, height: 0, nodes, groups, notes, markers: [] };
+}
+
+/** The colour behind a node or group: the nearest container that paints a surface, else the page. */
+export function groundOf(l: Layout, id: string, p: Palette): string {
+  const parent = [...l.groups.values()].find(g => g.members.includes(id));
+  if (!parent) return p.page;
+  return parent.container === 'brackets' ? groundOf(l, parent.id, p) : surfaceOf(p, parent.role);
 }
 
 const extent = (l: Layout): Box => union([...l.nodes.values(), ...l.groups.values()].map(v => v.box));
