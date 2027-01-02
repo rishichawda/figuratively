@@ -2,7 +2,7 @@
 title: Themes and motion
 ---
 
-`meta.themes` picks the colours and `meta.motion` picks how the figure moves.
+`meta.themes` sets the colours, and `meta.motion` sets how the figure moves.
 
 ## Themes
 
@@ -24,10 +24,10 @@ The build writes one set of files per theme.
 |---|---|
 | `flow` | requests or data moving through parts |
 | `story` | an order of events, with one caption each in `steps` |
-| `ambient` | life without order |
-| `none` | when stillness says it all |
+| `ambient` | a little movement that doesn't show a flow or an order |
+| `none` | figures that don't need to move |
 
-Motion is shown only to readers who have not asked for less of it. A figure should say the same thing when it stands still.
+Readers who have asked their system for less motion see a still figure. Make sure it tells them the same thing as the moving one.
 
 ## GIF and MP4
 
@@ -36,4 +36,4 @@ figuratively build figure.json --format gif --out ../figures
 figuratively build figure.json --format mp4 --out ../figures
 ```
 
-Each moving figure gives one file per theme and width. Both formats need Google Chrome.
+You get one file per theme and width for each moving figure. Both formats need Google Chrome.

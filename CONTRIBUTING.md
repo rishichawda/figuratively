@@ -2,29 +2,33 @@
 
 ## Branches
 
-`main` holds the released version: the site is built from it and the skill is installed from it. Open pull requests against `dev`. At a release, `main` moves to `dev` before the tag. A documentation fix that is true of the released version can go to `main` first, and is then merged into `dev`.
+`main` is the released version. The site is built from it, and the skill is installed from it. Please open pull requests against `dev`. For a release, `main` is moved up to `dev` and then tagged.
+
+If a documentation fix also applies to the released version, it can go to `main` first and then be merged into `dev`.
 
 ## Before a change
 
-- Node 22.18 or later. An installed Google Chrome: the browser and video tests are skipped without it, and `ffmpeg` tests without `ffmpeg`.
-- `npm install`, then `npm run check` (types, tests, build). It must pass.
+- You need Node 22.18 or later. Install Google Chrome too, because the browser and video tests are skipped without it. The `ffmpeg` tests are skipped if you don't have `ffmpeg`.
+- Run `npm install`, then `npm run check`. It runs the type check, the tests and the build, and all of them have to pass.
 
 ## In a change
 
-- A fix or a feature comes with a test that fails without it.
-- Colours, sizes and spacing live in `src/theme/tokens.json`, not in the code.
-- No switch that silences a finding of the lint gate.
-- If figures look different, run `node scripts/gallery.ts` (about two minutes, needs Chrome) and look at the pictures. The tests fail while `gallery/` is out of date.
+- Add a test with every fix or feature. It should fail without your change.
+- Put colours, sizes and spacing in `src/theme/tokens.json`, not in the code.
+- Don't add a flag that turns off a lint finding.
+- If your change makes figures look different, run `node scripts/gallery.ts` (about two minutes, needs Chrome) and look at the pictures. The tests fail while `gallery/` is out of date.
 - After a change to `src/spec/types.ts`, run `npm run schema`.
-- A new version of `figuratively-icons` has to be the same one in `package.json` and `site/package.json`. Then run `npm run outline` (needs Chrome), `npm run schema` and `node scripts/gallery.ts`.
+- When you update `figuratively-icons`, use the same version in `package.json` and `site/package.json`. Then run `npm run outline` (needs Chrome), `npm run schema` and `node scripts/gallery.ts`.
 
 ## The built skill
 
-`skills/figuratively/scripts`, `assets`, `examples` and `schema` there, `references/objects.txt` and the licence files are built from the source. Do not edit them, and do not commit them in a change: the `release` workflow builds and commits them. Bump the version in `package.json` and the plugin manifest before running it, since installed plugins only update on a new version, and run it before a version is announced. `npm run release:check` tells whether the committed files match the source.
+Some files in `skills/figuratively` are built from the source: `scripts`, `assets`, `examples`, `schema`, `references/objects.txt` and the licence files. Please don't edit them or commit them with your change, because the `release` workflow builds and commits them.
+
+Before you run that workflow, bump the version in `package.json` and in the plugin manifest, because installed plugins only update when the version changes. Run it before you announce the version. `npm run release:check` tells you if the committed files match the source.
 
 ## A release
 
-Run the `release` workflow on `dev` and move `main` to the result. Then push a signed tag before making the release. Without one, `gh release create` makes a plain tag, and the `publish` workflow refuses it. For version 1.2.3, on the commit to release:
+Run the `release` workflow on `dev` and move `main` to the result. Then push a signed tag before you create the release. If you skip the tag, `gh release create` makes an unsigned one, and the `publish` workflow rejects it. For version 1.2.3, run this on the commit you want to release:
 
 ```sh
 git tag -s v1.2.3 -m 1.2.3
@@ -32,7 +36,7 @@ git push origin v1.2.3
 gh release create v1.2.3 --verify-tag --title 1.2.3 --notes-file notes.md
 ```
 
-Add `--prerelease` for an alpha: npm then tags the version `alpha`, not `latest`.
+For an alpha, add `--prerelease`, so that npm tags the version `alpha` and not `latest`.
 
 ## Sign off
 

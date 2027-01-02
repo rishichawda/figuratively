@@ -76,7 +76,7 @@ export function spacing({ spec, layout }: Figure): Finding[] {
       && Math.abs(t.y - group.box.y - titleInset) <= TOLERANCE;
     const crowded = group.members.some(m => overlaps(clear, (layout.nodes.get(m) ?? layout.groups.get(m))!.box));
     if (!inside || crowded)
-      found.push({ gate: 'spacing', ids: [group.id], message: `the title of "${group.id}" is not clear inside its wall` });
+      found.push({ gate: 'spacing', ids: [group.id], message: `the title of "${group.id}" is too close to the edge of the group or to an object in it` });
     // opposite insets match
     const boxes = group.members.map(m => (layout.nodes.get(m) ?? layout.groups.get(m))!.box);
     const { x, y, w, h } = group.box;

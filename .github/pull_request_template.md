@@ -1,4 +1,4 @@
-<!-- Open this against `dev`. Only a documentation fix that is true of the released version can go to `main`. -->
+<!-- Open this against `dev`. Only documentation fixes that also apply to the released version can go to `main`. -->
 
 ## What changes for a user
 

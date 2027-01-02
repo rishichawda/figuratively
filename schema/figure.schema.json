@@ -165,11 +165,11 @@
         },
         "detail": {
           "$ref": "#/definitions/UpToThree",
-          "description": "Words of the object's own, such as a table's name. They stand in the drawing where it has room for them, else under it."
+          "description": "Short texts that belong to the object itself, such as a table's name. They go inside the drawing if it has room for all of them, otherwise under it."
         },
         "role": {
           "$ref": "#/definitions/Role",
-          "description": "Draws the object in the hue of this role. In a moving figure, what arrives at it along a cable has that hue too."
+          "description": "Draws the object in the colour of this role. In a moving figure, whatever reaches it along a cable has the same colour."
         }
       },
       "required": [
@@ -1128,11 +1128,11 @@
               "const": "narrow"
             }
           ],
-          "description": "Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it."
+          "description": "Also draws the label next to the line, in both figures or only in the one you name. Without it, only screen readers get the label."
         },
         "line": {
           "$ref": "#/definitions/Line",
-          "description": "How it is drawn, and what that says. A cable unless named."
+          "description": "The kind of connection. The default is a cable."
         },
         "turn": {
           "type": "string",
@@ -1140,7 +1140,7 @@
             "across-down",
             "down-across"
           ],
-          "description": "A corner cable: which way it sets off."
+          "description": "For a line that turns a corner: whether it leaves sideways first, or up or down first."
         }
       },
       "required": [
@@ -1157,7 +1157,7 @@
         "arrow",
         "dashed"
       ],
-      "description": "A cable joins parts that are wired together. An arrow is a step or a direction; a dashed one happens sometimes or later."
+      "description": "A cable joins parts that are connected. An arrow shows a step or a direction. A dashed line is for something that happens sometimes or later."
     },
     "GroupSpec": {
       "type": "object",
@@ -1246,7 +1246,7 @@
         "lines"
       ],
       "additionalProperties": false,
-      "description": "Identical nodes drawn as one deep object."
+      "description": "Identical nodes, drawn as one pile."
     },
     "StackMembers": {
       "type": "array",
@@ -1270,7 +1270,7 @@
         "text"
       ],
       "additionalProperties": false,
-      "description": "A numbered remark tied to a node."
+      "description": "A numbered note on a node."
     },
     "Step": {
       "type": "object",

@@ -2,7 +2,7 @@
 title: Command line
 ---
 
-The npm package gives the generator as a command, `figuratively`. It needs Node 22.18 or later.
+The npm package installs the generator as a command, `figuratively`. It needs Node 22.18 or later.
 
 ## Install
 
@@ -23,10 +23,10 @@ figuratively --version
 
 | Command | What it does |
 |---|---|
-| `place` | Finds a position for every object without one and writes it into the spec |
-| `lint` | Static checks of the spec and the layout |
-| `check` | The same, then the built figure in Google Chrome |
-| `build` | Writes the figures, into `out` unless `--out` says otherwise |
+| `place` | Finds the missing positions and writes them into the spec |
+| `lint` | Checks the spec and the layout without a browser |
+| `check` | Does what `lint` does, then checks the built figure in Google Chrome |
+| `build` | Writes the figures to the folder `out`, or to the one you name with `--out` |
 
 ## Options
 
@@ -36,8 +36,8 @@ figuratively --version
 | `--format` | `svg` (default), `png`, `gif`, `mp4` |
 | `--encoder` | `builtin` (default), `ffmpeg`, which uses the `ffmpeg` on your `PATH` |
 
-A `gif` or `mp4` build writes only the videos, for example `agent-tools.light.gif` and `agent-tools.light.narrow.gif`. A `png` build writes only the pictures, at twice the size of the figure; a moving figure is shown at rest. All three need Google Chrome. Run `build` again without `--format` for the SVGs. `place`, `lint` and `check` take no options.
+A `gif` or `mp4` build writes only the videos, for example `agent-tools.light.gif` and `agent-tools.light.narrow.gif`. A `png` build writes only the pictures, at twice the size of the figure, and shows a moving figure at rest. All three need Google Chrome. For the SVGs, run `build` again without `--format`. `place`, `lint` and `check` have no options.
 
-A figure wider than `meta.column` is built all the same. `place` and `build` then list the ways to show it, and a `png` build adds a picture of each, for example `agent-tools.light.scroll.png`. See [fit the column](/write-a-spec/#fit-the-column).
+If a figure is wider than `meta.column`, it is still built. `place` and `build` then list the ways to show it, and a `png` build adds a picture of each one, for example `agent-tools.light.scroll.png`. See [fit the column](/write-a-spec/#fit-the-column).
 
-The exit code is `0` on success, `1` for findings, a failed build or no placement that passes, and `2` for a wrong command line.
+The exit code is `0` if everything worked, and `2` if the command was typed wrong. It is `1` if there are findings, the build fails, or `place` finds no placement that passes.

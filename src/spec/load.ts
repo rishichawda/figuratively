@@ -39,7 +39,7 @@ function iconProblem({ name, role }: { name?: unknown; role?: unknown }): string
 
 /** The object is there and `detail` has the form of the first alphas. Some names mean something else since then, so it says what this one stands for. */
 function detailProblem(kind: string, old: Record<string, unknown>): string {
-  if (isText(old.role)) return `"detail" is a list of texts the object shows, and the name of an icon is not one. Write "role": ${said(old.role)} beside "kind" and no "detail"`;
+  if (isText(old.role)) return `"detail" is a list of texts that the object shows, so the name of an icon does not belong there. Write "role": ${said(old.role)} beside "kind" and no "detail"`;
   const words = Object.values(old).flat().filter(isText).slice(0, 3);
   return [
     `"detail" is a list of 1 to 3 texts${words.length ? `, such as [${words.map(said).join(', ')}]` : ''}`,
@@ -160,7 +160,7 @@ function checkReferences(spec: Draft): void {
     noted.add(node);
   }
 
-  if (spec.steps?.length && spec.notes?.length) throw new SpecError('a figure has notes and steps; both would number the objects');
+  if (spec.steps?.length && spec.notes?.length) throw new SpecError('a figure can have notes or steps, but not both, because both number the objects');
   if (spec.meta.motion === 'story' && !spec.steps?.length) throw new SpecError('meta.motion is "story" but there are no steps');
   for (const { node } of spec.steps ?? [])
     if (!placed.has(node)) throw new SpecError(`step on "${node}": it is not a node`);

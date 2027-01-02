@@ -58,7 +58,7 @@ test('the choices come with their numbers', () => {
   const { width } = wide.layout;
   assert.deepEqual(choices(wide, narrow), [
     { fit: 'scroll', says: `full size in a box that scrolls sideways; ${Math.round((720 / width) * 100)}% is visible at first` },
-    { fit: 'shrink', says: `all of it in view; the smallest text shows at ${shrunkType(wide).toFixed(1)} px` },
+    { fit: 'shrink', says: `the whole figure, made smaller; the smallest text shows at ${shrunkType(wide).toFixed(1)} px` },
     { fit: 'phone', says: `the phone figure, ${Math.round(narrow.layout.height)} px tall` },
   ]);
   assert.equal(fitAdvice(wide, narrow), `the wide figure is ${Math.round(width)} px and the column is 720 px. Choose with meta.fit:

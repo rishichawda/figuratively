@@ -29,7 +29,7 @@
 npx skills add rishichawda/figuratively --skill figuratively
 ```
 
-The skill needs Node 22.18 or later and nothing installed beside it. Checking a figure and making PNG, GIF or MP4 also need an installed Google Chrome.
+The skill needs Node 22.18 or later, and there are no packages to install. To check a figure or make a PNG, GIF or MP4, you also need Google Chrome.
 
 ## Ask your agent
 
@@ -45,7 +45,7 @@ The skill needs Node 22.18 or later and nothing installed beside it. Checking a 
 
 <br clear="all">
 
-The agent writes a short JSON spec, builds the figure, looks at the result, fixes what is wrong and writes the alt text.
+The agent writes a short JSON spec and builds the figure from it. Then it looks at the result, fixes what is wrong and writes the alt text.
 
 ## What you get
 
@@ -60,7 +60,7 @@ The agent writes a short JSON spec, builds the figure, looks at the result, fixe
 <details>
 <summary>Command line and code use</summary>
 
-The npm package gives the same generator as a command:
+The npm package installs the same generator as a command:
 
 ```sh
 npm install -g figuratively@alpha
@@ -74,7 +74,7 @@ figuratively build my-spec.json --out ../figures
 figuratively build my-spec.json --format gif --out ../figures   # or png, mp4
 ```
 
-A spec names the things and what joins them:
+A spec lists the objects in the figure and the connections between them:
 
 ```json
 {
@@ -91,11 +91,15 @@ A spec names the things and what joins them:
 }
 ```
 
-`place` writes the positions into the file, for the wide figure and the 320 px one. Change any of them by hand; an object that has a position keeps its place beside the others.
+`place` writes the positions into the file, for both the wide figure and the 320 px one. You can change any of them by hand. If you run `place` again later, it only looks for the missing positions and keeps the other objects in order.
 
-Set `meta.column` to the width of the page's column. When no placement fits it, `meta.fit` says what the snippet does: `scroll` puts the figure in a box that scrolls sideways, `shrink` makes all of it fit, `phone` shows the 320 px figure. `build --format png` makes a picture of each to choose from.
+Set `meta.column` to the width of your page's column. If the figure can't be made to fit, `meta.fit` decides what the HTML snippet does: `scroll` puts the figure in a box that scrolls sideways, `shrink` makes the whole figure smaller, and `phone` shows the 320 px figure. `build --format png` makes a picture of each, so you can compare them.
 
-`check`, pictures and video export need an installed Google Chrome. The built-in encoder needs nothing else; `--encoder ffmpeg` uses the `ffmpeg` on your `PATH`, which usually gives smaller files. A GIF or MP4 build writes the videos only, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`; a PNG build writes only the pictures, a moving figure at rest. Run `build` without `--format` for the SVGs. A lint gate checks overlaps, spacing, text size and contrast, and no flag silences it.
+`check`, PNG, GIF and MP4 need Google Chrome. Videos are made with a built-in encoder. If you have `ffmpeg` on your `PATH`, `--encoder ffmpeg` usually gives smaller files.
+
+A GIF or MP4 build writes only the videos, `<id>.<theme>.gif` and `<id>.<theme>.narrow.gif`. A PNG build writes only the pictures, and shows a moving figure at rest. For the SVGs, run `build` without `--format`.
+
+`lint` looks for overlaps, tight spacing, small text and low contrast. There is no flag to turn a finding off.
 
 From code:
 
@@ -108,21 +112,26 @@ if (findings.length) throw new Error(formatFindings(findings));
 const svg = await renderSvg(spec, 'light');
 ```
 
-`renderSvg` does not run the lint gate itself, so call `lint` first.
+`renderSvg` doesn't run `lint` for you, so call it first.
 
-[Every field of the spec](skills/figuratively/references/spec.md), and working [examples](examples/). The [skill](skills/figuratively/SKILL.md) tells the agent how to write a spec from a claim, look at the result and write its alt text.
+[spec.md](skills/figuratively/references/spec.md) describes every field, and [examples](examples/) has specs that work. Your agent reads the [skill](skills/figuratively/SKILL.md), which tells it how to turn a claim into a spec, look at the result and write the alt text.
 
 </details>
 
 ## Future scope
 
-- **More diagram types.** Today it draws parts and connections: flows, architectures, loops, lifecycles. Sequence, class, entity and Gantt diagrams are not covered.
-- **More words on objects.** An object takes 1 to 3 short texts of its own.
-- **More connections and labels.** Today there is one edge per direction between two things. Edge labels are read by screen readers, and one is drawn only with `show`.
-- **Notes and steps together.** Today a figure has one or the other.
+figuratively draws parts and the connections between them, such as flows, architectures, loops and lifecycles. It can't do these yet:
+
+- Sequence, class, entity and Gantt diagrams.
+- More than three short texts on one object.
+- More than one edge in the same direction between two objects.
+- Edge labels that are drawn by default. Screen readers read all of them, but a label is only drawn if you set `show`.
+- Notes and steps in the same figure.
 
 ## Credits and licence
 
-The objects are [figuratively icons](https://icons.figuratively.dev); type is Inter and JetBrains Mono. Full list in [NOTICE](NOTICE).
+The objects come from [figuratively icons](https://icons.figuratively.dev), and the fonts are Inter and JetBrains Mono. The full list is in [NOTICE](NOTICE).
 
-[Apache-2.0](LICENSE). The logo is not covered: see [brand/LICENSE](brand/LICENSE). See [CONTRIBUTING](CONTRIBUTING.md); commits are signed off under the DCO.
+figuratively is licensed under [Apache-2.0](LICENSE). That doesn't include the logo, which has [its own terms](brand/LICENSE).
+
+To contribute, start with [CONTRIBUTING](CONTRIBUTING.md). Commits need a sign-off under the DCO.

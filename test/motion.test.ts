@@ -53,7 +53,7 @@ test('captions are drawn without motion and are in the description', async () =>
 test('a story needs steps on real nodes, and steps replace notes', () => {
   assert.throws(() => moving('story'), { name: 'SpecError', message: /steps/ });
   assert.throws(() => moving('story', { steps: [{ node: 'nope', caption: 'x' }] }), { name: 'SpecError', message: /nope/ });
-  assert.throws(() => moving('story', { steps: STEPS, notes: [{ node: 'lb', text: 'x' }] }), { name: 'SpecError', message: /notes and steps/ });
+  assert.throws(() => moving('story', { steps: STEPS, notes: [{ node: 'lb', text: 'x' }] }), { name: 'SpecError', message: /notes or steps, but not both/ });
   assert.ok(lint(moving('story', { steps: [{ node: 'lb', caption: ' ' }] })).some(f => f.gate === 'cues'));
 });
 test('a fan cable is lit at its start cue and dark outside it', async t => {

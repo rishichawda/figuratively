@@ -38,7 +38,7 @@ test('messages lead from the old form to the new one', () => {
     [{ kind: 'icon', detail: { name: 'droplets' } }, 'node "x": there is no object "icon", and none named "droplets". Search them at https://icons.figuratively.dev. Write the one you mean as "kind", with no "detail"'],
     [{ kind: 'icon' }, 'node "x": there is no object "icon". Search them at https://icons.figuratively.dev'],
     // the kind is right already, the rest is still the old form
-    [{ kind: 'cart', detail: { name: 'shopping-cart', role: 'app' } }, 'node "x": "detail" is a list of texts the object shows, and the name of an icon is not one. Write "role": "app" beside "kind" and no "detail"'],
+    [{ kind: 'cart', detail: { name: 'shopping-cart', role: 'app' } }, 'node "x": "detail" is a list of texts that the object shows, so the name of an icon does not belong there. Write "role": "app" beside "kind" and no "detail"'],
     [{ kind: 'cart', detail: { name: 'shopping-cart' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["shopping-cart"]. If "shopping-cart" was the name of an icon, leave "detail" out. "cart" stands for: '],
     [{ kind: 'database', detail: { table: 'users' } }, 'node "x": "detail" is a list of 1 to 3 texts, such as ["users"]. "database" stands for: stored records'],
     // four names of the first alphas mean something else now, so the message says what

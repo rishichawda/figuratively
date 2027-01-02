@@ -145,7 +145,7 @@ function fillIn(path: string): number {
   // everything that can fail comes before the write
   const advice = adviceOn(placed.spec);
   if (readFileSync(path, 'utf8') !== before) {
-    console.error(`${path} was changed while its positions were looked for, so it is left as it is; run place again`);
+    console.error(`${path} was changed while place was running, so nothing was written; run place again`);
     return 1;
   }
   replace(path, formatSpec(placed.spec));

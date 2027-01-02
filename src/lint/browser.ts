@@ -11,7 +11,7 @@ export class BrowserError extends Error {
 /** Chrome's own first line, which tells a missing browser from one that crashes. */
 export function chromeError(cause: unknown): BrowserError {
   const reason = String((cause as Error)?.message ?? cause).split('\n')[0];
-  return new BrowserError(`Chrome is needed for this and did not start: ${reason}\nInstall Google Chrome, or run "npx playwright-core install chrome". Building SVG and lint work without it.`);
+  return new BrowserError(`Chrome is needed for this and did not start: ${reason}\nInstall Google Chrome, or run "npx playwright-core install chrome". You can still run lint and build SVGs without it.`);
 }
 
 /** The installed Chrome; nothing is downloaded. */

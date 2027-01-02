@@ -95,7 +95,7 @@ test('an object the phone figure cannot hold is named, whatever is placed', () =
   const title = 'A reader whose name goes on for longer than a phone is wide';
   const loan = unplaced('library-loan');
   loan.nodes[0].title = title;
-  const fault = { name: 'PlacingError', message: /^the phone figure cannot hold "reader": .*"reader" is \d+ px wide; shorten its text$/ };
+  const fault = { name: 'PlacingError', message: /^"reader" does not fit in the phone figure: .*"reader" is \d+ px wide; shorten its text$/ };
   assert.throws(() => placeDraft(parseDraft(loan)), fault);
   loan.layout = placeDraft(parseDraft(unplaced('library-loan')))!.spec.layout;
   delete loan.layout.narrow.at.reader;
@@ -114,7 +114,7 @@ test('groups an object needs too much room in are named', () => {
   const loan = unplaced('library-loan');
   loan.nodes[0].title = 'A reader with quite a long name';
   loan.groups = [{ id: 'in', title: 'In', members: ['reader', 'desk'] }];
-  assert.throws(() => placeDraft(parseDraft(loan)), { name: 'PlacingError', message: 'the phone figure cannot hold "reader" inside "in"; shorten its text, or take a group away' });
+  assert.throws(() => placeDraft(parseDraft(loan)), { name: 'PlacingError', message: '"reader" does not fit in the phone figure inside "in"; shorten its text, or remove a group' });
 });
 test('an object without a free spot is named, and so is the way out', () => {
   // everything between a and b is taken, and c hangs on both of them and on all the rest
@@ -126,7 +126,7 @@ test('an object without a free spot is named, and so is the way out', () => {
     edges: ids.map(id => ({ from: 'c', to: id, label: 'a label', line: 'arrow', show: 'wide' })),
     layout: { wide: Object.fromEntries(ids.map((id, i) => [id, { col: i % 3, row: Math.floor(i / 3) }])) },
   };
-  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: 'no free place for "c" beside the others; move one of them, or delete "layout" to place everything anew' });
+  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: 'no free place for "c" beside the others; move one of them, or remove "layout" to start over' });
 });
 test('without any placement the blocked connections are named', () => {
   const ids = Array.from({ length: 9 }, (_, i) => `n${i}`);
@@ -136,7 +136,7 @@ test('without any placement the blocked connections are named', () => {
     edges: ids.flatMap((from, i) => ids.slice(i + 1).map(to => ({ from, to, label: 'a label', line: 'arrow', show: 'wide' }))),
     layout: { narrow: { at: Object.fromEntries(ids.map((id, row) => [id, { col: 0, row }])) } },
   };
-  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^no placement found: these connections stay blocked: ("n\d" to "n\d"(, )?)+; draw fewer connections or objects, or split the figure$/ });
+  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^no placement found: there is no clear path for ("n\d" to "n\d"(, )?)+; draw fewer connections or objects, or split the figure$/ });
 });
 test('an object counts when either figure lacked its position', () => {
   const draft = read('../examples/news-tip.json');
@@ -153,7 +153,7 @@ test('a connection the kept objects already block is named, not the new object',
     edges: [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd']].map(([from, to]) => ({ from, to, label: 'goes to', line: 'arrow' })),
     layout: { wide: at },
   };
-  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^the positions there are do not work: edge a->c would run through "b"/ });
+  assert.throws(() => placeDraft(parseDraft(draft)), { name: 'PlacingError', message: /^the positions in the spec do not work: edge a->c would run through "b"/ });
 });
 
 /** Thirty objects in a chain; with `far`, some are also joined to the one seven further on. */

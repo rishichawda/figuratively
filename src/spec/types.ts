@@ -19,9 +19,9 @@ export interface NodeSpec {
   kind: IconName | OldName;
   title: string;
   lines: string[];
-  /** Words of the object's own, such as a table's name. They stand in the drawing where it has room for them, else under it. */
+  /** Short texts that belong to the object itself, such as a table's name. They go inside the drawing if it has room for all of them, otherwise under it. */
   detail?: UpToThree;
-  /** Draws the object in the hue of this role. In a moving figure, what arrives at it along a cable has that hue too. */
+  /** Draws the object in the colour of this role. In a moving figure, whatever reaches it along a cable has the same colour. */
   role?: Role;
 }
 
@@ -37,16 +37,16 @@ export type Themes = Theme[];
 /** @minItems 1 */
 export type Nodes = NodeSpec[];
 
-/** A cable joins parts that are wired together. An arrow is a step or a direction; a dashed one happens sometimes or later. */
+/** A cable joins parts that are connected. An arrow shows a step or a direction. A dashed line is for something that happens sometimes or later. */
 export type Line = 'cable' | 'arrow' | 'dashed';
 
 export interface EdgeSpec {
   from: string; to: string; label: string;
-  /** Also draw the label beside the cable, in both figures or only in the one named. Without this only screen readers get it. */
+  /** Also draws the label next to the line, in both figures or only in the one you name. Without it, only screen readers get the label. */
   show?: boolean | 'wide' | 'narrow';
-  /** How it is drawn, and what that says. A cable unless named. */
+  /** The kind of connection. The default is a cable. */
   line?: Line;
-  /** A corner cable: which way it sets off. */
+  /** For a line that turns a corner: whether it leaves sideways first, or up or down first. */
   turn?: 'across-down' | 'down-across';
 }
 export interface GroupSpec { id: Id; title: string; members: AtLeastOne; container?: Container; role?: Role }
@@ -56,13 +56,13 @@ export type Grid = Record<string, { col: number; row: number }>;
 /** @minItems 2 */
 export type StackMembers = string[];
 
-/** Identical nodes drawn as one deep object. */
+/** Identical nodes, drawn as one pile. */
 export interface StackSpec { id: Id; members: StackMembers; title: string; lines: string[] }
 
 /** The 320 px figure: the same nodes on their own grid. */
 export interface NarrowSpec { at: Grid; stacks?: StackSpec[] }
 
-/** A numbered remark tied to a node. */
+/** A numbered note on a node. */
 export interface Note { node: string; text: string }
 
 export interface Step { node: string; caption: string }

@@ -1,5 +1,5 @@
 name: An idea
-description: Something you want to draw, or do with a figure, and cannot
+description: Something you want to draw, or do with a figure, but can't yet
 labels: [enhancement]
 body:
   - type: markdown

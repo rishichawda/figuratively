@@ -27,14 +27,14 @@ test('the page lists every object once, under the heading of its area', () => {
 });
 
 test('an object says what it stands for and how many texts fit inside', () => {
-  assert.match(text(cards().get('database')!), /^database stored records One text inside$/);
-  assert.match(text(cards().get('checklist')!), /^checklist steps to be done 3 texts inside$/);
+  assert.match(text(cards().get('database')!), /^database stored records Has room for 1 text$/);
+  assert.match(text(cards().get('checklist')!), /^checklist steps to be done Has room for 3 texts$/);
   assert.match(text(cards().get('banana')!), /^banana [^.]+$/);
-  assert.doesNotMatch(text(cards().get('banana')!), /inside/);
+  assert.doesNotMatch(text(cards().get('banana')!), /room for/);
 });
 
 test('the pages name the number of objects there is, and link to the place to search them', () => {
-  assert.match(text(html()), new RegExp(`The ${names.length} objects a figure can show`));
+  assert.match(text(html()), new RegExp(`These are the ${names.length} objects you can use in a figure`));
   assert.match(html(), /<a href="https:\/\/icons\.figuratively\.dev"[^>]*>icons\.figuratively\.dev<\/a>/);
   const guide = readFileSync(join(dist, 'write-a-spec/index.html'), 'utf8');
   assert.match(guide, new RegExp(`<a href="/reference/objects/">${names.length} objects</a>`));

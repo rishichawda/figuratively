@@ -22,8 +22,8 @@ export interface Placed { spec: Spec; count: number; crossings: number }
 /** No place for the objects `ids` beside the others in `kept`, whose own positions may be what is wrong. */
 function nothingFree(ids: string[], kept: Spec, variant: Variant): PlacingError {
   const [fault] = placing(kept, variant);
-  if (fault) return new PlacingError(`the positions there are do not work: ${fault.message}`);
-  return new PlacingError(`no free place for ${ids.map(id => `"${id}"`).join(', ')} beside the others; move one of them, or delete "layout" to place everything anew`);
+  if (fault) return new PlacingError(`the positions in the spec do not work: ${fault.message}`);
+  return new PlacingError(`no free place for ${ids.map(id => `"${id}"`).join(', ')} beside the others; move one of them, or remove "layout" to start over`);
 }
 
 /** Refuses a figure with every position given that cannot be drawn, before anything else is placed. */
@@ -44,8 +44,8 @@ function checkRoom(spec: Omit<Spec, 'layout'>, id: string): void {
   const fault = (figure: typeof alone) => placing(withNarrow(figure, new Map([[id, { col: 0, row: 0 }]])), 'narrow')[0]?.message;
   if (!fault(alone)) return;
   const text = fault({ ...alone, groups: [] });
-  throw new PlacingError(`the phone figure cannot hold "${id}"${text ? `: ${text}`
-    : ` inside ${alone.groups!.map(g => `"${g.id}"`).join(' and ')}; shorten its text, or take a group away`}`);
+  throw new PlacingError(`"${id}" does not fit in the phone figure${text ? `: ${text}`
+    : ` inside ${alone.groups!.map(g => `"${g.id}"`).join(' and ')}; shorten its text, or remove a group`}`);
 }
 
 /** Positions for the phone figure, or the given ones when none is missing. */
@@ -129,7 +129,7 @@ function placeWide(draft: Draft): { spec: Spec; missing: string[] } {
   const found = filled(new Map(), undefined);
   if (found) return { spec: withPlaces(draft, found.cells, found.turns), missing };
   const named = draft.edges.filter(e => blocked.includes(edgeKey(e))).map(e => `"${e.from}" to "${e.to}"`);
-  throw new PlacingError(`no placement found${named.length ? `: these connections stay blocked: ${named.join(', ')}` : ''}; draw fewer connections or objects, or split the figure`);
+  throw new PlacingError(`no placement found${named.length ? `: there is no clear path for ${named.join(', ')}` : ''}; draw fewer connections or objects, or split the figure`);
 }
 
 /** Gives every object a position that has none. Undefined when there is nothing to do; throws a PlacingError when nothing passes. */

@@ -2,23 +2,23 @@
 title: Check findings
 ---
 
-Each finding starts with the gate that raised it and names what to change. A finding from the 320 px layout starts its message with `narrow figure,`.
+Each finding starts with the name of the check that raised it, and tells you what to change. If the message starts with `narrow figure,`, it is about the 320 px layout.
 
-## Before the gates
+## Before the checks
 
-The spec cannot be read, so nothing else is checked.
+These messages mean that the spec itself is wrong. The other checks only run once it is fixed.
 
 | Message | Change |
 |---|---|
-| `there is no object "a"` | Take a name it suggests if its meaning fits, or look at the [objects](/reference/objects/) |
-| `"detail" is a list of 1 to 3 texts` | Write what the message shows, and check what it says the name stands for |
+| `there is no object "a"` | Use one of the suggested names if its meaning fits, or look through the [objects](/reference/objects/) |
+| `"detail" is a list of 1 to 3 texts` | Write `detail` the way the message shows. It also says what the object stands for, so check that it is the one you want |
 
 ## cues
 
 | Message | Change |
 |---|---|
-| `meta.alt is empty` | Write the alt text; the same for other `meta` fields |
-| `node "a" has no title` | Give the node a title; groups need one too |
+| `meta.alt is empty` | Write the alt text. Other empty `meta` fields give the same message |
+| `node "a" has no title` | Give the node a title. Groups need one too |
 | `line 1 under the title of "a" is empty` | Write the line or remove it |
 | `detail text 1 of "a" is empty` | Write the text or remove it |
 | `edge a->b has no label` | Say what the connection does |
@@ -31,10 +31,10 @@ The spec cannot be read, so nothing else is checked.
 |---|---|
 | `no position for "a"` | Run `figuratively place` |
 | `no free place for "a" beside the others` | Move one of the others, or remove `layout` and run `place` again |
-| `the positions there are do not work` | Move an object it names, or remove its position and run `place` again |
-| `the positions in "layout.narrow" cannot be drawn` | Remove `layout.narrow.at` and run `place` again; for `layout.wide`, remove `layout.wide` |
-| `these connections stay blocked` | Draw fewer connections or objects, or split the figure |
-| `the phone figure cannot hold "a"` | Shorten its text, or take a group away |
+| `the positions in the spec do not work` | Move an object it names, or remove its position and run `place` again |
+| `the positions in "layout.narrow" cannot be drawn` | Remove `layout.narrow.at` and run `place` again. If the message names `layout.wide`, remove that instead |
+| `there is no clear path for` | Draw fewer connections or objects, or split the figure |
+| `"a" does not fit in the phone figure` | Shorten its text, or remove a group around it |
 
 ## geometry and spacing
 

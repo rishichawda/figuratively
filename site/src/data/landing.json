@@ -43,9 +43,9 @@
   "facts": [
     "Claude Code and SKILL.md agents",
     "Fonts embedded in SVG",
-    "Finds the layout itself",
+    "Works out the layout",
     "Alt text included",
-    "Fails on overlaps and low contrast"
+    "Checks for overlaps and low contrast"
   ],
   "how": {
     "kicker": "How it works",
@@ -80,7 +80,7 @@
         "key": "svg",
         "max": 760,
         "name": "SVG",
-        "note": "Self-contained, fonts embedded. Drops into an article or a README.",
+        "note": "One file with its fonts inside. Put it in an article or a README.",
         "figure": "scale-out-lab",
         "alt": "A load balancer in front of three app replicas, with a cache and a database."
       },
@@ -96,7 +96,7 @@
         "key": "gif",
         "max": 720,
         "name": "GIF",
-        "note": "Flow, step story or ambient motion. Loops in posts and chat.",
+        "note": "A moving figure that loops in posts and chat.",
         "figure": "payment-retry",
         "alt": "The rescue of a failed payment, moving."
       },
@@ -125,7 +125,7 @@
     "figure": "scale-out-lab",
     "without": {
       "name": "Without figuratively",
-      "note": "A wide image, shrunk to fit. Nobody can read this.",
+      "note": "A wide image, shrunk until it fits. The labels are too small to read.",
       "alt": "For comparison: the wide figure shrunk to phone width, labels unreadable."
     },
     "with": {
@@ -166,7 +166,7 @@
   },
   "closing": {
     "title": "Draw your first figure",
-    "note": "Parts and connections only: no sequence, class, entity or Gantt diagrams. PNG, GIF, MP4 and the browser check need Google Chrome."
+    "note": "It draws parts and the connections between them. It doesn't draw sequence, class, entity or Gantt diagrams. PNG, GIF, MP4 and the browser check need Google Chrome."
   },
   "footer": "Apache-2.0 · Objects from figuratively icons · Inter and JetBrains Mono"
 }

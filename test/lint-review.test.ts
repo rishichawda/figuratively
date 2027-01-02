@@ -98,7 +98,7 @@ test('a member closer to its wall than 32 px is a finding', () => {
   assert.ok(spacing(f).some(x => x.message === '"g" and "a" are 12 px apart; 32 px is the minimum'));
 });
 test('a group title off its place or over a member is a finding', () => {
-  const unclear = ['the title of "g" is not clear inside its wall'];
+  const unclear = ['the title of "g" is too close to the edge of the group or to an object in it'];
   let f = figureOf(pair('well'));
   f.layout.groups.get('g')!.titleBox.y -= 10;
   assert.deepEqual(spacing(f).map(x => x.message), unclear, 'above its place');

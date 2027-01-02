@@ -28,7 +28,7 @@ export function choices(wide: Figure, narrow: Figure): { fit: Fit; says: string 
   const shrunk = shrunkType(wide);
   return [
     { fit: 'scroll', says: `full size in a box that scrolls sideways; ${seen}% is visible at first` },
-    ...(shrunk < tokens.lint.minShrunkType - 1e-6 ? [] : [{ fit: 'shrink' as const, says: `all of it in view; the smallest text shows at ${shrunk.toFixed(1)} px` }]),
+    ...(shrunk < tokens.lint.minShrunkType - 1e-6 ? [] : [{ fit: 'shrink' as const, says: `the whole figure, made smaller; the smallest text shows at ${shrunk.toFixed(1)} px` }]),
     { fit: 'phone', says: `the phone figure, ${Math.round(narrow.layout.height)} px tall` },
   ];
 }
